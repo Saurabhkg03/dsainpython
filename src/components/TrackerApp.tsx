@@ -39,6 +39,7 @@ const DEFAULT_STATE: TrackerState = {
   theme: "dark",
   viewMode: "grid",
   streak: { count: 0, lastActiveDate: null },
+  cloudSync: { syncKey: "my-dsa-progress", autoSync: true },
 };
 
 function recordStreak(prev: TrackerState["streak"]): TrackerState["streak"] {
@@ -79,6 +80,8 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skipNextAutoSyncRef = useRef(false);
+  const cloudReadyRef = useRef(false);
+  const lastSavedPayloadRef = useRef("");
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -140,30 +143,54 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     }
   }, [state, hydrated]);
 
-  // Check if Neon Postgres is configured (and auto-pull if autoSync is enabled)
+  // Check if Neon Postgres is configured and auto-load progress on startup
   useEffect(() => {
     if (!hydrated) return;
     const syncKey = state.cloudSync?.syncKey || "my-dsa-progress";
+    const autoSyncEnabled = state.cloudSync?.autoSync ?? true;
+
     fetch(`/api/progress?key=${encodeURIComponent(syncKey)}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
-        setDbConfigured(Boolean(data?.configured));
-        if (data?.configured && data?.found && data?.state && state.cloudSync?.autoSync) {
+        const configured = Boolean(data?.configured);
+        setDbConfigured(configured);
+        if (configured && data?.found && data?.state && autoSyncEnabled) {
+          const mergedStreak = { ...state.streak, ...(data.state.streak || {}) };
+          const { cloudSync: _c, ytApiKey: _y, ...mergedSafe } = {
+            ...state,
+            ...data.state,
+            streak: mergedStreak,
+          };
+          lastSavedPayloadRef.current = JSON.stringify(mergedSafe);
           skipNextAutoSyncRef.current = true;
           setState((prev) => ({
             ...prev,
             ...data.state,
             streak: { ...prev.streak, ...(data.state.streak || {}) },
             cloudSync: {
-              syncKey,
-              autoSync: true,
+              syncKey: data.syncKey || syncKey,
+              autoSync: autoSyncEnabled,
               lastSyncedAt: data.updatedAt,
             },
           }));
+        } else if (configured && !data?.found) {
+          // If no cloud record exists yet and user has no local progress, don't push empty state
+          const hasLocalProgress =
+            Object.keys(state.watched).length > 0 ||
+            Object.keys(state.solved).length > 0 ||
+            Object.keys(state.starred).length > 0 ||
+            Object.keys(state.notes).length > 0 ||
+            state.customVideos.length > 0;
+          if (!hasLocalProgress) {
+            const { cloudSync: _c, ytApiKey: _y, ...safePayload } = state;
+            lastSavedPayloadRef.current = JSON.stringify(safePayload);
+          }
         }
+        cloudReadyRef.current = true;
       })
       .catch(() => {
         setDbConfigured(false);
+        cloudReadyRef.current = true;
       });
     // Only run once after initial localStorage hydration
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,18 +198,21 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
 
   // Debounced background auto-sync to Neon Postgres when enabled
   useEffect(() => {
-    if (!hydrated || !dbConfigured) return;
+    if (!hydrated || !dbConfigured || !cloudReadyRef.current) return;
     if (skipNextAutoSyncRef.current) {
       skipNextAutoSyncRef.current = false;
       return;
     }
-    const cfg = state.cloudSync;
-    if (!cfg?.autoSync || !cfg.syncKey.trim()) return;
+    const cfg = state.cloudSync ?? { syncKey: "my-dsa-progress", autoSync: true };
+    if (!cfg.autoSync || !cfg.syncKey.trim()) return;
+
+    const { cloudSync: _c, ytApiKey: _y, ...safePayload } = state;
+    const serialized = JSON.stringify(safePayload);
+    if (serialized === lastSavedPayloadRef.current) return;
 
     if (autoSyncTimerRef.current) clearTimeout(autoSyncTimerRef.current);
     autoSyncTimerRef.current = setTimeout(async () => {
       try {
-        const { cloudSync: _c, ytApiKey: _y, ...safePayload } = state;
         const res = await fetch("/api/progress", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -190,18 +220,21 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
         });
         const data = await res.json();
         if (res.ok && data?.updatedAt) {
+          lastSavedPayloadRef.current = serialized;
           skipNextAutoSyncRef.current = true;
           setState((prev) => ({
             ...prev,
-            cloudSync: prev.cloudSync
-              ? { ...prev.cloudSync, lastSyncedAt: data.updatedAt }
-              : undefined,
+            cloudSync: {
+              syncKey: data.syncKey || cfg.syncKey,
+              autoSync: cfg.autoSync,
+              lastSyncedAt: data.updatedAt,
+            },
           }));
         }
       } catch (err) {
         console.error("Auto-sync to Postgres failed:", err);
       }
-    }, 1500);
+    }, 1000);
 
     return () => {
       if (autoSyncTimerRef.current) clearTimeout(autoSyncTimerRef.current);
