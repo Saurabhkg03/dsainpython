@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>DSA with Python — Full Playlist Tracker (200+ Videos)</title>
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              dark: '#0d0d0f',
+              card: '#16161a',
+              elevated: '#1d1d23',
+              border: '#26262c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom scrollbar for a sleek developer aesthetic */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e36;
+      border-radius: 9999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth card transitions */
+    .video-card {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .video-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0d0d0f] dark:text-zinc-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-[#0d0d0f]/85 border-b border-slate-200 dark:border-[#26262c]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Brand & External Links -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="code-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight leading-tight">DSA with Python — Full Tracker</h1>
+            <!-- Live Sync Status Pill -->
+            <button onclick="openSyncModal('sheet')" id="sync-status-pill" title="Click to Sync 200+ Videos"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors">
+              <i id="sync-status-icon" data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span id="sync-status-text">39 videos (Fallback)</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            <a href="https://www.youtube.com/playlist?list=PLhR2IpV1b2FwWwviBHRrR118YAaSlyhTU" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 hover:text-red-500 dark:hover:text-red-400 transition-colors">
+              <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+              <span>YouTube Playlist</span>
+            </a>
+            <span class="text-slate-300 dark:text-zinc-700">•</span>
+            <a href="https://docs.google.com/spreadsheets/d/1AWE15Fy3wD2iqu2vjK_R7cCiuvSsjYQclcdZmHpF66o/edit?usp=sharing" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+              <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+              <span>Official Sheet</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Pomodoro + Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+
+        <!-- Compact Pomodoro Focus Timer -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+          <button id="pomo-mode-btn" onclick="togglePomodoroMode()" title="Switch Study / Break"
+                  class="text-[11px] font-mono font-medium px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 transition-colors">
+            STUDY
+          </button>
+          <span id="pomo-display" class="font-mono text-sm font-semibold tabular-nums px-1">25:00</span>
+          <button id="pomo-toggle-btn" onclick="togglePomodoro()" title="Play / Pause"
+                  class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-[#26262c] text-slate-700 dark:text-zinc-300 transition-colors">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="resetPomodoro()" title="Reset Timer"
+                  class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-[#26262c] text-slate-500 dark:text-zinc-400 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Pick Random Problem -->
+        <button onclick="pickRandomProblem()" title="Pick a random unwatched or revision problem"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] hover:border-amber-500/50 transition-colors">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span class="hidden xl:inline">Random</span>
+        </button>
+
+        <!-- Topic Progress Toggle -->
+        <button onclick="toggleTopicProgress()" id="topic-progress-btn"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] hover:border-slate-300 dark:hover:border-zinc-600 transition-colors">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-indigo-500"></i>
+          <span class="hidden md:inline">Topics</span>
+        </button>
+
+        <!-- Export / Import JSON -->
+        <button onclick="openBackupModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] hover:border-slate-300 dark:hover:border-zinc-600 transition-colors"
+                title="Export / Import Progress">
+          <i data-lucide="download-cloud" class="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400"></i>
+          <span class="hidden lg:inline">Backup</span>
+        </button>
+
+        <!-- Sync 200+ Videos Button -->
+        <button onclick="openSyncModal('youtube')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Sync 200+</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Light / Dark Mode"
+                class="p-2 rounded-xl bg-slate-100 dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] hover:border-slate-300 dark:hover:border-zinc-600 transition-colors">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI STATS STRIP -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- KPI 1: Videos Watched -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 mb-2">
+          <span class="font-medium">Videos Watched</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi-watched-count" class="text-2xl font-bold font-mono tracking-tight">0 / 39</span>
+          <span id="kpi-watched-pct" class="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 dark:bg-[#26262c] rounded-full overflow-hidden mt-3">
+          <div id="kpi-watched-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Problems Solved -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 mb-2">
+          <span class="font-medium">Problems Solved</span>
+          <i data-lucide="terminal" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span id="kpi-solved-count" class="text-2xl font-bold font-mono tracking-tight">0 / 26</span>
+          <span id="kpi-solved-pct" class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 dark:bg-[#26262c] rounded-full overflow-hidden mt-3">
+          <div id="kpi-solved-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Watch Time Completed -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 mb-2">
+          <span class="font-medium">Watch Time</span>
+          <i data-lucide="clock" class="w-4 h-4 text-sky-500"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-time-watched" class="text-2xl font-bold font-mono tracking-tight">0m</span>
+          <span id="kpi-time-total" class="text-xs font-mono text-slate-400 dark:text-zinc-500">/ 0h 0m</span>
+        </div>
+        <p id="kpi-time-remaining" class="text-[11px] text-slate-500 dark:text-zinc-400 mt-2.5 font-mono">0h 0m remaining</p>
+      </div>
+
+      <!-- KPI 4: Revision & Study Streak -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 mb-2">
+          <span class="font-medium">Revision &amp; Streak</span>
+          <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="kpi-streak" class="text-2xl font-bold font-mono tracking-tight">0</span>
+              <span class="text-xs text-slate-500 dark:text-zinc-400">day streak</span>
+            </div>
+          </div>
+          <div class="h-8 w-px bg-slate-200 dark:bg-[#26262c]"></div>
+          <div class="text-right">
+            <div class="flex items-center justify-end gap-1">
+              <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400"></i>
+              <span id="kpi-starred" class="text-xl font-bold font-mono tracking-tight">0</span>
+            </div>
+            <span class="text-[11px] text-slate-500 dark:text-zinc-400">for revision</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE TOPIC-WISE PROGRESS PANEL -->
+    <section id="topic-progress-panel" class="hidden p-5 rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-indigo-500"></i>
+          Topic-wise Mastery
+        </h2>
+        <button onclick="toggleTopicProgress()" class="text-xs text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200">
+          Hide
+        </button>
+      </div>
+      <div id="topic-progress-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- FILTERING, SEARCH & VIEW CONTROLS -->
+    <section class="space-y-3">
+      <!-- Top Control Row: Search, Status, Sort, View Toggle -->
+      <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500"></i>
+          <input id="search-input" type="text" placeholder="Search title, part #, topic, platform, or notes..."
+                 oninput="handleFilterChange()"
+                 class="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500" />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Dropdowns & View Switcher -->
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <!-- Status Filter -->
+          <select id="status-filter" onchange="handleFilterChange()"
+                  class="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer">
+            <option value="all">Status: All</option>
+            <option value="unwatched">Unwatched</option>
+            <option value="watched">Watched</option>
+            <option value="solved">Solved</option>
+            <option value="revision">Revision (Starred)</option>
+          </select>
+
+          <!-- Platform Filter -->
+          <select id="platform-filter" onchange="handleFilterChange()"
+                  class="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer">
+            <option value="all">Platform: All</option>
+            <option value="LeetCode">LeetCode</option>
+            <option value="GFG">GeeksforGeeks</option>
+            <option value="Other">Other Platforms</option>
+            <option value="Concept">Concept Only</option>
+          </select>
+
+          <!-- Sort Select -->
+          <select id="sort-select" onchange="handleFilterChange()"
+                  class="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer">
+            <option value="part-asc">Sort: Part # (Asc)</option>
+            <option value="part-desc">Sort: Part # (Desc)</option>
+            <option value="duration-asc">Sort: Shortest First</option>
+            <option value="duration-desc">Sort: Longest First</option>
+            <option value="unwatched-first">Sort: Unwatched First</option>
+          </select>
+
+          <!-- Grid / List View Toggle -->
+          <div class="flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+            <button id="view-grid-btn" onclick="setViewMode('grid')" title="Thumbnail Grid View"
+                    class="p-1.5 rounded-lg transition-colors">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </button>
+            <button id="view-list-btn" onclick="setViewMode('list')" title="Compact Table View"
+                    class="p-1.5 rounded-lg transition-colors">
+              <i data-lucide="list" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Topic Filter Pills -->
+      <div id="topic-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- RESULTS META BAR -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">
+      <div class="flex items-center gap-3">
+        <span id="results-count">Showing 39 videos</span>
+        <button id="mark-topic-btn" onclick="markActiveTopicComplete()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 font-medium transition-colors">
+          <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+          <span>Mark Topic Watched</span>
+        </button>
+      </div>
+      <button id="reset-filters-btn" onclick="resetAllFilters()" class="hidden text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+        Reset filters
+      </button>
+    </div>
+
+    <!-- VIDEO CONTAINER (GRID OR TABLE) -->
+    <section id="video-container">
+      <!-- Populated dynamically -->
+    </section>
+
+    <!-- PAGINATION / LOAD MORE BAR (For 200+ items performance) -->
+    <div id="pagination-bar" class="hidden flex items-center justify-center gap-3 pt-2">
+      <button onclick="loadMoreVideos()" class="px-4 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] hover:border-emerald-500 transition-colors">
+        Load 48 More
+      </button>
+      <button onclick="showAllVideos()" class="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
+        Show All (<span id="remaining-count">0</span> left)
+      </button>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <section id="empty-state" class="hidden py-16 text-center rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-[#26262c] flex items-center justify-center text-slate-400 dark:text-zinc-500 mb-3">
+        <i data-lucide="search-x" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-sm font-semibold">No videos match your filters</h3>
+      <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">Try adjusting your search query, topic pill, or status filter.</p>
+      <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
+        Reset All Filters
+      </button>
+    </section>
+  </main>
+
+  <!-- ==================== IN-APP VIDEO PLAYER & NOTES MODAL ==================== -->
+  <div id="player-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] shadow-2xl">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-[#26262c]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-xs font-mono mb-1">
+            <span id="player-part" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">Part 1</span>
+            <span id="player-topic" class="text-indigo-600 dark:text-indigo-400 truncate">Topic</span>
+          </div>
+          <h3 id="player-title" class="text-sm sm:text-base font-semibold leading-snug">Video Title</h3>
+        </div>
+        <button onclick="closePlayerModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#26262c] text-slate-500 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Responsive YouTube Embed -->
+      <div class="relative aspect-video w-full bg-black">
+        <iframe id="player-iframe" src="" title="YouTube video player" class="w-full h-full"
+                frameborder="0"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen></iframe>
+      </div>
+
+      <!-- Embed Fallback / Pop-out Helper Bar -->
+      <div class="px-5 py-2.5 bg-slate-50 dark:bg-[#121216] border-b border-slate-200 dark:border-[#26262c] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>
+          <span>Blocked by preview sandbox? Switch embed mode or pop out:</span>
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleEmbedMode()" id="embed-mode-btn"
+                  class="px-2.5 py-1 rounded-lg font-medium bg-slate-200/70 dark:bg-[#26262c] text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">
+            Try No-Cookie Embed
+          </button>
+          <button type="button" onclick="openPopoutPlayer()"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium bg-red-600 hover:bg-red-500 text-white transition-colors">
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+            Watch in Pop-out
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Controls & Personal Notes -->
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-4 flex-wrap">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium">
+              <input id="player-watched-cb" type="checkbox" onchange="toggleWatched(currentModalVideoId)" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+              <span>Watched</span>
+            </label>
+            <label id="player-solved-wrap" class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium">
+              <input id="player-solved-cb" type="checkbox" onchange="toggleSolved(currentModalVideoId)" class="w-4 h-4 accent-indigo-500 cursor-pointer" />
+              <span>Problem Solved</span>
+            </label>
+            <button id="player-star-btn" onclick="toggleStar(currentModalVideoId)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-[#26262c] hover:bg-amber-500/15 transition-colors">
+              <i data-lucide="star" class="w-3.5 h-3.5"></i>
+              <span>Revision</span>
+            </button>
+          </div>
+          <div id="player-links" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="player-notes" class="text-xs font-semibold text-slate-600 dark:text-zinc-300 flex items-center gap-1.5">
+              <i data-lucide="notebook-pen" class="w-3.5 h-3.5 text-emerald-500"></i>
+              Personal Notes (Time/Space Complexity, Patterns, Python Tricks)
+            </label>
+            <span id="notes-saved-indicator" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity">Saved</span>
+          </div>
+          <textarea id="player-notes" rows="4" oninput="saveCurrentNote()" placeholder="Write your key takeaways, edge cases, or Python snippets here... (auto-saves)"
+                    class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SYNC 200+ VIDEOS & ADD MODAL ==================== -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] shadow-2xl">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#26262c]">
+        <h3 class="text-base font-semibold flex items-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-500"></i>
+          Sync All 200+ Playlist Videos
+        </h3>
+        <button onclick="closeSyncModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#26262c] text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Sync Method Tabs -->
+      <div class="flex items-center gap-1 px-5 pt-3 border-b border-slate-200 dark:border-[#26262c] overflow-x-auto no-scrollbar">
+        <button onclick="switchSyncTab('sheet')" id="tab-btn-sheet" class="sync-tab-btn px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          1. Auto Google Sheet
+        </button>
+        <button onclick="switchSyncTab('youtube')" id="tab-btn-youtube" class="sync-tab-btn px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          2. YouTube API (200+)
+        </button>
+        <button onclick="switchSyncTab('paste')" id="tab-btn-paste" class="sync-tab-btn px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          3. Paste Sheet / CSV
+        </button>
+        <button onclick="switchSyncTab('single')" id="tab-btn-single" class="sync-tab-btn px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          + Add Single Video
+        </button>
+      </div>
+
+      <div class="p-5">
+        <!-- TAB 1: AUTO GOOGLE SHEET SYNC (JSONP) -->
+        <div id="sync-tab-sheet" class="space-y-4">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">Official Code &amp; Debug Google Sheet</span>
+              <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">CORS-Free JSONP</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+              Automatically fetches rows from the public sheet, detects topic sections, extracts YouTube IDs, thumbnails, LeetCode/GFG links, and merges safely without losing your watched ticks or notes.
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-2">
+              <button onclick="syncFromGoogleSheet(true)" id="btn-trigger-sheet-sync"
+                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Sync Official Sheet Now
+              </button>
+              <a href="https://docs.google.com/spreadsheets/d/1AWE15Fy3wD2iqu2vjK_R7cCiuvSsjYQclcdZmHpF66o/edit?usp=sharing" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-200/70 dark:bg-[#26262c] hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                Open Sheet
+              </a>
+            </div>
+          </div>
+          <div id="sheet-sync-log" class="text-xs font-mono text-slate-500 dark:text-zinc-400"></div>
+        </div>
+
+        <!-- TAB 2: YOUTUBE DATA API V3 SYNC -->
+        <div id="sync-tab-youtube" class="hidden space-y-4">
+          <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+            Fetches <strong>every single video (200+)</strong> directly from YouTube by paginating 50 items at a time, auto-extracts LeetCode, GFG &amp; Code &amp; Debug links from each video's description, and categorizes topics automatically.
+          </p>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">YouTube Playlist ID</label>
+              <input id="yt-playlist-id" type="text" value="PLhR2IpV1b2FwWwviBHRrR118YAaSlyhTU"
+                     class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">YouTube Data API v3 Key</label>
+              <input id="yt-api-key" type="password" placeholder="AIzaSy..."
+                     class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+              <label class="inline-flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 dark:text-zinc-400 cursor-pointer">
+                <input id="yt-save-key" type="checkbox" checked class="accent-emerald-500" />
+                Save API key locally in browser
+              </label>
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <button onclick="syncFromYouTubeAPI()" id="btn-yt-sync"
+                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-red-600 hover:bg-red-500 text-white transition-colors">
+                <i data-lucide="youtube" class="w-4 h-4"></i>
+                Fetch All 200+ Videos
+              </button>
+              <span id="yt-sync-progress" class="text-xs font-mono text-emerald-600 dark:text-emerald-400"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BULK PASTE / CSV IMPORT -->
+        <div id="sync-tab-paste" class="hidden space-y-4">
+          <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+            Zero-API fallback: Open the official Google Sheet, select all (<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-[#26262c]">Ctrl+A</code>, <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-[#26262c]">Ctrl+C</code>), and paste below — or upload a CSV/TSV file.
+          </p>
+          <textarea id="bulk-paste-input" rows="6" placeholder="Paste rows from Google Sheets or CSV here..."
+                    class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-[#26262c] hover:bg-slate-200 dark:hover:bg-zinc-700 cursor-pointer transition-colors">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              Upload .csv / .tsv
+              <input type="file" accept=".csv,.tsv,.txt" onchange="handleCSVUpload(event)" class="hidden" />
+            </label>
+            <button onclick="parseBulkPaste()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Parse &amp; Import Videos
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 4: ADD SINGLE VIDEO -->
+        <div id="sync-tab-single" class="hidden">
+          <form id="add-video-form" onsubmit="handleAddVideoSubmit(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">YouTube Video URL or 11-char ID *</label>
+              <input id="add-yt-url" type="text" required placeholder="https://www.youtube.com/watch?v=..."
+                     oninput="previewAddThumbnail()"
+                     class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+              <div id="add-thumb-preview" class="hidden mt-2 flex items-center gap-3 p-2 rounded-xl bg-slate-100 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]">
+                <img id="add-thumb-img" src="" alt="Preview" class="w-24 aspect-video object-cover rounded-lg" />
+                <div class="text-xs">
+                  <p class="font-medium text-emerald-600 dark:text-emerald-400">Valid Video ID Detected</p>
+                  <p id="add-thumb-id" class="font-mono text-slate-500 dark:text-zinc-400 mt-0.5"></p>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">Part # *</label>
+                <input id="add-part" type="number" min="1" required placeholder="e.g. 42"
+                       class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">Duration (mm:ss)</label>
+                <input id="add-duration" type="text" placeholder="e.g. 18:45"
+                       class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">Video Title *</label>
+              <input id="add-title" type="text" required placeholder="e.g. Leetcode 53: Maximum Subarray"
+                     class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">Topic *</label>
+                <select id="add-topic" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]">
+                  <option>Basics &amp; Complexity</option>
+                  <option>Hashing &amp; Recursion</option>
+                  <option>Sorting</option>
+                  <option>Arrays &amp; Two Pointers</option>
+                  <option>Binary Search</option>
+                  <option>Linked Lists</option>
+                  <option>Bit Manipulation</option>
+                  <option>Stacks &amp; Queues</option>
+                  <option>Sliding Window</option>
+                  <option>Greedy</option>
+                  <option>Binary Trees</option>
+                  <option>BST</option>
+                  <option>Graphs</option>
+                  <option>Dynamic Programming</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">Platform</label>
+                <select id="add-platform" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]">
+                  <option value="LeetCode">LeetCode</option>
+                  <option value="GFG">GeeksforGeeks (GFG)</option>
+                  <option value="Other">Other</option>
+                  <option value="Concept">Concept</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">Problem URL</label>
+                <input id="add-problem-url" type="url" placeholder="https://leetcode.com/problems/..."
+                       class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-zinc-300 mb-1">Article URL</label>
+                <input id="add-article-url" type="url" placeholder="https://codeanddebug.in/blog/..."
+                       class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c]" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeSyncModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-[#26262c]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">Add Video</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPORT / IMPORT BACKUP MODAL ==================== -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#26262c]">
+        <h3 class="text-base font-semibold flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-indigo-500"></i>
+          Export / Import Progress (JSON)
+        </h3>
+        <button onclick="closeBackupModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#26262c] text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Export Section -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Export Backup</h4>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">Download your watched ticks, solved status, revision stars, personal notes, streak, and custom videos.</p>
+          <div class="flex items-center gap-2 pt-1">
+            <button onclick="exportJSONFile()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              Download .json
+            </button>
+            <button onclick="copyJSONToClipboard()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-[#26262c] hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              Copy JSON
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-slate-200 dark:border-[#26262c]" />
+
+        <!-- Import Section -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Import Backup</h4>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">Upload a previously exported JSON file to restore your progress.</p>
+          <label class="flex items-center justify-center gap-2 w-full py-6 px-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-[#26262c] hover:border-emerald-500 dark:hover:border-emerald-500 cursor-pointer transition-colors">
+            <i data-lucide="upload-cloud" class="w-5 h-5 text-slate-400"></i>
+            <span class="text-xs font-medium text-slate-600 dark:text-zinc-300">Click to select backup .json file</span>
+            <input type="file" accept=".json,application/json" onchange="importJSONFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-medium shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. PRE-LOADED VERIFIED OFFLINE FALLBACK (39 Videos)
+    // ---------------------------------------------------------
+    const SHEET_ID = '1AWE15Fy3wD2iqu2vjK_R7cCiuvSsjYQclcdZmHpF66o';
+    const DEFAULT_PLAYLIST_ID = 'PLhR2IpV1b2FwWwviBHRrR118YAaSlyhTU';
+
+    const DEFAULT_VIDEOS = [
+      { part: 1, id: "OtYEY2htIjM", title: "Data Structures & Algorithms Using Python - Intro", topic: "Basics & Complexity", duration: "0:56", problemUrl: "", platform: "Concept", articleUrl: "https://www.codeanddebug.in/course/master-dsa-with-leetcode" },
+      { part: 2, id: "bLm0wgPU-6A", title: "Time and Space Complexity (Big-O Notation)", topic: "Basics & Complexity", duration: "36:16", problemUrl: "", platform: "Concept", articleUrl: "https://codeanddebug.in/blog/time-complexity-and-space-complexity/" },
+      { part: 11, id: "0IE5T63qEHg", title: "Introduction to Hashing in Python", topic: "Hashing & Recursion", duration: "27:47", problemUrl: "", platform: "Concept", articleUrl: "" },
+      { part: 12, id: "-VwidRe3Ob8", title: "Introduction to Recursion Concept", topic: "Hashing & Recursion", duration: "25:03", problemUrl: "", platform: "Concept", articleUrl: "" },
+      { part: 15, id: "HKltpsIOOro", title: "Find the Factorial of a Number", topic: "Hashing & Recursion", duration: "9:06", problemUrl: "https://www.geeksforgeeks.org/problems/print-1-to-n-without-using-loops-1587115620/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/find-factorial-of-number-using-recursion/" },
+      { part: 17, id: "uWYF8nL5E1A", title: "Check if a String is Palindrome or Not", topic: "Hashing & Recursion", duration: "20:57", problemUrl: "https://www.geeksforgeeks.org/problems/palindrome-string0817/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/palindrome-string-recursive-iterative-solution/" },
+      { part: 19, id: "X8pZMsEIvJk", title: "Selection Sort in Python", topic: "Sorting", duration: "13:13", problemUrl: "https://www.geeksforgeeks.org/problems/selection-sort/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/python-program-for-selection-sort-algorithm/" },
+      { part: 22, id: "ZDCoxXeksWM", title: "Merge Sort in Python", topic: "Sorting", duration: "31:56", problemUrl: "https://www.geeksforgeeks.org/problems/merge-sort/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/merge-sort-algorithm-in-python/" },
+      { part: 23, id: "77tOJ3kVeS0", title: "Quick Sort Algorithm in Python", topic: "Sorting", duration: "29:34", problemUrl: "https://www.geeksforgeeks.org/problems/quick-sort/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/quick-sort-in-python/" },
+      { part: 34, id: "1QLnjtdEl9Y", title: "Leetcode 485: Max Consecutive Ones", topic: "Arrays & Two Pointers", duration: "9:46", problemUrl: "https://leetcode.com/problems/max-consecutive-ones/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/maximum-consecutive-ones/" },
+      { part: 35, id: "EX2tR_cgCz4", title: "Leetcode 1: Two Sum Problem", topic: "Arrays & Two Pointers", duration: "16:44", problemUrl: "https://leetcode.com/problems/two-sum/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/two-sum-leetcode-1/" },
+      { part: 39, id: "OO2FsBeFcEs", title: "Leetcode 128: Longest Consecutive Sequence", topic: "Arrays & Two Pointers", duration: "29:53", problemUrl: "https://leetcode.com/problems/longest-consecutive-sequence/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/longest-consecutive-sequence/" },
+      { part: 44, id: "Euky4JTEK0I", title: "Leetcode 15: 3Sum Problem", topic: "Arrays & Two Pointers", duration: "39:46", problemUrl: "https://leetcode.com/problems/3sum/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/3sum-leetcode-15/" },
+      { part: 46, id: "fM4Yat0dERo", title: "Introduction to Binary Search (LC 704)", topic: "Binary Search", duration: "35:06", problemUrl: "https://leetcode.com/problems/binary-search/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/binary-search-leetcode-704/" },
+      { part: 55, id: "-tlWxkCuEM0", title: "Introduction to Linked Lists in Python", topic: "Linked Lists", duration: "11:08", problemUrl: "", platform: "Concept", articleUrl: "https://codeanddebug.in/blog/understanding-singly-linked-list-in-python/" },
+      { part: 69, id: "wNp_FS1Sa_c", title: "Generate All Subsequences Using Recursion (LC 78)", topic: "Hashing & Recursion", duration: "35:58", problemUrl: "https://leetcode.com/problems/subsets/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/print-all-subsequences/" },
+      { part: 82, id: "qP0L6LZ3i2Q", title: "Implement Stack using Arrays", topic: "Stacks & Queues", duration: "21:12", problemUrl: "https://www.geeksforgeeks.org/problems/implement-stack-using-array/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/implement-stack-using-array/" },
+      { part: 84, id: "IqCe1e6l6Jo", title: "Understanding Deque in Python (collections.deque)", topic: "Stacks & Queues", duration: "9:04", problemUrl: "", platform: "Concept", articleUrl: "https://codeanddebug.in/blog/implement-stack-using-array/" },
+      { part: 86, id: "1U-FKK4p6VE", title: "Implement Queue using Two Stacks (LC 232)", topic: "Stacks & Queues", duration: "11:51", problemUrl: "https://leetcode.com/problems/implement-queue-using-stacks/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/implement-queue-using-stacks/" },
+      { part: 87, id: "N3T6wlfoEaM", title: "Implement Stack & Queue using Doubly Linked List", topic: "Stacks & Queues", duration: "8:55", problemUrl: "https://www.geeksforgeeks.org/problems/implement-stack-using-linked-list/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/implement-stack-using-linked-list/" },
+      { part: 95, id: "VgmNapc5ycQ", title: "Max Consecutive Ones III | Sliding Window (LC 1004)", topic: "Sliding Window", duration: "28:46", problemUrl: "https://leetcode.com/problems/max-consecutive-ones-iii/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/max-consecutive-ones-iii/" },
+      { part: 101, id: "OtxKdaDnEOE", title: "Lemonade Change | Greedy Solution (LC 860)", topic: "Greedy", duration: "11:13", problemUrl: "https://leetcode.com/problems/lemonade-change/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/lemonade-change/" },
+      { part: 105, id: "z5yb0JGi4OE", title: "Minimum Platforms Required | Two-Pointer", topic: "Greedy", duration: "18:39", problemUrl: "https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/minimum-platforms/" },
+      { part: 107, id: "qp2ct1cOgdM", title: "Binary Tree Implementation | Node Class", topic: "Binary Trees", duration: "8:45", problemUrl: "", platform: "Concept", articleUrl: "" },
+      { part: 108, id: "ev0JrFgPO4E", title: "DFS in Binary Trees | Preorder, Inorder, Postorder", topic: "Binary Trees", duration: "23:31", problemUrl: "", platform: "Concept", articleUrl: "https://codeanddebug.in/blog/depth-first-search-in-binary-trees/" },
+      { part: 109, id: "tRhWzxU-oH0", title: "Level Order Traversal (BFS) in Binary Tree", topic: "Binary Trees", duration: "11:39", problemUrl: "", platform: "Concept", articleUrl: "https://codeanddebug.in/blog/breadth-first-search-in-binary-trees/" },
+      { part: 111, id: "KsADe9oiK1A", title: "Diameter of Binary Tree (LC 543)", topic: "Binary Trees", duration: "11:22", problemUrl: "https://leetcode.com/problems/diameter-of-binary-tree/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/diameter-of-binary-tree/" },
+      { part: 112, id: "zvJZ8A7mBOY", title: "Check if Binary Tree is Height Balanced (LC 110)", topic: "Binary Trees", duration: "10:13", problemUrl: "https://leetcode.com/problems/balanced-binary-tree/", platform: "LeetCode", articleUrl: "" },
+      { part: 114, id: "g8cmtH2pCj8", title: "Top View of Binary Tree | BFS + Hashmap", topic: "Binary Trees", duration: "14:55", problemUrl: "https://geeksforgeeks.org/problems/top-view-of-binary-tree/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/top-view-of-binary-tree/" },
+      { part: 117, id: "JIVnSenyoRU", title: "Introduction to Graphs | Nodes, Edges, Cycles", topic: "Graphs", duration: "15:55", problemUrl: "", platform: "Concept", articleUrl: "" },
+      { part: 120, id: "lxOw5e7ZuVg", title: "Breadth First Search (BFS) in Graph", topic: "Graphs", duration: "21:34", problemUrl: "https://geeksforgeeks.org/problems/bfs-traversal-of-graph/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/breadth-first-search-in-graph/" },
+      { part: 121, id: "eqch9gKiWEQ", title: "Depth First Search (DFS) in Graph", topic: "Graphs", duration: "19:11", problemUrl: "https://www.geeksforgeeks.org/problems/depth-first-traversal-for-a-graph/1", platform: "GFG", articleUrl: "https://codeanddebug.in/blog/depth-first-search-in-graph/" },
+      { part: 131, id: "_vh_eWEiEl8", title: "Number of Islands | DFS & BFS Grid (LC 200)", topic: "Graphs", duration: "25:18", problemUrl: "https://leetcode.com/problems/number-of-islands/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/number-of-islands-leetcode-200/" },
+      { part: 158, id: "E__JlsiBTik", title: "Disjoint Set (Union-Find) | Path Compression", topic: "Graphs", duration: "44:37", problemUrl: "", platform: "Concept", articleUrl: "" },
+      { part: 163, id: "41q73CppGnc", title: "Doubly Linked List Methods Explained", topic: "Linked Lists", duration: "23:27", problemUrl: "", platform: "Concept", articleUrl: "https://codeanddebug.in/blog/understanding-doubly-linked-lists-complete-guide-with-real-life-examples/" },
+      { part: 168, id: "31g6lkNiEik", title: "Introduction to Binary Search Tree (BST)", topic: "BST", duration: "7:37", problemUrl: "", platform: "Concept", articleUrl: "" },
+      { part: 173, id: "CLdBM8j_J3c", title: "Insert into a Binary Search Tree (LC 701)", topic: "BST", duration: "7:48", problemUrl: "https://leetcode.com/problems/insert-into-a-binary-search-tree/description/", platform: "LeetCode", articleUrl: "" },
+      { part: 178, id: "huVyorR9rxE", title: "Lowest Common Ancestor of a BST (LC 235)", topic: "BST", duration: "19:20", problemUrl: "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/description/", platform: "LeetCode", articleUrl: "" },
+      { part: 193, id: "eyRPBmmUAc4", title: "House Robber | All 4 DP Approaches (LC 198)", topic: "Dynamic Programming", duration: "29:40", problemUrl: "https://leetcode.com/problems/house-robber/description/", platform: "LeetCode", articleUrl: "https://codeanddebug.in/blog/house-robber/" }
+    ];
+
+    const STORAGE_KEY = 'dsa_python_full_tracker_v2';
+
+    // ---------------------------------------------------------
+    // 2. APPLICATION STATE & PERSISTENCE
+    // ---------------------------------------------------------
+    let state = {
+      watched: {},       // { [videoId]: true }
+      solved: {},        // { [videoId]: true }
+      starred: {},       // { [videoId]: true }
+      notes: {},         // { [videoId]: "string" }
+      syncedVideos: [],  // Full 200+ synced videos (from Sheet / YT API / Paste)
+      customVideos: [],  // Manually added single videos
+      syncSource: 'fallback', // 'fallback' | 'sheet' | 'youtube' | 'paste'
+      ytApiKey: '',
+      theme: 'dark',
+      viewMode: 'grid',
+      streak: { count: 0, lastActiveDate: null }
+    };
+
+    let activeTopic = 'All';
+    let currentModalVideoId = null;
+    let displayLimit = 48; // Smooth rendering for 200+ items
+    let useNoCookieEmbed = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            streak: { ...state.streak, ...(parsed.streak || {}) }
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+      }
+      applyTheme(state.theme);
+      if (state.ytApiKey) {
+        const keyInput = document.getElementById('yt-api-key');
+        if (keyInput) keyInput.value = state.ytApiKey;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    function getAllVideos() {
+      const base = state.syncedVideos && state.syncedVideos.length > 0 ? state.syncedVideos : DEFAULT_VIDEOS;
+      const seen = new Set(base.map(v => v.id));
+      const extras = (state.customVideos || []).filter(v => !seen.has(v.id));
+      return [...base, ...extras];
+    }
+
+    function getDynamicTopics() {
+      const videos = getAllVideos();
+      const set = new Set();
+      videos.forEach(v => { if (v.topic) set.add(v.topic); });
+      return ['All', ...Array.from(set)];
+    }
+
+    function updateSyncStatusPill() {
+      const count = getAllVideos().length;
+      const textEl = document.getElementById('sync-status-text');
+      const labels = {
+        fallback: `${count} videos (Fallback)`,
+        sheet: `Synced: ${count} videos`,
+        youtube: `YT Synced: ${count} videos`,
+        paste: `Imported: ${count} videos`
+      };
+      textEl.textContent = labels[state.syncSource] || `${count} videos`;
+    }
+
+    // ---------------------------------------------------------
+    // 3. SMART PARSING & AUTO-CATEGORIZATION HELPERS
+    // ---------------------------------------------------------
+    function extractYouTubeId(input) {
+      if (!input) return null;
+      const trimmed = String(input).trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = trimmed.match(regex);
+      return match ? match[1] : null;
+    }
+
+    function detectPlatform(url) {
+      if (!url) return 'Concept';
+      const u = url.toLowerCase();
+      if (u.includes('leetcode.com')) return 'LeetCode';
+      if (u.includes('geeksforgeeks.org')) return 'GFG';
+      if (u.includes('naukri.com') || u.includes('codingninjas.com') || u.includes('interviewbit.com') || u.includes('hackerrank.com')) return 'Other';
+      return 'Concept';
+    }
+
+    function autoCategorizeTopic(text) {
+      const t = (text || '').toLowerCase();
+      if (/\bdp\b|dynamic programming|knapsack|house robber|fibonacci|climb|lcs|lis|memoization|tabulation/.test(t)) return 'Dynamic Programming';
+      if (/\bgraph\b|bfs|dfs|dijkstra|bellman|floyd|mst|kruskal|prim|union[- ]find|disjoint set|topological|island|rotting oranges/.test(t)) return 'Graphs';
+      if (/\bbst\b|binary search tree/.test(t)) return 'BST';
+      if (/binary tree|preorder|inorder|postorder|level order|diameter|height balanced|top view|bottom view|lca/.test(t)) return 'Binary Trees';
+      if (/greedy|lemonade|platform|jump game|fractional knapsack|interval|meeting/.test(t)) return 'Greedy';
+      if (/sliding window|two pointer|subarray|substring|longest repeating|consecutive ones iii/.test(t)) return 'Sliding Window';
+      if (/stack|queue|deque|monotonic|next greater|parentheses|lru|lfu/.test(t)) return 'Stacks & Queues';
+      if (/bit manipulation|bitwise|xor|power of two|set bit/.test(t)) return 'Bit Manipulation';
+      if (/linked list|doubly linked|reverse list|middle of|cycle|floyd|merge two sorted/.test(t)) return 'Linked Lists';
+      if (/binary search|lower bound|upper bound|rotated sorted|peak element|koko|allocate/.test(t)) return 'Binary Search';
+      if (/sort|bubble|selection|insertion|merge sort|quick sort/.test(t)) return 'Sorting';
+      if (/recursion|subsequence|subset|permutation|combination|n-queen|sudoku|backtrack|hashing|frequency|factorial|palindrome/.test(t)) return 'Hashing & Recursion';
+      if (/array|two sum|3sum|4sum|kadane|matrix|rotate|spiral|consecutive|stock|majority|missing number/.test(t)) return 'Arrays & Two Pointers';
+      return 'Basics & Complexity';
+    }
+
+    function extractLinksFromText(text) {
+      const urls = (text || '').match(/https?:\/\/[^\s"'<>()]+/g) || [];
+      let problemUrl = '';
+      let articleUrl = '';
+      for (const raw of urls) {
+        const clean = raw.replace(/[.,;)]+$/, '');
+        const lower = clean.toLowerCase();
+        if (!problemUrl && /(leetcode\.com|geeksforgeeks\.org|naukri\.com|codingninjas\.com|interviewbit\.com|hackerrank\.com)/.test(lower)) {
+          problemUrl = clean;
+        } else if (!articleUrl && lower.includes('codeanddebug.in')) {
+          articleUrl = clean;
+        }
+      }
+      return { problemUrl, articleUrl };
+    }
+
+    // ---------------------------------------------------------
+    // 4. METHOD 1: AUTO GOOGLE SHEET SYNC (CORS-FREE JSONP)
+    // ---------------------------------------------------------
+    let sheetSyncTimeout = null;
+
+    window.__handleSheetData = function (response) {
+      clearTimeout(sheetSyncTimeout);
+      const logEl = document.getElementById('sheet-sync-log');
+      const iconEl = document.getElementById('sync-status-icon');
+      if (iconEl) iconEl.classList.remove('animate-spin');
+
+      try {
+        if (!response || !response.table || !response.table.rows) {
+          throw new Error('Unexpected Google Sheet response format.');
+        }
+
+        const rows = response.table.rows;
+        const parsedVideos = [];
+        let currentTopic = 'Basics & Complexity';
+        let autoPart = 1;
+
+        rows.forEach((row) => {
+          if (!row.c) return;
+          const cellTexts = row.c.map(cell => {
+            if (!cell) return '';
+            return [cell.v, cell.f].filter(Boolean).map(String).join(' ').trim();
+          }).filter(Boolean);
+
+          if (cellTexts.length === 0) return;
+          const rowJoined = cellTexts.join(' ');
+
+          // Detect YouTube ID in any cell
+          const ytId = extractYouTubeId(rowJoined);
+          const { problemUrl, articleUrl } = extractLinksFromText(rowJoined);
+
+          // Detect Topic/Section header row (no YouTube link, short text matching a topic)
+          if (!ytId && !problemUrl && cellTexts.length <= 2) {
+            const candidate = cellTexts[0];
+            if (candidate.length >= 3 && candidate.length <= 45 && !/^(sr|no|part|video|link|status)/i.test(candidate)) {
+              currentTopic = candidate;
+            }
+            return;
+          }
+
+          if (ytId) {
+            // Pick best title (longest non-URL cell)
+            const titleCandidates = cellTexts.filter(t => !/^https?:\/\//i.test(t) && t.length > 3);
+            const title = titleCandidates.sort((a, b) => b.length - a.length)[0] || `DSA Video Part ${autoPart}`;
+            const partMatch = rowJoined.match(/part\s*#?\s*(\d+)/i);
+            const diffMatch = rowJoined.match(/\b(Easy|Medium|Hard)\b/i);
+
+            parsedVideos.push({
+              part: partMatch ? parseInt(partMatch[1], 10) : autoPart,
+              id: ytId,
+              title: title.replace(/^part\s*\d+\s*[-:|]?\s*/i, '').trim() || title,
+              topic: currentTopic || autoCategorizeTopic(title),
+              duration: '',
+              difficulty: diffMatch ? diffMatch[1] : '',
+              problemUrl,
+              platform: detectPlatform(problemUrl),
+              articleUrl
+            });
+            autoPart++;
+          }
+        });
+
+        if (parsedVideos.length >= 10) {
+          state.syncedVideos = parsedVideos;
+          state.syncSource = 'sheet';
+          saveState();
+          refreshAllUI();
+          if (logEl) logEl.textContent = `✓ Synced ${parsedVideos.length} videos from Official Google Sheet.`;
+          showToast(`Synced ${parsedVideos.length} videos from Google Sheet!`);
+        } else {
+          if (logEl) logEl.textContent = `Sheet reachable, but YouTube hyperlinks were hidden in formatted cells. Use "2. YouTube API (200+)" or "3. Paste Sheet / CSV" for all 200+ videos.`;
+        }
+      } catch (err) {
+        console.error('Sheet sync error:', err);
+        if (logEl) logEl.textContent = `Could not parse sheet automatically (${err.message}). Fallback active.`;
+      }
+    };
+
+    function syncFromGoogleSheet(manual = false) {
+      const iconEl = document.getElementById('sync-status-icon');
+      const logEl = document.getElementById('sheet-sync-log');
+      if (iconEl) iconEl.classList.add('animate-spin');
+      if (logEl && manual) logEl.textContent = 'Connecting to Official Google Sheet via JSONP...';
+
+      const oldScript = document.getElementById('gviz-jsonp-script');
+      if (oldScript) oldScript.remove();
+
+      const script = document.createElement('script');
+      script.id = 'gviz-jsonp-script';
+      script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:__handleSheetData&_=${Date.now()}`;
+      script.onerror = () => {
+        if (iconEl) iconEl.classList.remove('animate-spin');
+        if (logEl && manual) logEl.textContent = 'Offline or blocked by network. Using verified fallback.';
+      };
+      document.body.appendChild(script);
+
+      clearTimeout(sheetSyncTimeout);
+      sheetSyncTimeout = setTimeout(() => {
+        if (iconEl) iconEl.classList.remove('animate-spin');
+      }, 6000);
+    }
+
+    // ---------------------------------------------------------
+    // 5. METHOD 2: YOUTUBE DATA API V3 PAGINATED SYNC (200+)
+    // ---------------------------------------------------------
+    async function syncFromYouTubeAPI() {
+      const playlistId = document.getElementById('yt-playlist-id').value.trim() || DEFAULT_PLAYLIST_ID;
+      const apiKey = document.getElementById('yt-api-key').value.trim();
+      const saveKey = document.getElementById('yt-save-key').checked;
+      const progressEl = document.getElementById('yt-sync-progress');
+      const btn = document.getElementById('btn-yt-sync');
+
+      if (!apiKey) {
+        progressEl.textContent = 'Please paste your YouTube Data API v3 key.';
+        return;
+      }
+
+      if (saveKey) {
+        state.ytApiKey = apiKey;
+        saveState();
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      progressEl.textContent = 'Starting fetch...';
+
+      let nextPageToken = '';
+      let allItems = [];
+
+      try {
+        do {
+          const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=${encodeURIComponent(playlistId)}&key=${encodeURIComponent(apiKey)}${nextPageToken ? `&pageToken=${nextPageToken}` : ''}`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (!res.ok || data.error) {
+            throw new Error(data.error?.message || `HTTP ${res.status}`);
+          }
+
+          const items = data.items || [];
+          allItems.push(...items);
+          progressEl.textContent = `Fetched ${allItems.length} videos...`;
+          nextPageToken = data.nextPageToken || '';
+        } while (nextPageToken);
+
+        const parsed = allItems
+          .filter(item => item.snippet && item.snippet.resourceId && item.snippet.title !== 'Private video' && item.snippet.title !== 'Deleted video')
+          .map((item, idx) => {
+            const vidId = item.snippet.resourceId.videoId;
+            const title = item.snippet.title || `Video ${idx + 1}`;
+            const desc = item.snippet.description || '';
+            const { problemUrl, articleUrl } = extractLinksFromText(desc);
+            const partMatch = title.match(/part\s*#?\s*(\d+)/i);
+
+            return {
+              part: partMatch ? parseInt(partMatch[1], 10) : idx + 1,
+              id: vidId,
+              title,
+              topic: autoCategorizeTopic(`${title} ${desc.slice(0, 200)}`),
+              duration: '',
+              problemUrl,
+              platform: detectPlatform(problemUrl),
+              articleUrl
+            };
+          });
+
+        if (parsed.length === 0) throw new Error('No public videos found in this playlist.');
+
+        state.syncedVideos = parsed;
+        state.syncSource = 'youtube';
+        saveState();
+        refreshAllUI();
+        closeSyncModal();
+        showToast(`Successfully synced all ${parsed.length} videos from YouTube!`);
+      } catch (err) {
+        progressEl.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 6. METHOD 3: BULK PASTE / CSV IMPORT (ZERO-API FALLBACK)
+    // ---------------------------------------------------------
+    function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('bulk-paste-input').value = e.target.result;
+        showToast('File loaded! Click "Parse & Import Videos".');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function parseBulkPaste() {
+      const raw = document.getElementById('bulk-paste-input').value.trim();
+      if (!raw) {
+        showToast('Please paste sheet rows or upload a CSV first.');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).filter(l => l.trim());
+      const parsed = [];
+      let currentTopic = 'Basics & Complexity';
+      let autoPart = 1;
+
+      lines.forEach(line => {
+        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+        const cleanCols = cols.map(c => c.replace(/^"|"$/g, '').trim()).filter(Boolean);
+        if (cleanCols.length === 0) return;
+
+        const ytId = extractYouTubeId(line);
+        const { problemUrl, articleUrl } = extractLinksFromText(line);
+
+        if (!ytId && !problemUrl && cleanCols.length <= 2 && cleanCols[0].length <= 45) {
+          currentTopic = cleanCols[0];
+          return;
+        }
+
+        if (ytId) {
+          const titleCols = cleanCols.filter(c => !/^https?:\/\//i.test(c) && c.length > 3);
+          const title = titleCols.sort((a, b) => b.length - a.length)[0] || `DSA Video Part ${autoPart}`;
+          const partMatch = line.match(/part\s*#?\s*(\d+)/i);
+
+          parsed.push({
+            part: partMatch ? parseInt(partMatch[1], 10) : autoPart,
+            id: ytId,
+            title,
+            topic: currentTopic || autoCategorizeTopic(title),
+            duration: '',
+            problemUrl,
+            platform: detectPlatform(problemUrl),
+            articleUrl
+          });
+          autoPart++;
+        }
+      });
+
+      if (parsed.length === 0) {
+        showToast('No YouTube video links found in the pasted text.');
+        return;
+      }
+
+      state.syncedVideos = parsed;
+      state.syncSource = 'paste';
+      saveState();
+      refreshAllUI();
+      closeSyncModal();
+      showToast(`Imported ${parsed.length} videos successfully!`);
+    }
+
+    // ---------------------------------------------------------
+    // 7. UTILITY FUNCTIONS
+    // ---------------------------------------------------------
+    function parseDurationToSeconds(dur) {
+      if (!dur) return 0;
+      const parts = dur.split(':').map(Number);
+      if (parts.length === 2) return (parts[0] * 60) + parts[1];
+      if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+      return 0;
+    }
+
+    function formatSeconds(totalSec) {
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      if (h > 0) return `${h}h ${m}m`;
+      return `${m}m`;
+    }
+
+    function getTodayDateString() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function recordActivityForStreak() {
+      const today = getTodayDateString();
+      if (state.streak.lastActiveDate === today) return;
+
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+      if (state.streak.lastActiveDate === yesterdayStr) {
+        state.streak.count += 1;
+      } else {
+        state.streak.count = 1;
+      }
+      state.streak.lastActiveDate = today;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // ---------------------------------------------------------
+    // 4. THEME & VIEW CONTROLS
+    // ---------------------------------------------------------
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      if (theme === 'dark') {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.theme);
+      saveState();
+      lucide.createIcons();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      saveState();
+      updateViewToggleUI();
+      renderVideos();
+    }
+
+    function updateViewToggleUI() {
+      const gridBtn = document.getElementById('view-grid-btn');
+      const listBtn = document.getElementById('view-list-btn');
+      const activeCls = ['bg-white', 'dark:bg-[#26262c]', 'text-emerald-600', 'dark:text-emerald-400', 'shadow-sm'];
+      const inactiveCls = ['text-slate-500', 'dark:text-zinc-400', 'hover:text-slate-800', 'dark:hover:text-zinc-200'];
+
+      if (state.viewMode === 'grid') {
+        gridBtn.classList.add(...activeCls);
+        gridBtn.classList.remove(...inactiveCls);
+        listBtn.classList.remove(...activeCls);
+        listBtn.classList.add(...inactiveCls);
+      } else {
+        listBtn.classList.add(...activeCls);
+        listBtn.classList.remove(...inactiveCls);
+        gridBtn.classList.remove(...activeCls);
+        gridBtn.classList.add(...inactiveCls);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. POMODORO FOCUS TIMER
+    // ---------------------------------------------------------
+    let pomoMode = 'study'; // 'study' | 'break'
+    let pomoSecondsLeft = 25 * 60;
+    let pomoRunning = false;
+    let pomoInterval = null;
+
+    function updatePomodoroDisplay() {
+      const mins = String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0');
+      const secs = String(pomoSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('pomo-display').textContent = `${mins}:${secs}`;
+
+      const modeBtn = document.getElementById('pomo-mode-btn');
+      modeBtn.textContent = pomoMode === 'study' ? 'STUDY' : 'BREAK';
+      if (pomoMode === 'study') {
+        modeBtn.className = 'text-[11px] font-mono font-medium px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 transition-colors';
+      } else {
+        modeBtn.className = 'text-[11px] font-mono font-medium px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 transition-colors';
+      }
+
+      const toggleBtn = document.getElementById('pomo-toggle-btn');
+      toggleBtn.innerHTML = pomoRunning
+        ? '<i data-lucide="pause" class="w-3.5 h-3.5"></i>'
+        : '<i data-lucide="play" class="w-3.5 h-3.5"></i>';
+      lucide.createIcons();
+    }
+
+    function togglePomodoro() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+      } else {
+        pomoRunning = true;
+        pomoInterval = setInterval(() => {
+          if (pomoSecondsLeft > 0) {
+            pomoSecondsLeft--;
+            updatePomodoroDisplay();
+          } else {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            showToast(pomoMode === 'study' ? 'Study session complete! Take a 5-min break.' : 'Break over! Back to DSA.');
+            togglePomodoroMode();
+          }
+        }, 1000);
+      }
+      updatePomodoroDisplay();
+    }
+
+    function resetPomodoro() {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoSecondsLeft = pomoMode === 'study' ? 25 * 60 : 5 * 60;
+      updatePomodoroDisplay();
+    }
+
+    function togglePomodoroMode() {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoMode = pomoMode === 'study' ? 'break' : 'study';
+      pomoSecondsLeft = pomoMode === 'study' ? 25 * 60 : 5 * 60;
+      updatePomodoroDisplay();
+    }
+
+    // ---------------------------------------------------------
+    // 6. STATS & TOPIC PROGRESS RENDERING
+    // ---------------------------------------------------------
+    function renderStats() {
+      const videos = getAllVideos();
+      const totalVideos = videos.length;
+      const watchedCount = videos.filter(v => state.watched[v.id]).length;
+      const watchedPct = totalVideos ? Math.round((watchedCount / totalVideos) * 100) : 0;
+
+      const problemVideos = videos.filter(v => v.problemUrl);
+      const totalProblems = problemVideos.length;
+      const solvedCount = problemVideos.filter(v => state.solved[v.id]).length;
+      const solvedPct = totalProblems ? Math.round((solvedCount / totalProblems) * 100) : 0;
+
+      let totalSec = 0;
+      let watchedSec = 0;
+      videos.forEach(v => {
+        const s = parseDurationToSeconds(v.duration);
+        totalSec += s;
+        if (state.watched[v.id]) watchedSec += s;
+      });
+      const remainingSec = Math.max(0, totalSec - watchedSec);
+      const starredCount = videos.filter(v => state.starred[v.id]).length;
+
+      document.getElementById('kpi-watched-count').textContent = `${watchedCount} / ${totalVideos}`;
+      document.getElementById('kpi-watched-pct').textContent = `${watchedPct}%`;
+      document.getElementById('kpi-watched-bar').style.width = `${watchedPct}%`;
+
+      document.getElementById('kpi-solved-count').textContent = `${solvedCount} / ${totalProblems}`;
+      document.getElementById('kpi-solved-pct').textContent = `${solvedPct}%`;
+      document.getElementById('kpi-solved-bar').style.width = `${solvedPct}%`;
+
+      document.getElementById('kpi-time-watched').textContent = formatSeconds(watchedSec);
+      document.getElementById('kpi-time-total').textContent = `/ ${formatSeconds(totalSec)}`;
+      document.getElementById('kpi-time-remaining').textContent = `${formatSeconds(remainingSec)} remaining`;
+
+      document.getElementById('kpi-streak').textContent = state.streak.count;
+      document.getElementById('kpi-starred').textContent = starredCount;
+
+      renderTopicProgressBars();
+    }
+
+    function toggleTopicProgress() {
+      const panel = document.getElementById('topic-progress-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function renderTopicProgressBars() {
+      const videos = getAllVideos();
+      const grid = document.getElementById('topic-progress-grid');
+      const topicList = getDynamicTopics().filter(t => t !== 'All');
+
+      grid.innerHTML = topicList.map(topic => {
+        const topicVids = videos.filter(v => v.topic === topic);
+        const total = topicVids.length;
+        const done = topicVids.filter(v => state.watched[v.id]).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        return `
+          <div onclick="selectTopic('${escapeHTML(topic).replace(/'/g, "\\'")}')" class="cursor-pointer p-3 rounded-xl bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] hover:border-indigo-500/50 transition-colors">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium truncate pr-2">${escapeHTML(topic)}</span>
+              <span class="font-mono text-slate-500 dark:text-zinc-400 shrink-0">${done}/${total}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-[#26262c] rounded-full overflow-hidden">
+              <div class="h-full ${pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 8. FILTERING, TOPIC PILLS, RANDOM PICKER & SORTING
+    // ---------------------------------------------------------
+    function renderTopicPills() {
+      const videos = getAllVideos();
+      const container = document.getElementById('topic-pills');
+      const topics = getDynamicTopics();
+
+      container.innerHTML = topics.map(topic => {
+        const count = topic === 'All' ? videos.length : videos.filter(v => v.topic === topic).length;
+        const isActive = activeTopic === topic;
+        const cls = isActive
+          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 border-transparent shadow-sm'
+          : 'bg-white dark:bg-[#16161a] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-[#26262c] hover:border-slate-300 dark:hover:border-zinc-600';
+
+        return `
+          <button onclick="selectTopic('${escapeHTML(topic).replace(/'/g, "\\'")}')"
+                  class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${cls}">
+            <span>${escapeHTML(topic)}</span>
+            <span class="text-[10px] font-mono opacity-70">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTopic(topic) {
+      activeTopic = topic;
+      displayLimit = 48;
+      renderTopicPills();
+      renderVideos();
+    }
+
+    function handleFilterChange() {
+      displayLimit = 48;
+      const searchVal = document.getElementById('search-input').value;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !searchVal);
+      renderVideos();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleFilterChange();
+    }
+
+    function resetAllFilters() {
+      activeTopic = 'All';
+      displayLimit = 48;
+      document.getElementById('search-input').value = '';
+      document.getElementById('status-filter').value = 'all';
+      document.getElementById('platform-filter').value = 'all';
+      document.getElementById('sort-select').value = 'part-asc';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderTopicPills();
+      renderVideos();
+    }
+
+    function markActiveTopicComplete() {
+      if (activeTopic === 'All') return;
+      const topicVids = getAllVideos().filter(v => v.topic === activeTopic);
+      topicVids.forEach(v => { state.watched[v.id] = true; });
+      recordActivityForStreak();
+      saveState();
+      renderStats();
+      renderVideos();
+      showToast(`Marked all ${topicVids.length} videos in "${activeTopic}" as watched!`);
+    }
+
+    function pickRandomProblem() {
+      const videos = getAllVideos();
+      let pool = videos.filter(v => v.problemUrl && (!state.watched[v.id] || state.starred[v.id]));
+      if (pool.length === 0) pool = videos.filter(v => !state.watched[v.id]);
+      if (pool.length === 0) pool = videos;
+      if (pool.length === 0) return;
+
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      openPlayerModal(pick.id);
+      showToast(`Random Pick: Part ${pick.part} — ${pick.title}`);
+    }
+
+    function getFilteredAndSortedVideos() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('status-filter').value;
+      const platformFilter = document.getElementById('platform-filter').value;
+      const sortBy = document.getElementById('sort-select').value;
+
+      let list = getAllVideos().filter(v => {
+        if (activeTopic !== 'All' && v.topic !== activeTopic) return false;
+
+        if (statusFilter === 'watched' && !state.watched[v.id]) return false;
+        if (statusFilter === 'unwatched' && state.watched[v.id]) return false;
+        if (statusFilter === 'solved' && !state.solved[v.id]) return false;
+        if (statusFilter === 'revision' && !state.starred[v.id]) return false;
+
+        if (platformFilter !== 'all' && v.platform !== platformFilter) return false;
+
+        if (query) {
+          const note = (state.notes[v.id] || '').toLowerCase();
+          const searchable = `${v.title} part ${v.part} ${v.topic} ${v.platform} ${note}`.toLowerCase();
+          if (!searchable.includes(query)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === 'part-asc') return a.part - b.part;
+        if (sortBy === 'part-desc') return b.part - a.part;
+        if (sortBy === 'duration-asc') return parseDurationToSeconds(a.duration) - parseDurationToSeconds(b.duration);
+        if (sortBy === 'duration-desc') return parseDurationToSeconds(b.duration) - parseDurationToSeconds(a.duration);
+        if (sortBy === 'unwatched-first') {
+          const wa = state.watched[a.id] ? 1 : 0;
+          const wb = state.watched[b.id] ? 1 : 0;
+          if (wa !== wb) return wa - wb;
+          return a.part - b.part;
+        }
+        return a.part - b.part;
+      });
+
+      return list;
+    }
+
+    function loadMoreVideos() {
+      displayLimit += 48;
+      renderVideos();
+    }
+
+    function showAllVideos() {
+      displayLimit = 9999;
+      renderVideos();
+    }
+
+    // ---------------------------------------------------------
+    // 9. RENDER VIDEO CARDS (GRID & COMPACT LIST)
+    // ---------------------------------------------------------
+    function renderPlatformPill(v) {
+      if (!v.problemUrl) return '';
+      if (v.platform === 'LeetCode') {
+        return `
+          <a href="${escapeHTML(v.problemUrl)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors">
+            <i data-lucide="code" class="w-3 h-3"></i>
+            LeetCode
+          </a>`;
+      }
+      if (v.platform === 'GFG') {
+        return `
+          <a href="${escapeHTML(v.problemUrl)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors">
+            <i data-lucide="code" class="w-3 h-3"></i>
+            GFG
+          </a>`;
+      }
+      return `
+        <a href="${escapeHTML(v.problemUrl)}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 hover:bg-sky-500/20 transition-colors">
+          <i data-lucide="code" class="w-3 h-3"></i>
+          Problem
+        </a>`;
+    }
+
+    function renderArticlePill(v) {
+      if (!v.articleUrl) return '';
+      return `
+        <a href="${escapeHTML(v.articleUrl)}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors">
+          <i data-lucide="file-text" class="w-3 h-3"></i>
+          Article
+        </a>`;
+    }
+
+    function renderVideos() {
+      const filtered = getFilteredAndSortedVideos();
+      const visible = filtered.slice(0, displayLimit);
+      const container = document.getElementById('video-container');
+      const emptyState = document.getElementById('empty-state');
+      const paginationBar = document.getElementById('pagination-bar');
+      const totalAll = getAllVideos().length;
+
+      document.getElementById('results-count').textContent = `Showing ${visible.length} of ${filtered.length} matching (${totalAll} total)`;
+      document.getElementById('mark-topic-btn').classList.toggle('hidden', activeTopic === 'All');
+      const hasActiveFilters = activeTopic !== 'All' || document.getElementById('search-input').value.trim() !== '' || document.getElementById('status-filter').value !== 'all' || document.getElementById('platform-filter').value !== 'all';
+      document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasActiveFilters);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        paginationBar.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      const remaining = filtered.length - visible.length;
+      if (remaining > 0) {
+        document.getElementById('remaining-count').textContent = remaining;
+        paginationBar.classList.remove('hidden');
+      } else {
+        paginationBar.classList.add('hidden');
+      }
+
+      if (state.viewMode === 'grid') {
+        container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+        container.innerHTML = visible.map(v => {
+          const isWatched = !!state.watched[v.id];
+          const isSolved = !!state.solved[v.id];
+          const isStarred = !!state.starred[v.id];
+          const hasNotes = !!(state.notes[v.id] && state.notes[v.id].trim());
+          const thumbUrl = `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`;
+
+          return `
+            <article class="video-card group rounded-2xl overflow-hidden bg-white dark:bg-[#16161a] border ${isWatched ? 'border-emerald-500/35 dark:border-emerald-500/30' : 'border-slate-200 dark:border-[#26262c]'} flex flex-col justify-between">
+              <div>
+                <div onclick="openPlayerModal('${v.id}')" class="relative aspect-video bg-zinc-900 overflow-hidden cursor-pointer">
+                  <img src="${thumbUrl}" alt="${escapeHTML(v.title)}" loading="lazy"
+                       onerror="this.src='https://placehold.co/480x270/16161a/a1a1aa?text=Part+${v.part}'"
+                       class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${isWatched ? 'opacity-70' : ''}" />
+
+                  <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-black/75 text-white backdrop-blur-sm border border-white/10">
+                    Part ${v.part}
+                  </span>
+
+                  ${isWatched ? `
+                    <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500 text-white shadow-sm">
+                      <i data-lucide="check" class="w-3 h-3"></i> Watched
+                    </span>` : ''}
+
+                  ${v.duration ? `
+                    <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-black/80 text-white backdrop-blur-sm">
+                      ${escapeHTML(v.duration)}
+                    </span>` : ''}
+
+                  <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-zinc-900 text-xs font-semibold shadow-lg">
+                      <i data-lucide="play" class="w-3.5 h-3.5 fill-zinc-900"></i>
+                      Watch Here
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-4 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 truncate">${escapeHTML(v.topic)}</span>
+                    <button onclick="toggleStar('${v.id}')" title="Bookmark for Revision"
+                            class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#26262c] transition-colors">
+                      <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'text-amber-400 fill-amber-400' : 'text-slate-400 dark:text-zinc-500'}"></i>
+                    </button>
+                  </div>
+
+                  <h3 onclick="openPlayerModal('${v.id}')" class="text-sm font-semibold leading-snug cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors line-clamp-2 ${isWatched ? 'text-slate-500 dark:text-zinc-400' : ''}">
+                    ${escapeHTML(v.title)}
+                  </h3>
+
+                  <div class="flex items-center flex-wrap gap-1.5 pt-1">
+                    ${renderPlatformPill(v)}
+                    ${renderArticlePill(v)}
+                    <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer" title="Open on YouTube"
+                       class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-[#26262c] text-slate-600 dark:text-zinc-300 hover:text-red-500 dark:hover:text-red-400 transition-colors">
+                      <i data-lucide="external-link" class="w-3 h-3"></i>
+                      YT
+                    </a>
+                    <button onclick="openPlayerModal('${v.id}', true)" title="Personal Notes"
+                            class="relative inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-[#26262c] text-slate-600 dark:text-zinc-300 hover:text-emerald-500 transition-colors">
+                      <i data-lucide="notebook-pen" class="w-3 h-3"></i>
+                      Notes
+                      ${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-4 py-3 border-t border-slate-100 dark:border-[#26262c] bg-slate-50/60 dark:bg-[#121216] flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium">
+                  <input type="checkbox" ${isWatched ? 'checked' : ''} onchange="toggleWatched('${v.id}')"
+                         class="w-4 h-4 rounded border-slate-300 dark:border-zinc-600 text-emerald-600 focus:ring-emerald-500 accent-emerald-500 cursor-pointer" />
+                  <span class="${isWatched ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-zinc-300'}">Watched</span>
+                </label>
+
+                ${v.problemUrl ? `
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium">
+                    <input type="checkbox" ${isSolved ? 'checked' : ''} onchange="toggleSolved('${v.id}')"
+                           class="w-4 h-4 rounded border-slate-300 dark:border-zinc-600 text-indigo-600 focus:ring-indigo-500 accent-indigo-500 cursor-pointer" />
+                    <span class="${isSolved ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-600 dark:text-zinc-300'}">Solved</span>
+                  </label>
+                ` : `<span class="text-[11px] font-mono text-slate-400 dark:text-zinc-500">Concept</span>`}
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        container.className = 'rounded-2xl overflow-hidden bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] overflow-x-auto';
+        container.innerHTML = `
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-[#26262c] text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-[#121216]">
+                <th class="py-3 px-4 w-12 text-center">Done</th>
+                <th class="py-3 px-3 w-20">Part</th>
+                <th class="py-3 px-3">Video &amp; Topic</th>
+                <th class="py-3 px-3 w-20">Time</th>
+                <th class="py-3 px-3">Resources</th>
+                <th class="py-3 px-3 w-20 text-center">Solved</th>
+                <th class="py-3 px-4 w-24 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-[#26262c] text-sm">
+              ${visible.map(v => {
+                const isWatched = !!state.watched[v.id];
+                const isSolved = !!state.solved[v.id];
+                const isStarred = !!state.starred[v.id];
+                const hasNotes = !!(state.notes[v.id] && state.notes[v.id].trim());
+
+                return `
+                  <tr class="hover:bg-slate-50 dark:hover:bg-[#1d1d23] transition-colors ${isWatched ? 'opacity-75' : ''}">
+                    <td class="py-3 px-4 text-center">
+                      <input type="checkbox" ${isWatched ? 'checked' : ''} onchange="toggleWatched('${v.id}')"
+                             class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+                    </td>
+                    <td class="py-3 px-3 font-mono text-xs text-slate-500 dark:text-zinc-400">#${v.part}</td>
+                    <td class="py-3 px-3">
+                      <div onclick="openPlayerModal('${v.id}')" class="font-medium cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                        ${escapeHTML(v.title)}
+                      </div>
+                      <div class="text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5">${escapeHTML(v.topic)}</div>
+                    </td>
+                    <td class="py-3 px-3 font-mono text-xs text-slate-500 dark:text-zinc-400">${escapeHTML(v.duration || '—')}</td>
+                    <td class="py-3 px-3">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${renderPlatformPill(v)}
+                        ${renderArticlePill(v)}
+                        <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-[#26262c] text-slate-600 dark:text-zinc-300 hover:text-red-500">
+                          YT
+                        </a>
+                      </div>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                      ${v.problemUrl ? `
+                        <input type="checkbox" ${isSolved ? 'checked' : ''} onchange="toggleSolved('${v.id}')"
+                               class="w-4 h-4 accent-indigo-500 cursor-pointer" />
+                      ` : '<span class="text-xs text-slate-400 dark:text-zinc-600">—</span>'}
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <button onclick="openPlayerModal('${v.id}', true)" title="Notes"
+                                class="relative p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#26262c] text-slate-500 dark:text-zinc-400">
+                          <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+                          ${hasNotes ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
+                        </button>
+                        <button onclick="toggleStar('${v.id}')" title="Revision Star"
+                                class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#26262c]">
+                          <i data-lucide="star" class="w-4 h-4 ${isStarred ? 'text-amber-400 fill-amber-400' : 'text-slate-400 dark:text-zinc-500'}"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // ---------------------------------------------------------
+    // 9B. INTERACTIVE TICKMARKING, PLAYER & BACKUP HANDLERS
+    // ---------------------------------------------------------
+    function toggleWatched(id) {
+      if (!id) return;
+      state.watched[id] = !state.watched[id];
+      if (state.watched[id]) {
+        recordActivityForStreak();
+      } else {
+        delete state.watched[id];
+      }
+      saveState();
+      renderStats();
+      renderVideos();
+      syncPlayerModalStatus(id);
+    }
+
+    function toggleSolved(id) {
+      if (!id) return;
+      state.solved[id] = !state.solved[id];
+      if (state.solved[id]) {
+        recordActivityForStreak();
+      } else {
+        delete state.solved[id];
+      }
+      saveState();
+      renderStats();
+      renderVideos();
+      syncPlayerModalStatus(id);
+    }
+
+    function toggleStar(id) {
+      if (!id) return;
+      state.starred[id] = !state.starred[id];
+      if (!state.starred[id]) {
+        delete state.starred[id];
+      }
+      saveState();
+      renderStats();
+      renderVideos();
+      syncPlayerModalStatus(id);
+    }
+
+    function syncPlayerModalStatus(id) {
+      if (!id || currentModalVideoId !== id) return;
+      const watchedCb = document.getElementById('player-watched-cb');
+      const solvedCb = document.getElementById('player-solved-cb');
+      const starBtn = document.getElementById('player-star-btn');
+      if (watchedCb) watchedCb.checked = !!state.watched[id];
+      if (solvedCb) solvedCb.checked = !!state.solved[id];
+      if (starBtn) {
+        const isStarred = !!state.starred[id];
+        starBtn.innerHTML = `<i data-lucide="star" class="w-3.5 h-3.5 ${isStarred ? 'text-amber-400 fill-amber-400' : ''}"></i><span>${isStarred ? 'Starred' : 'Revision'}</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    function buildEmbedUrl(videoId) {
+      const host = useNoCookieEmbed ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+      const params = new URLSearchParams({
+        rel: '0',
+        modestbranding: '1',
+        enablejsapi: '1'
+      });
+      if (window.location.origin && window.location.origin !== 'null' && /^https?:\/\//.test(window.location.origin)) {
+        params.set('origin', window.location.origin);
+      }
+      return `${host}/embed/${videoId}?${params.toString()}`;
+    }
+
+    function toggleEmbedMode() {
+      if (!currentModalVideoId) return;
+      useNoCookieEmbed = !useNoCookieEmbed;
+      document.getElementById('player-iframe').src = buildEmbedUrl(currentModalVideoId);
+      const btn = document.getElementById('embed-mode-btn');
+      if (btn) btn.textContent = useNoCookieEmbed ? 'Use Standard Embed' : 'Try No-Cookie Embed';
+      showToast(useNoCookieEmbed ? 'Switched to YouTube No-Cookie embed.' : 'Switched to standard YouTube embed.');
+    }
+
+    function openPopoutPlayer() {
+      if (!currentModalVideoId) return;
+      const url = `https://www.youtube.com/watch?v=${currentModalVideoId}`;
+      window.open(url, 'dsa_yt_popout', 'width=960,height=580,noopener,noreferrer');
+    }
+
+    function openPlayerModal(id, focusNotes = false) {
+      const video = getAllVideos().find(v => v.id === id);
+      if (!video) return;
+      currentModalVideoId = id;
+
+      document.getElementById('player-part').textContent = `Part ${video.part}`;
+      document.getElementById('player-topic').textContent = video.topic;
+      document.getElementById('player-title').textContent = video.title;
+      document.getElementById('player-iframe').src = buildEmbedUrl(video.id);
+      const embedBtn = document.getElementById('embed-mode-btn');
+      if (embedBtn) embedBtn.textContent = useNoCookieEmbed ? 'Use Standard Embed' : 'Try No-Cookie Embed';
+      document.getElementById('player-solved-wrap').classList.toggle('hidden', !video.problemUrl);
+      document.getElementById('player-links').innerHTML = `
+        ${renderPlatformPill(video)}
+        ${renderArticlePill(video)}
+        <a href="https://www.youtube.com/watch?v=${video.id}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-colors">
+          <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+          YouTube
+        </a>
+      `;
+
+      const notesEl = document.getElementById('player-notes');
+      notesEl.value = state.notes[id] || '';
+      syncPlayerModalStatus(id);
+
+      document.getElementById('player-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+
+      if (focusNotes) {
+        setTimeout(() => notesEl.focus(), 100);
+      }
+    }
+
+    function closePlayerModal() {
+      const modal = document.getElementById('player-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      document.getElementById('player-iframe').src = '';
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      currentModalVideoId = null;
+    }
+
+    let noteSaveTimer = null;
+    function saveCurrentNote() {
+      if (!currentModalVideoId) return;
+      const val = document.getElementById('player-notes').value;
+      if (val.trim()) {
+        state.notes[currentModalVideoId] = val;
+      } else {
+        delete state.notes[currentModalVideoId];
+      }
+      saveState();
+      const indicator = document.getElementById('notes-saved-indicator');
+      indicator.classList.remove('opacity-0');
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        indicator.classList.add('opacity-0');
+        renderVideos();
+      }, 900);
+    }
+
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function exportJSONFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dsa-python-tracker-backup-${getTodayDateString()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!');
+    }
+
+    function copyJSONToClipboard() {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = JSON.stringify(state, null, 2);
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+        showToast('Backup JSON copied to clipboard!');
+      } catch (err) {
+        console.error('Clipboard copy failed:', err);
+        showToast('Could not copy to clipboard. Use Download .json instead.');
+      }
+    }
+
+    function importJSONFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (typeof imported !== 'object' || imported === null) throw new Error('Invalid JSON');
+          state = {
+            ...state,
+            ...imported,
+            streak: { ...state.streak, ...(imported.streak || {}) }
+          };
+          saveState();
+          applyTheme(state.theme);
+          updateViewToggleUI();
+          refreshAllUI();
+          closeBackupModal();
+          showToast('Progress restored successfully!');
+        } catch (err) {
+          showToast('Invalid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ---------------------------------------------------------
+    // 10. SYNC MODAL CONTROLS & SINGLE VIDEO ADD
+    // ---------------------------------------------------------
+    function openSyncModal(defaultTab = 'sheet') {
+      document.getElementById('sync-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      switchSyncTab(defaultTab);
+      lucide.createIcons();
+    }
+
+    function closeSyncModal() {
+      document.getElementById('sync-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function switchSyncTab(tabName) {
+      ['sheet', 'youtube', 'paste', 'single'].forEach(name => {
+        document.getElementById(`sync-tab-${name}`).classList.toggle('hidden', name !== tabName);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        if (name === tabName) {
+          btn.classList.add('border-emerald-500', 'text-emerald-600', 'dark:text-emerald-400');
+          btn.classList.remove('border-transparent', 'text-slate-500', 'dark:text-zinc-400');
+        } else {
+          btn.classList.remove('border-emerald-500', 'text-emerald-600', 'dark:text-emerald-400');
+          btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-zinc-400');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function previewAddThumbnail() {
+      const input = document.getElementById('add-yt-url').value;
+      const id = extractYouTubeId(input);
+      const preview = document.getElementById('add-thumb-preview');
+      if (id) {
+        document.getElementById('add-thumb-img').src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+        document.getElementById('add-thumb-id').textContent = `ID: ${id}`;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+    }
+
+    function handleAddVideoSubmit(e) {
+      e.preventDefault();
+      const rawUrl = document.getElementById('add-yt-url').value;
+      const id = extractYouTubeId(rawUrl);
+
+      if (!id) {
+        showToast('Please enter a valid YouTube URL or 11-character video ID.');
+        return;
+      }
+
+      if (getAllVideos().some(v => v.id === id)) {
+        showToast('This video is already in your tracker.');
+        return;
+      }
+
+      const newVideo = {
+        part: parseInt(document.getElementById('add-part').value, 10),
+        id,
+        title: document.getElementById('add-title').value.trim(),
+        topic: document.getElementById('add-topic').value,
+        duration: document.getElementById('add-duration').value.trim(),
+        platform: document.getElementById('add-platform').value,
+        problemUrl: document.getElementById('add-problem-url').value.trim(),
+        articleUrl: document.getElementById('add-article-url').value.trim()
+      };
+
+      state.customVideos.push(newVideo);
+      saveState();
+      closeSyncModal();
+      refreshAllUI();
+      showToast(`Added Part ${newVideo.part} to your tracker!`);
+    }
+
+    function refreshAllUI() {
+      updateSyncStatusPill();
+      renderTopicPills();
+      renderStats();
+      renderVideos();
+      lucide.createIcons();
+    }
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePlayerModal();
+        closeSyncModal();
+        closeBackupModal();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 11. INITIALIZE APPLICATION
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateViewToggleUI();
+      updatePomodoroDisplay();
+      refreshAllUI();
+
+      // Auto-sync Official Google Sheet on startup if not yet synced
+      if (state.syncedVideos.length === 0) {
+        syncFromGoogleSheet(false);
+      }
+    });
+  </script>
+</body>
+</html>

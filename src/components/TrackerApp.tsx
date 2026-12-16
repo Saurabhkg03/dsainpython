@@ -1,0 +1,755 @@
+"use client";
+
+import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SearchX } from "lucide-react";
+import { BackupModal } from "@/components/BackupModal";
+import { FilterControls } from "@/components/FilterControls";
+import { Header } from "@/components/Header";
+import { KpiStrip } from "@/components/KpiStrip";
+import { PlayerModal } from "@/components/PlayerModal";
+import { SyncModal } from "@/components/SyncModal";
+import { Toast } from "@/components/Toast";
+import { TopicProgressPanel } from "@/components/TopicProgressPanel";
+import { VideoGrid } from "@/components/VideoGrid";
+import { VideoTable } from "@/components/VideoTable";
+import { getLocalDateString, parseDurationToSeconds } from "@/lib/tracker-utils";
+import type {
+  CloudSyncConfig,
+  PlatformFilter,
+  SortOption,
+  StatusFilter,
+  SyncSource,
+  TrackerState,
+  VideoItem,
+  ViewMode,
+} from "@/types/tracker";
+
+const STORAGE_KEY = "dsa_python_full_tracker_v3";
+const LEGACY_STORAGE_KEY = "dsa_python_full_tracker_v2";
+
+const DEFAULT_STATE: TrackerState = {
+  watched: {},
+  solved: {},
+  starred: {},
+  notes: {},
+  syncedVideos: [],
+  customVideos: [],
+  syncSource: "bundled",
+  ytApiKey: "",
+  theme: "dark",
+  viewMode: "grid",
+  streak: { count: 0, lastActiveDate: null },
+};
+
+function recordStreak(prev: TrackerState["streak"]): TrackerState["streak"] {
+  const today = getLocalDateString();
+  if (prev.lastActiveDate === today) return prev;
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = getLocalDateString(yesterday);
+
+  return {
+    count: prev.lastActiveDate === yesterdayStr ? prev.count + 1 : 1,
+    lastActiveDate: today,
+  };
+}
+
+export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
+  const [state, setState] = useState<TrackerState>(DEFAULT_STATE);
+  const [hydrated, setHydrated] = useState(false);
+
+  const [activeTopic, setActiveTopic] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
+  const [sortBy, setSortBy] = useState<SortOption>("part-asc");
+  const [displayLimit, setDisplayLimit] = useState(48);
+
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [playerState, setPlayerState] = useState<{ id: string; focusNotes: boolean } | null>(null);
+  const [syncModalTab, setSyncModalTab] = useState<"sheet" | "youtube" | "paste" | "single" | null>(
+    null
+  );
+  const [backupOpen, setBackupOpen] = useState(false);
+  const [isSyncingSheet, setIsSyncingSheet] = useState(false);
+  const [dbConfigured, setDbConfigured] = useState<boolean | null>(null);
+  const [isCloudBusy, setIsCloudBusy] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const skipNextAutoSyncRef = useRef(false);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(null), 2600);
+  }, []);
+
+  // Load state (and migrate user progress from v2 HTML tracker if present)
+  useEffect(() => {
+    try {
+      const rawV3 = localStorage.getItem(STORAGE_KEY);
+      if (rawV3) {
+        const parsed = JSON.parse(rawV3);
+        setState((prev) => ({
+          ...prev,
+          ...parsed,
+          streak: { ...prev.streak, ...(parsed.streak || {}) },
+        }));
+      } else {
+        const rawV2 = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          setState((prev) => ({
+            ...prev,
+            watched: parsed.watched || {},
+            solved: parsed.solved || {},
+            starred: parsed.starred || {},
+            notes: parsed.notes || {},
+            customVideos: parsed.customVideos || [],
+            ytApiKey: parsed.ytApiKey || "",
+            theme: parsed.theme === "light" ? "light" : "dark",
+            viewMode: parsed.viewMode === "list" ? "list" : "grid",
+            streak: { ...prev.streak, ...(parsed.streak || {}) },
+            syncSource: "bundled",
+            syncedVideos: [],
+          }));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load saved tracker state:", err);
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  // Persist state & apply theme class
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.error("Failed to save state:", err);
+    }
+    const html = document.documentElement;
+    if (state.theme === "dark") {
+      html.classList.add("dark");
+    } else {
+      html.classList.remove("dark");
+    }
+  }, [state, hydrated]);
+
+  // Check if Neon Postgres is configured (and auto-pull if autoSync is enabled)
+  useEffect(() => {
+    if (!hydrated) return;
+    const syncKey = state.cloudSync?.syncKey || "my-dsa-progress";
+    fetch(`/api/progress?key=${encodeURIComponent(syncKey)}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        setDbConfigured(Boolean(data?.configured));
+        if (data?.configured && data?.found && data?.state && state.cloudSync?.autoSync) {
+          skipNextAutoSyncRef.current = true;
+          setState((prev) => ({
+            ...prev,
+            ...data.state,
+            streak: { ...prev.streak, ...(data.state.streak || {}) },
+            cloudSync: {
+              syncKey,
+              autoSync: true,
+              lastSyncedAt: data.updatedAt,
+            },
+          }));
+        }
+      })
+      .catch(() => {
+        setDbConfigured(false);
+      });
+    // Only run once after initial localStorage hydration
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
+
+  // Debounced background auto-sync to Neon Postgres when enabled
+  useEffect(() => {
+    if (!hydrated || !dbConfigured) return;
+    if (skipNextAutoSyncRef.current) {
+      skipNextAutoSyncRef.current = false;
+      return;
+    }
+    const cfg = state.cloudSync;
+    if (!cfg?.autoSync || !cfg.syncKey.trim()) return;
+
+    if (autoSyncTimerRef.current) clearTimeout(autoSyncTimerRef.current);
+    autoSyncTimerRef.current = setTimeout(async () => {
+      try {
+        const { cloudSync: _c, ytApiKey: _y, ...safePayload } = state;
+        const res = await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ syncKey: cfg.syncKey, state: safePayload }),
+        });
+        const data = await res.json();
+        if (res.ok && data?.updatedAt) {
+          skipNextAutoSyncRef.current = true;
+          setState((prev) => ({
+            ...prev,
+            cloudSync: prev.cloudSync
+              ? { ...prev.cloudSync, lastSyncedAt: data.updatedAt }
+              : undefined,
+          }));
+        }
+      } catch (err) {
+        console.error("Auto-sync to Postgres failed:", err);
+      }
+    }, 1500);
+
+    return () => {
+      if (autoSyncTimerRef.current) clearTimeout(autoSyncTimerRef.current);
+    };
+  }, [
+    hydrated,
+    dbConfigured,
+    state.watched,
+    state.solved,
+    state.starred,
+    state.notes,
+    state.customVideos,
+    state.streak,
+    state.theme,
+    state.viewMode,
+    state.cloudSync?.autoSync,
+    state.cloudSync?.syncKey,
+  ]);
+
+  // Escape closes modals
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPlayerState(null);
+        setSyncModalTab(null);
+        setBackupOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Lock body scroll when any modal is open
+  useEffect(() => {
+    const anyModalOpen = Boolean(playerState || syncModalTab || backupOpen);
+    document.body.style.overflow = anyModalOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [playerState, syncModalTab, backupOpen]);
+
+  const allVideos = useMemo(() => {
+    const base = state.syncedVideos.length > 0 ? state.syncedVideos : initialVideos;
+    const seen = new Set(base.map((v) => v.id));
+    const extras = state.customVideos.filter((v) => !seen.has(v.id));
+    return [...base, ...extras];
+  }, [state.syncedVideos, state.customVideos, initialVideos]);
+
+  const topics = useMemo(() => {
+    const set = new Set<string>();
+    for (const v of allVideos) {
+      if (v.topic) set.add(v.topic);
+    }
+    return ["All", ...Array.from(set)];
+  }, [allVideos]);
+
+  const filteredVideos = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    const list = allVideos.filter((v) => {
+      if (activeTopic !== "All" && v.topic !== activeTopic) return false;
+      if (statusFilter === "watched" && !state.watched[v.id]) return false;
+      if (statusFilter === "unwatched" && state.watched[v.id]) return false;
+      if (statusFilter === "solved" && !state.solved[v.id]) return false;
+      if (statusFilter === "revision" && !state.starred[v.id]) return false;
+      if (platformFilter !== "all" && v.platform !== platformFilter) return false;
+
+      if (query) {
+        const note = (state.notes[v.id] || "").toLowerCase();
+        const searchable = `${v.title} part ${v.part} ${v.topic} ${v.subtopic || ""} ${v.platform} ${note}`.toLowerCase();
+        if (!searchable.includes(query)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      if (sortBy === "part-asc") return a.part - b.part;
+      if (sortBy === "part-desc") return b.part - a.part;
+      if (sortBy === "duration-asc") {
+        return parseDurationToSeconds(a.duration) - parseDurationToSeconds(b.duration);
+      }
+      if (sortBy === "duration-desc") {
+        return parseDurationToSeconds(b.duration) - parseDurationToSeconds(a.duration);
+      }
+      if (sortBy === "unwatched-first") {
+        const wa = state.watched[a.id] ? 1 : 0;
+        const wb = state.watched[b.id] ? 1 : 0;
+        if (wa !== wb) return wa - wb;
+        return a.part - b.part;
+      }
+      return a.part - b.part;
+    });
+
+    return list;
+  }, [
+    allVideos,
+    activeTopic,
+    statusFilter,
+    platformFilter,
+    searchQuery,
+    sortBy,
+    state.watched,
+    state.solved,
+    state.starred,
+    state.notes,
+  ]);
+
+  const visibleVideos = useMemo(
+    () => filteredVideos.slice(0, displayLimit),
+    [filteredVideos, displayLimit]
+  );
+
+  const hasActiveFilters =
+    activeTopic !== "All" ||
+    searchQuery.trim() !== "" ||
+    statusFilter !== "all" ||
+    platformFilter !== "all";
+
+  const toggleWatched = (id: string) => {
+    setState((prev) => {
+      const nextWatched = { ...prev.watched };
+      const marking = !nextWatched[id];
+      if (marking) nextWatched[id] = true;
+      else delete nextWatched[id];
+      return {
+        ...prev,
+        watched: nextWatched,
+        streak: marking ? recordStreak(prev.streak) : prev.streak,
+      };
+    });
+  };
+
+  const toggleSolved = (id: string) => {
+    setState((prev) => {
+      const nextSolved = { ...prev.solved };
+      const marking = !nextSolved[id];
+      if (marking) nextSolved[id] = true;
+      else delete nextSolved[id];
+      return {
+        ...prev,
+        solved: nextSolved,
+        streak: marking ? recordStreak(prev.streak) : prev.streak,
+      };
+    });
+  };
+
+  const toggleStar = (id: string) => {
+    setState((prev) => {
+      const nextStarred = { ...prev.starred };
+      if (nextStarred[id]) delete nextStarred[id];
+      else nextStarred[id] = true;
+      return { ...prev, starred: nextStarred };
+    });
+  };
+
+  const saveNote = (id: string, val: string) => {
+    setState((prev) => {
+      const nextNotes = { ...prev.notes };
+      if (val.trim()) nextNotes[id] = val;
+      else delete nextNotes[id];
+      return { ...prev, notes: nextNotes };
+    });
+  };
+
+  const markActiveTopicWatched = () => {
+    if (activeTopic === "All") return;
+    const topicVids = allVideos.filter((v) => v.topic === activeTopic);
+    setState((prev) => {
+      const nextWatched = { ...prev.watched };
+      for (const v of topicVids) nextWatched[v.id] = true;
+      return {
+        ...prev,
+        watched: nextWatched,
+        streak: recordStreak(prev.streak),
+      };
+    });
+    showToast(`Marked all ${topicVids.length} videos in "${activeTopic}" as watched!`);
+  };
+
+  const pickRandomProblem = () => {
+    let pool = allVideos.filter(
+      (v) => v.problemUrl && (!state.watched[v.id] || state.starred[v.id])
+    );
+    if (pool.length === 0) pool = allVideos.filter((v) => !state.watched[v.id]);
+    if (pool.length === 0) pool = allVideos;
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setPlayerState({ id: pick.id, focusNotes: false });
+    showToast(`Random Pick: Part ${pick.part} — ${pick.title}`);
+  };
+
+  const resetAllFilters = () => {
+    setActiveTopic("All");
+    setSearchQuery("");
+    setStatusFilter("all");
+    setPlatformFilter("all");
+    setSortBy("part-asc");
+    setDisplayLimit(48);
+  };
+
+  const handleSyncSheet = async () => {
+    setIsSyncingSheet(true);
+    try {
+      const res = await fetch("/api/sync-sheet");
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data.videos)) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      setState((prev) => ({
+        ...prev,
+        syncedVideos: data.videos,
+        syncSource: "sheet",
+      }));
+      showToast(`Synced ${data.videos.length} videos from Google Sheet!`);
+      return {
+        count: data.videos.length,
+        message: `✓ Synced ${data.videos.length} videos from Official Google Sheet.`,
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Network error";
+      showToast("Sheet sync failed — using complete bundled dataset.");
+      return {
+        count: allVideos.length,
+        message: `Could not reach sheet (${msg}). Using pre-loaded ${allVideos.length} videos.`,
+      };
+    } finally {
+      setIsSyncingSheet(false);
+    }
+  };
+
+  const handlePushCloud = async (syncKey: string, autoSync: boolean): Promise<boolean> => {
+    setIsCloudBusy(true);
+    try {
+      const { cloudSync: _c, ytApiKey: _y, ...safePayload } = state;
+      const res = await fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ syncKey, state: safePayload }),
+      });
+      const data = await res.json();
+      setDbConfigured(Boolean(data?.configured));
+      if (!res.ok) {
+        throw new Error(data?.error || `HTTP ${res.status}`);
+      }
+      skipNextAutoSyncRef.current = true;
+      setState((prev) => ({
+        ...prev,
+        cloudSync: {
+          syncKey: data.syncKey || syncKey.trim(),
+          autoSync,
+          lastSyncedAt: data.updatedAt,
+        },
+      }));
+      showToast("Progress saved to Neon Postgres!");
+      return true;
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to save to SQL database.");
+      return false;
+    } finally {
+      setIsCloudBusy(false);
+    }
+  };
+
+  const handlePullCloud = async (syncKey: string, autoSync: boolean): Promise<boolean> => {
+    setIsCloudBusy(true);
+    try {
+      const res = await fetch(`/api/progress?key=${encodeURIComponent(syncKey)}`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      setDbConfigured(Boolean(data?.configured));
+      if (!data?.configured) {
+        throw new Error("DATABASE_URL is not configured yet.");
+      }
+      if (!data?.found || !data?.state) {
+        throw new Error(`No saved progress found for "${syncKey}".`);
+      }
+      skipNextAutoSyncRef.current = true;
+      setState((prev) => ({
+        ...prev,
+        ...data.state,
+        streak: { ...prev.streak, ...(data.state.streak || {}) },
+        cloudSync: {
+          syncKey: data.syncKey || syncKey.trim(),
+          autoSync,
+          lastSyncedAt: data.updatedAt,
+        },
+      }));
+      showToast("Progress loaded from Neon Postgres!");
+      return true;
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to load from SQL database.");
+      return false;
+    } finally {
+      setIsCloudBusy(false);
+    }
+  };
+
+  const handleUpdateCloudSettings = (config: Partial<CloudSyncConfig>) => {
+    skipNextAutoSyncRef.current = true;
+    setState((prev) => ({
+      ...prev,
+      cloudSync: {
+        syncKey: prev.cloudSync?.syncKey || "my-dsa-progress",
+        autoSync: prev.cloudSync?.autoSync ?? true,
+        lastSyncedAt: prev.cloudSync?.lastSyncedAt,
+        ...config,
+      },
+    }));
+  };
+
+  const exportJSONFile = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dsa-python-tracker-backup-${getLocalDateString()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Backup JSON downloaded!");
+  };
+
+  const copyJSONToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(state, null, 2));
+      showToast("Backup JSON copied to clipboard!");
+    } catch {
+      showToast("Could not copy to clipboard. Use Download .json instead.");
+    }
+  };
+
+  const importJSONFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(String(ev.target?.result || ""));
+        if (typeof imported !== "object" || imported === null) {
+          throw new Error("Invalid JSON");
+        }
+        setState((prev) => ({
+          ...prev,
+          ...imported,
+          streak: { ...prev.streak, ...(imported.streak || {}) },
+        }));
+        setBackupOpen(false);
+        showToast("Progress restored successfully!");
+      } catch {
+        showToast("Invalid backup JSON file.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const activePlayerVideo = playerState
+    ? allVideos.find((v) => v.id === playerState.id) || null
+    : null;
+
+  const remainingCount = filteredVideos.length - visibleVideos.length;
+
+  return (
+    <>
+      <Header
+        totalVideos={allVideos.length}
+        syncSource={state.syncSource}
+        isSyncing={isSyncingSheet}
+        theme={state.theme}
+        onOpenSyncModal={(tab) => setSyncModalTab(tab)}
+        onOpenBackupModal={() => setBackupOpen(true)}
+        onPickRandom={pickRandomProblem}
+        onToggleTopics={() => setTopicsOpen((o) => !o)}
+        onToggleTheme={() =>
+          setState((prev) => ({ ...prev, theme: prev.theme === "dark" ? "light" : "dark" }))
+        }
+        onShowToast={showToast}
+      />
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <KpiStrip videos={allVideos} state={state} />
+
+        <TopicProgressPanel
+          isOpen={topicsOpen}
+          videos={allVideos}
+          topics={topics}
+          watched={state.watched}
+          onSelectTopic={(topic) => {
+            setActiveTopic(topic);
+            setDisplayLimit(48);
+          }}
+          onClose={() => setTopicsOpen(false)}
+        />
+
+        <FilterControls
+          searchQuery={searchQuery}
+          statusFilter={statusFilter}
+          platformFilter={platformFilter}
+          sortBy={sortBy}
+          viewMode={state.viewMode}
+          activeTopic={activeTopic}
+          topics={topics}
+          allVideos={allVideos}
+          visibleCount={visibleVideos.length}
+          matchingCount={filteredVideos.length}
+          hasActiveFilters={hasActiveFilters}
+          onSearchChange={(q) => {
+            setSearchQuery(q);
+            setDisplayLimit(48);
+          }}
+          onStatusChange={(s) => {
+            setStatusFilter(s);
+            setDisplayLimit(48);
+          }}
+          onPlatformChange={(p) => {
+            setPlatformFilter(p);
+            setDisplayLimit(48);
+          }}
+          onSortChange={(s) => {
+            setSortBy(s);
+            setDisplayLimit(48);
+          }}
+          onViewModeChange={(mode: ViewMode) =>
+            setState((prev) => ({ ...prev, viewMode: mode }))
+          }
+          onSelectTopic={(topic) => {
+            setActiveTopic(topic);
+            setDisplayLimit(48);
+          }}
+          onMarkTopicWatched={markActiveTopicWatched}
+          onResetFilters={resetAllFilters}
+        />
+
+        {filteredVideos.length === 0 ? (
+          <section className="py-16 text-center rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-[#26262c] flex items-center justify-center text-slate-400 dark:text-zinc-500 mb-3">
+              <SearchX className="w-6 h-6" />
+            </div>
+            <h3 className="text-sm font-semibold">No videos match your filters</h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+              Try adjusting your search query, topic pill, or status filter.
+            </p>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="mt-4 px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+            >
+              Reset All Filters
+            </button>
+          </section>
+        ) : state.viewMode === "grid" ? (
+          <VideoGrid
+            videos={visibleVideos}
+            state={state}
+            onOpenPlayer={(id, focusNotes = false) => setPlayerState({ id, focusNotes })}
+            onToggleWatched={toggleWatched}
+            onToggleSolved={toggleSolved}
+            onToggleStar={toggleStar}
+          />
+        ) : (
+          <VideoTable
+            videos={visibleVideos}
+            state={state}
+            onOpenPlayer={(id, focusNotes = false) => setPlayerState({ id, focusNotes })}
+            onToggleWatched={toggleWatched}
+            onToggleSolved={toggleSolved}
+            onToggleStar={toggleStar}
+          />
+        )}
+
+        {remainingCount > 0 && (
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setDisplayLimit((l) => l + 48)}
+              className="px-4 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] hover:border-emerald-500 transition-colors cursor-pointer"
+            >
+              Load 48 More
+            </button>
+            <button
+              type="button"
+              onClick={() => setDisplayLimit(9999)}
+              className="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+            >
+              Show All ({remainingCount} left)
+            </button>
+          </div>
+        )}
+      </main>
+
+      <PlayerModal
+        video={activePlayerVideo}
+        focusNotes={playerState?.focusNotes ?? false}
+        isWatched={activePlayerVideo ? !!state.watched[activePlayerVideo.id] : false}
+        isSolved={activePlayerVideo ? !!state.solved[activePlayerVideo.id] : false}
+        isStarred={activePlayerVideo ? !!state.starred[activePlayerVideo.id] : false}
+        noteValue={activePlayerVideo ? state.notes[activePlayerVideo.id] || "" : ""}
+        onClose={() => setPlayerState(null)}
+        onToggleWatched={toggleWatched}
+        onToggleSolved={toggleSolved}
+        onToggleStar={toggleStar}
+        onSaveNote={saveNote}
+        onShowToast={showToast}
+      />
+
+      <SyncModal
+        isOpen={syncModalTab !== null}
+        activeTab={syncModalTab ?? "sheet"}
+        topics={topics}
+        existingVideos={allVideos}
+        savedYtApiKey={state.ytApiKey}
+        isSyncingSheet={isSyncingSheet}
+        onChangeTab={(tab) => setSyncModalTab(tab)}
+        onClose={() => setSyncModalTab(null)}
+        onSyncSheet={handleSyncSheet}
+        onSyncedVideos={(videos, source, savedKey) =>
+          setState((prev) => ({
+            ...prev,
+            syncedVideos: videos,
+            syncSource: source,
+            ytApiKey: savedKey !== undefined ? savedKey : prev.ytApiKey,
+          }))
+        }
+        onAddSingleVideo={(video) =>
+          setState((prev) => ({
+            ...prev,
+            customVideos: [...prev.customVideos, video],
+          }))
+        }
+        onShowToast={showToast}
+      />
+
+      <BackupModal
+        isOpen={backupOpen}
+        cloudSync={state.cloudSync}
+        dbConfigured={dbConfigured}
+        isCloudBusy={isCloudBusy}
+        onClose={() => setBackupOpen(false)}
+        onExportJson={exportJSONFile}
+        onCopyJson={copyJSONToClipboard}
+        onImportJson={importJSONFile}
+        onPushCloud={handlePushCloud}
+        onPullCloud={handlePullCloud}
+        onUpdateCloudSettings={handleUpdateCloudSettings}
+      />
+
+      <Toast message={toastMsg} />
+    </>
+  );
+}

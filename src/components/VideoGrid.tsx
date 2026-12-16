@@ -1,0 +1,191 @@
+"use client";
+
+import { Check, ExternalLink, NotebookPen, Play, Star } from "lucide-react";
+import { ArticlePill, PlatformPill } from "@/components/ResourceBadges";
+import { getYoutubeId } from "@/lib/tracker-utils";
+import type { TrackerState, VideoItem } from "@/types/tracker";
+
+interface VideoGridProps {
+  videos: VideoItem[];
+  state: TrackerState;
+  onOpenPlayer: (id: string, focusNotes?: boolean) => void;
+  onToggleWatched: (id: string) => void;
+  onToggleSolved: (id: string) => void;
+  onToggleStar: (id: string) => void;
+}
+
+export function VideoGrid({
+  videos,
+  state,
+  onOpenPlayer,
+  onToggleWatched,
+  onToggleSolved,
+  onToggleStar,
+}: VideoGridProps) {
+  return (
+    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {videos.map((v) => {
+        const isWatched = !!state.watched[v.id];
+        const isSolved = !!state.solved[v.id];
+        const isStarred = !!state.starred[v.id];
+        const hasNotes = !!(state.notes[v.id] && state.notes[v.id].trim());
+        const ytId = getYoutubeId(v);
+        const thumbUrl = `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`;
+
+        return (
+          <article
+            key={v.id}
+            className={`video-card group rounded-2xl overflow-hidden bg-white dark:bg-[#16161a] border ${
+              isWatched
+                ? "border-emerald-500/35 dark:border-emerald-500/30"
+                : "border-slate-200 dark:border-[#26262c]"
+            } flex flex-col justify-between`}
+          >
+            <div>
+              <div
+                onClick={() => onOpenPlayer(v.id)}
+                className="relative aspect-video bg-zinc-900 overflow-hidden cursor-pointer"
+              >
+                <img
+                  src={thumbUrl}
+                  alt={v.title}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.src = `https://placehold.co/480x270/16161a/a1a1aa?text=Part+${v.part}`;
+                  }}
+                  className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                    isWatched ? "opacity-70" : ""
+                  }`}
+                />
+
+                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-black/75 text-white backdrop-blur-sm border border-white/10">
+                  Part {v.part}
+                </span>
+
+                {isWatched && (
+                  <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500 text-white shadow-sm">
+                    <Check className="w-3 h-3" /> Watched
+                  </span>
+                )}
+
+                {v.duration && (
+                  <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-black/80 text-white backdrop-blur-sm">
+                    {v.duration}
+                  </span>
+                )}
+
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-zinc-900 text-xs font-semibold shadow-lg">
+                    <Play className="w-3.5 h-3.5 fill-zinc-900" />
+                    Watch Here
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 truncate">
+                    {v.topic}
+                    {v.subtopic && v.subtopic !== v.topic ? ` · ${v.subtopic}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onToggleStar(v.id)}
+                    title="Bookmark for Revision"
+                    className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#26262c] transition-colors cursor-pointer shrink-0"
+                  >
+                    <Star
+                      className={`w-4 h-4 ${
+                        isStarred
+                          ? "text-amber-400 fill-amber-400"
+                          : "text-slate-400 dark:text-zinc-500"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <h3
+                  onClick={() => onOpenPlayer(v.id)}
+                  className={`text-sm font-semibold leading-snug cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors line-clamp-2 ${
+                    isWatched ? "text-slate-500 dark:text-zinc-400" : ""
+                  }`}
+                >
+                  {v.title}
+                </h3>
+
+                <div className="flex items-center flex-wrap gap-1.5 pt-1">
+                  <PlatformPill video={v} />
+                  <ArticlePill video={v} />
+                  <a
+                    href={`https://www.youtube.com/watch?v=${ytId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open on YouTube"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-[#26262c] text-slate-600 dark:text-zinc-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    YT
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => onOpenPlayer(v.id, true)}
+                    title="Personal Notes"
+                    className="relative inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-[#26262c] text-slate-600 dark:text-zinc-300 hover:text-emerald-500 transition-colors cursor-pointer"
+                  >
+                    <NotebookPen className="w-3 h-3" />
+                    Notes
+                    {hasNotes && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="px-4 py-3 border-t border-slate-100 dark:border-[#26262c] bg-slate-50/60 dark:bg-[#121216] flex items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium">
+                <input
+                  type="checkbox"
+                  checked={isWatched}
+                  onChange={() => onToggleWatched(v.id)}
+                  className="w-4 h-4 rounded border-slate-300 dark:border-zinc-600 text-emerald-600 focus:ring-emerald-500 accent-emerald-500 cursor-pointer"
+                />
+                <span
+                  className={
+                    isWatched
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-slate-600 dark:text-zinc-300"
+                  }
+                >
+                  Watched
+                </span>
+              </label>
+
+              {v.problemUrl ? (
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium">
+                  <input
+                    type="checkbox"
+                    checked={isSolved}
+                    onChange={() => onToggleSolved(v.id)}
+                    className="w-4 h-4 rounded border-slate-300 dark:border-zinc-600 text-indigo-600 focus:ring-indigo-500 accent-indigo-500 cursor-pointer"
+                  />
+                  <span
+                    className={
+                      isSolved
+                        ? "text-indigo-600 dark:text-indigo-400"
+                        : "text-slate-600 dark:text-zinc-300"
+                    }
+                  >
+                    Solved
+                  </span>
+                </label>
+              ) : (
+                <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500">
+                  Concept
+                </span>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
