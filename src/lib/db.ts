@@ -3,7 +3,11 @@ import { neon } from "@neondatabase/serverless";
 let tableEnsured = false;
 
 export function getSql() {
-  const url = process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL ||
+    process.env.DSAINPYTHON_DATABASE_URL ||
+    process.env.DSAINPYTHON_POSTGRES_URL ||
+    process.env.POSTGRES_URL;
   if (!url) return null;
   return neon(url);
 }
