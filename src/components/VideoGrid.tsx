@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ExternalLink, NotebookPen, Play, Star } from "lucide-react";
+import { Check, CheckCircle2, Circle, ExternalLink, NotebookPen, Play, Star } from "lucide-react";
 import { ArticlePill, PlatformPill } from "@/components/ResourceBadges";
 import { getYoutubeId } from "@/lib/tracker-utils";
 import type { TrackerState, VideoItem } from "@/types/tracker";
@@ -53,7 +53,7 @@ export function VideoGrid({
                   onError={(e) => {
                     e.currentTarget.src = `https://placehold.co/480x270/16161a/a1a1aa?text=Part+${v.part}`;
                   }}
-                  className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                  className={`w-full h-full object-cover ${
                     isWatched ? "opacity-70" : ""
                   }`}
                 />
@@ -141,26 +141,26 @@ export function VideoGrid({
             </div>
 
             <div className="px-4 py-3 border-t border-slate-100 dark:border-[#26262c] bg-slate-50/60 dark:bg-[#121216] flex items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium">
-                <input
-                  type="checkbox"
-                  checked={isWatched}
-                  onChange={() => onToggleWatched(v.id)}
-                  className="w-4 h-4 rounded border-slate-300 dark:border-zinc-600 text-emerald-600 focus:ring-emerald-500 accent-emerald-500 cursor-pointer"
-                />
-                <span
-                  className={
-                    isWatched
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-slate-600 dark:text-zinc-300"
-                  }
-                >
-                  Watched
-                </span>
-              </label>
+              <button
+                type="button"
+                aria-pressed={isWatched}
+                onClick={() => onToggleWatched(v.id)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[36px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer select-none ${
+                  isWatched
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
+                    : "bg-white dark:bg-[#1a1a20] border-slate-200 dark:border-[#2e2e36] text-slate-700 dark:text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400"
+                }`}
+              >
+                {isWatched ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                ) : (
+                  <Circle className="w-4 h-4 shrink-0 text-slate-400 dark:text-zinc-500" />
+                )}
+                <span>{isWatched ? "Watched" : "Mark Watched"}</span>
+              </button>
 
               {v.problemUrl ? (
-                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium">
+                <label className="inline-flex items-center gap-2 px-2.5 py-2 min-h-[36px] rounded-xl cursor-pointer select-none text-xs font-medium hover:bg-slate-100 dark:hover:bg-[#1a1a20] transition-colors">
                   <input
                     type="checkbox"
                     checked={isSolved}

@@ -9,6 +9,94 @@ import type {
   ViewMode,
 } from "@/types/tracker";
 
+const TOPIC_COLORS: Record<string, { active: string; inactive: string }> = {
+  All: {
+    active: "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 border-transparent shadow-sm",
+    inactive: "bg-white dark:bg-[#16161a] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-[#26262c] hover:border-slate-400",
+  },
+  "Basics & Complexity": {
+    active: "bg-emerald-600 text-white border-emerald-500 shadow-sm shadow-emerald-500/25",
+    inactive: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20",
+  },
+  Sorting: {
+    active: "bg-sky-600 text-white border-sky-500 shadow-sm shadow-sky-500/25",
+    inactive: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/25 hover:bg-sky-500/20",
+  },
+  "Arrays & Two Pointers": {
+    active: "bg-indigo-600 text-white border-indigo-500 shadow-sm shadow-indigo-500/25",
+    inactive: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/25 hover:bg-indigo-500/20",
+  },
+  "Binary Search": {
+    active: "bg-violet-600 text-white border-violet-500 shadow-sm shadow-violet-500/25",
+    inactive: "bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/25 hover:bg-violet-500/20",
+  },
+  Strings: {
+    active: "bg-amber-600 text-white border-amber-500 shadow-sm shadow-amber-500/25",
+    inactive: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25 hover:bg-amber-500/20",
+  },
+  "Linked Lists": {
+    active: "bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-500/25",
+    inactive: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/25 hover:bg-rose-500/20",
+  },
+  "Bit Manipulation": {
+    active: "bg-teal-600 text-white border-teal-500 shadow-sm shadow-teal-500/25",
+    inactive: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/25 hover:bg-teal-500/20",
+  },
+  "Recursion & Backtracking": {
+    active: "bg-fuchsia-600 text-white border-fuchsia-500 shadow-sm shadow-fuchsia-500/25",
+    inactive: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 border-fuchsia-500/25 hover:bg-fuchsia-500/20",
+  },
+  "Stacks & Queues": {
+    active: "bg-cyan-600 text-white border-cyan-500 shadow-sm shadow-cyan-500/25",
+    inactive: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/25 hover:bg-cyan-500/20",
+  },
+  "Sliding Window": {
+    active: "bg-orange-600 text-white border-orange-500 shadow-sm shadow-orange-500/25",
+    inactive: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/25 hover:bg-orange-500/20",
+  },
+  Greedy: {
+    active: "bg-lime-600 text-white border-lime-500 shadow-sm shadow-lime-500/25",
+    inactive: "bg-lime-500/10 text-lime-700 dark:text-lime-400 border-lime-500/25 hover:bg-lime-500/20",
+  },
+  "Binary Trees": {
+    active: "bg-pink-600 text-white border-pink-500 shadow-sm shadow-pink-500/25",
+    inactive: "bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-500/25 hover:bg-pink-500/20",
+  },
+  BST: {
+    active: "bg-purple-600 text-white border-purple-500 shadow-sm shadow-purple-500/25",
+    inactive: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/25 hover:bg-purple-500/20",
+  },
+  Heaps: {
+    active: "bg-yellow-600 text-white border-yellow-500 shadow-sm shadow-yellow-500/25",
+    inactive: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/25 hover:bg-yellow-500/20",
+  },
+  Graphs: {
+    active: "bg-blue-600 text-white border-blue-500 shadow-sm shadow-blue-500/25",
+    inactive: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/25 hover:bg-blue-500/20",
+  },
+  "Dynamic Programming": {
+    active: "bg-red-600 text-white border-red-500 shadow-sm shadow-red-500/25",
+    inactive: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/25 hover:bg-red-500/20",
+  },
+  Tries: {
+    active: "bg-emerald-600 text-white border-emerald-500 shadow-sm shadow-emerald-500/25",
+    inactive: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20",
+  },
+};
+
+const FALLBACK_PALETTE = [
+  TOPIC_COLORS["Arrays & Two Pointers"],
+  TOPIC_COLORS["Sorting"],
+  TOPIC_COLORS["Linked Lists"],
+  TOPIC_COLORS["Strings"],
+  TOPIC_COLORS["Bit Manipulation"],
+];
+
+function getTopicPillClasses(topic: string, isActive: boolean): string {
+  const entry = TOPIC_COLORS[topic] ?? FALLBACK_PALETTE[topic.length % FALLBACK_PALETTE.length];
+  return isActive ? entry.active : entry.inactive;
+}
+
 interface FilterControlsProps {
   searchQuery: string;
   statusFilter: StatusFilter;
@@ -154,11 +242,10 @@ export function FilterControls({
                 key={topic}
                 type="button"
                 onClick={() => onSelectTopic(topic)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${getTopicPillClasses(
+                  topic,
                   isActive
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 border-transparent shadow-sm"
-                    : "bg-white dark:bg-[#16161a] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-[#26262c] hover:border-slate-300 dark:hover:border-zinc-600"
-                }`}
+                )}`}
               >
                 <span>{topic}</span>
                 <span className="text-[10px] font-mono opacity-70">{count}</span>

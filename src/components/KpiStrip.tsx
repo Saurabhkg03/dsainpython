@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, Clock, Flame, Star, Terminal } from "lucide-react";
-import { formatSeconds, parseDurationToSeconds } from "@/lib/tracker-utils";
+import { formatSeconds, getLocalDateString, parseDurationToSeconds } from "@/lib/tracker-utils";
 import type { TrackerState, VideoItem } from "@/types/tracker";
 
 interface KpiStripProps {
@@ -28,6 +28,15 @@ export function KpiStrip({ videos, state }: KpiStripProps) {
   }
   const remainingSec = Math.max(0, totalSec - watchedSec);
   const starredCount = videos.filter((v) => state.starred[v.id]).length;
+
+  const todayStr = getLocalDateString();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = getLocalDateString(yesterday);
+  const activeStreak =
+    state.streak.lastActiveDate === todayStr || state.streak.lastActiveDate === yesterdayStr
+      ? state.streak.count
+      : 0;
 
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -100,7 +109,7 @@ export function KpiStrip({ videos, state }: KpiStripProps) {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-2xl font-bold font-mono tracking-tight">
-                {state.streak.count}
+                {activeStreak}
               </span>
               <span className="text-xs text-slate-500 dark:text-zinc-400">day streak</span>
             </div>

@@ -54,9 +54,10 @@ export function VideoTable({
                 <td className="py-3 px-4 text-center">
                   <input
                     type="checkbox"
+                    aria-label={`Mark ${v.title} as watched`}
                     checked={isWatched}
                     onChange={() => onToggleWatched(v.id)}
-                    className="w-4 h-4 accent-emerald-500 cursor-pointer"
+                    className="w-5 h-5 accent-emerald-500 cursor-pointer"
                   />
                 </td>
                 <td className="py-3 px-3 font-mono text-xs text-slate-500 dark:text-zinc-400">

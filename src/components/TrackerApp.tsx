@@ -38,6 +38,7 @@ const DEFAULT_STATE: TrackerState = {
   ytApiKey: "",
   theme: "dark",
   viewMode: "grid",
+  showStats: true,
   streak: { count: 0, lastActiveDate: null },
   cloudSync: { syncKey: "my-dsa-progress", autoSync: true },
 };
@@ -246,10 +247,13 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     state.solved,
     state.starred,
     state.notes,
+    state.syncedVideos,
+    state.syncSource,
     state.customVideos,
     state.streak,
     state.theme,
     state.viewMode,
+    state.showStats,
     state.cloudSync?.autoSync,
     state.cloudSync?.syncKey,
   ]);
@@ -277,7 +281,19 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
   }, [playerState, syncModalTab, backupOpen]);
 
   const allVideos = useMemo(() => {
-    const base = state.syncedVideos.length > 0 ? state.syncedVideos : initialVideos;
+    const durationByVideoId = new Map<string, string>();
+    for (const v of initialVideos) {
+      const vid = v.videoId || v.id;
+      if (v.duration) durationByVideoId.set(vid, v.duration);
+    }
+    const base =
+      state.syncedVideos.length > 0
+        ? state.syncedVideos.map((v) =>
+            v.duration
+              ? v
+              : { ...v, duration: durationByVideoId.get(v.videoId || v.id) || "" }
+          )
+        : initialVideos;
     const seen = new Set(base.map((v) => v.id));
     const extras = state.customVideos.filter((v) => !seen.has(v.id));
     return [...base, ...extras];
@@ -478,6 +494,7 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
       if (!res.ok) {
         throw new Error(data?.error || `HTTP ${res.status}`);
       }
+      lastSavedPayloadRef.current = JSON.stringify(safePayload);
       skipNextAutoSyncRef.current = true;
       setState((prev) => ({
         ...prev,
@@ -511,6 +528,13 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
       if (!data?.found || !data?.state) {
         throw new Error(`No saved progress found for "${syncKey}".`);
       }
+      const mergedStreak = { ...state.streak, ...(data.state.streak || {}) };
+      const { cloudSync: _c, ytApiKey: _y, ...mergedSafe } = {
+        ...state,
+        ...data.state,
+        streak: mergedStreak,
+      };
+      lastSavedPayloadRef.current = JSON.stringify(mergedSafe);
       skipNextAutoSyncRef.current = true;
       setState((prev) => ({
         ...prev,
@@ -605,10 +629,14 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
         syncSource={state.syncSource}
         isSyncing={isSyncingSheet}
         theme={state.theme}
+        showStats={state.showStats ?? true}
         onOpenSyncModal={(tab) => setSyncModalTab(tab)}
         onOpenBackupModal={() => setBackupOpen(true)}
         onPickRandom={pickRandomProblem}
         onToggleTopics={() => setTopicsOpen((o) => !o)}
+        onToggleStats={() =>
+          setState((prev) => ({ ...prev, showStats: !(prev.showStats ?? true) }))
+        }
         onToggleTheme={() =>
           setState((prev) => ({ ...prev, theme: prev.theme === "dark" ? "light" : "dark" }))
         }
@@ -616,16 +644,20 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <KpiStrip videos={allVideos} state={state} />
+        {hydrated && (state.showStats ?? true) && <KpiStrip videos={allVideos} state={state} />}
 
         <TopicProgressPanel
           isOpen={topicsOpen}
           videos={allVideos}
           topics={topics}
+          activeTopic={activeTopic}
           watched={state.watched}
           onSelectTopic={(topic) => {
+            const count = allVideos.filter((v) => v.topic === topic).length;
             setActiveTopic(topic);
             setDisplayLimit(48);
+            setTopicsOpen(false);
+            showToast(`Filtered by "${topic}" (${count} videos)`);
           }}
           onClose={() => setTopicsOpen(false)}
         />
@@ -669,7 +701,14 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
           onResetFilters={resetAllFilters}
         />
 
-        {filteredVideos.length === 0 ? (
+        {!hydrated ? (
+          <section className="rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] p-8 flex items-center justify-center min-h-[260px]">
+            <div className="flex items-center gap-2.5 text-xs font-mono text-slate-500 dark:text-zinc-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Loading your tracker...</span>
+            </div>
+          </section>
+        ) : filteredVideos.length === 0 ? (
           <section className="py-16 text-center rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
             <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-[#26262c] flex items-center justify-center text-slate-400 dark:text-zinc-500 mb-3">
               <SearchX className="w-6 h-6" />
@@ -706,7 +745,7 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
           />
         )}
 
-        {remainingCount > 0 && (
+        {hydrated && remainingCount > 0 && (
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               type="button"
@@ -717,7 +756,7 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
             </button>
             <button
               type="button"
-              onClick={() => setDisplayLimit(9999)}
+              onClick={() => setDisplayLimit(filteredVideos.length)}
               className="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
             >
               Show All ({remainingCount} left)

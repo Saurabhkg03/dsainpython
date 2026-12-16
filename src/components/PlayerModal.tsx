@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Info, NotebookPen, Star, X } from "lucide-react";
+import { NotebookPen, Star, X } from "lucide-react";
 import { ArticlePill, PlatformPill, YoutubeIcon } from "@/components/ResourceBadges";
 import { getYoutubeId } from "@/lib/tracker-utils";
 import type { VideoItem } from "@/types/tracker";
@@ -35,22 +35,28 @@ export function PlayerModal({
   onSaveNote,
   onShowToast,
 }: PlayerModalProps) {
-  const [useNoCookie, setUseNoCookie] = useState(false);
   const [savedVisible, setSavedVisible] = useState(false);
   const notesRef = useRef<HTMLTextAreaElement>(null);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    setSavedVisible(false);
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
     if (video && focusNotes) {
       const t = setTimeout(() => notesRef.current?.focus(), 100);
       return () => clearTimeout(t);
     }
   }, [video, focusNotes]);
 
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
+
   if (!video) return null;
 
   const ytId = getYoutubeId(video);
-  const host = useNoCookie ? "https://www.youtube-nocookie.com" : "https://www.youtube.com";
   const params = new URLSearchParams({
     rel: "0",
     modestbranding: "1",
@@ -59,15 +65,7 @@ export function PlayerModal({
   if (typeof window !== "undefined" && /^https?:\/\//.test(window.location.origin)) {
     params.set("origin", window.location.origin);
   }
-  const embedUrl = `${host}/embed/${ytId}?${params.toString()}`;
-
-  const handleToggleEmbed = () => {
-    const next = !useNoCookie;
-    setUseNoCookie(next);
-    onShowToast(
-      next ? "Switched to YouTube No-Cookie embed." : "Switched to standard YouTube embed."
-    );
-  };
+  const embedUrl = `https://www.youtube.com/embed/${ytId}?${params.toString()}`;
 
   const handleNoteChange = (val: string) => {
     onSaveNote(video.id, val);
@@ -116,36 +114,6 @@ export function PlayerModal({
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />
-        </div>
-
-        <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#121216] border-b border-slate-200 dark:border-[#26262c] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span className="text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-            <span>Having playback restrictions? Switch embed mode or pop out:</span>
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleToggleEmbed}
-              className="px-2.5 py-1 rounded-lg font-medium bg-slate-200/70 dark:bg-[#26262c] text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
-            >
-              {useNoCookie ? "Use Standard Embed" : "Try No-Cookie Embed"}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                window.open(
-                  `https://www.youtube.com/watch?v=${ytId}`,
-                  "dsa_yt_popout",
-                  "width=960,height=580,noopener,noreferrer"
-                )
-              }
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium bg-red-600 hover:bg-red-500 text-white transition-colors cursor-pointer"
-            >
-              <ExternalLink className="w-3 h-3" />
-              Watch in Pop-out
-            </button>
-          </div>
         </div>
 
         <div className="p-5 space-y-4">

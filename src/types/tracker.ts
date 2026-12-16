@@ -45,6 +45,7 @@ export interface TrackerState {
   ytApiKey: string;
   theme: "dark" | "light";
   viewMode: ViewMode;
+  showStats?: boolean;
   streak: StreakState;
   cloudSync?: CloudSyncConfig;
 }

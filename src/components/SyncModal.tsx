@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import { ExternalLink, RefreshCw, Sparkles, Upload, X } from "lucide-react";
 import { YoutubeIcon } from "@/components/ResourceBadges";
 import {
@@ -59,6 +59,13 @@ export function SyncModal({
   const [singlePlatform, setSinglePlatform] = useState<PlatformType>("LeetCode");
   const [singleProblemUrl, setSingleProblemUrl] = useState("");
   const [singleArticleUrl, setSingleArticleUrl] = useState("");
+
+  useEffect(() => {
+    if (isOpen) {
+      setYtApiKey(savedYtApiKey);
+      setSinglePart(String(existingVideos.length + 1));
+    }
+  }, [isOpen, savedYtApiKey, existingVideos.length]);
 
   if (!isOpen) return null;
 

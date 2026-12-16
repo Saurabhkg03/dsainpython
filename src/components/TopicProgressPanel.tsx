@@ -7,6 +7,7 @@ interface TopicProgressPanelProps {
   isOpen: boolean;
   videos: VideoItem[];
   topics: string[];
+  activeTopic: string;
   watched: Record<string, boolean>;
   onSelectTopic: (topic: string) => void;
   onClose: () => void;
@@ -16,6 +17,7 @@ export function TopicProgressPanel({
   isOpen,
   videos,
   topics,
+  activeTopic,
   watched,
   onSelectTopic,
   onClose,
@@ -45,19 +47,31 @@ export function TopicProgressPanel({
           const total = topicVids.length;
           const done = topicVids.filter((v) => watched[v.id]).length;
           const pct = total ? Math.round((done / total) * 100) : 0;
+          const isSelected = activeTopic === topic;
 
           return (
             <button
               key={topic}
               type="button"
               onClick={() => onSelectTopic(topic)}
-              className="text-left cursor-pointer p-3 rounded-xl bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] hover:border-indigo-500/50 transition-colors"
+              className={`text-left cursor-pointer p-3 rounded-xl border transition-colors ${
+                isSelected
+                  ? "bg-indigo-500/10 border-indigo-500 ring-1 ring-indigo-500/30"
+                  : "bg-slate-50 dark:bg-[#0d0d0f] border-slate-200 dark:border-[#26262c] hover:border-indigo-500/50"
+              }`}
             >
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-medium truncate pr-2">{topic}</span>
-                <span className="font-mono text-slate-500 dark:text-zinc-400 shrink-0">
-                  {done}/{total}
-                </span>
+              <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
+                <span className="font-medium truncate">{topic}</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {isSelected && (
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-600 dark:text-indigo-400">
+                      Active
+                    </span>
+                  )}
+                  <span className="font-mono text-slate-500 dark:text-zinc-400">
+                    {done}/{total}
+                  </span>
+                </div>
               </div>
               <div className="w-full h-1.5 bg-slate-200 dark:bg-[#26262c] rounded-full overflow-hidden">
                 <div
