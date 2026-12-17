@@ -1,0 +1,36 @@
+{
+  "id": "_T4Tr2Y6yd4",
+  "part": 26,
+  "difficulty": "Easy",
+  "pattern": "Linear Scan",
+  "quickSummary": "Verify non-decreasing order in a single linear pass by returning False on the first adjacent drop nums[i] > nums[i + 1].",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array `arr`, return `True` if it is sorted in non-decreasing order (every element is less than or equal to the next), otherwise `False`.\nExample: `arr = [10, 20, 30, 40, 50]` -> `True`; `arr = [90, 80, 100, 70]` -> `False`.\nConstraints: `0 <= len(arr) <= 10^5`; elements may be negative, zero, positive, or duplicates.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Adjacent Pair Check",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "An array is sorted in non-decreasing order if and only if every adjacent pair satisfies `arr[i] <= arr[i + 1]`. Scanning left to right lets us short-circuit and return `False` on the very first inversion.",
+      "code": "class Solution:\n    def arraySortedOrNot(self, arr: list[int]) -> bool:\n        n = len(arr)\n        # Stop at n - 2 so arr[i + 1] stays in bounds; 0 or 1 elements skip loop -> True\n        for i in range(n - 1):\n            if arr[i] > arr[i + 1]:  # First drop breaks non-decreasing order\n                return False\n        return True\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Non-decreasing allows equal adjacent values (`arr[i] == arr[i + 1]`), so only fail on strict drops (`arr[i] > arr[i + 1]`).",
+    "Loop up to `range(n - 1)` (index `n - 2`) to compare `(i, i + 1)` without an `IndexError`.",
+    "Arrays of length `0` or `1` automatically skip `range(n - 1)` and return `True` with no extra base case needed.",
+    "Early exit makes best-case time `O(1)` when the array breaks order near the front."
+  ],
+  "dryRun": "arr = [3, 5, 5, 2, 6] (n = 5)\ni = 0: 3 > 5? False -> continue\ni = 1: 5 > 5? False (equal is valid) -> continue\ni = 2: 5 > 2? True -> immediately return False",
+  "edgeCases": [
+    "Empty or single-element array (`[]` or `[7]`): `range(n - 1)` is empty, returns `True`.",
+    "Duplicate elements (`[1, 2, 2, 5]`): non-decreasing permits equality, returns `True`.",
+    "Negative numbers (`[-10, -5, -5, 0]`): standard `<` / `>` works identically for negatives."
+  ],
+  "pythonTips": [
+    "`range(n - 1)` safely yields nothing when `n == 0` (`range(-1)` is empty) or `n == 1` (`range(0)` is empty).",
+    "Python also supports `all(arr[i] <= arr[i + 1] for i in range(len(arr) - 1))`, which short-circuits just like the explicit loop."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "31g6lkNiEik",
+  "part": 134,
+  "difficulty": "Easy",
+  "pattern": "BST Inorder Property",
+  "quickSummary": "An inorder traversal of a valid BST with unique keys produces a strictly increasing sequence, verifiable in one O(n) pass with O(1) extra space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an array arr[] of size n containing unique elements, determine whether it represents a valid inorder traversal of a Binary Search Tree (BST).\nEvery node in a BST satisfies left subtree values < node.val < right subtree values, so inorder (Left -> Node -> Right) must be strictly ascending.\nExample: arr = [19, 23, 25, 30, 45] -> True; arr = [19, 23, 30, 25, 45] -> False.\nConstraints: 1 <= n <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Strictly Increasing Check",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because a BST enforces left < root < right recursively for every subtree, its inorder traversal (Left -> Root -> Right) must be strictly increasing. Checking `arr[i] >= arr[i + 1]` in one pass catches any violation (including duplicates).",
+      "code": "class Solution:\n    def isBSTTraversal(self, arr: list[int]) -> bool:\n        # Inorder traversal of a BST without duplicates must be strictly increasing\n        for i in range(len(arr) - 1):\n            if arr[i] >= arr[i + 1]:\n                return False\n        return True"
+    },
+    {
+      "label": "Concept Demo — Recursive BST Property Validation",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(h)",
+      "intuition": "As taught in the BST intro, checking only immediate children (`left < node < right`) is insufficient—every node must stay within valid `(low, high)` bounds inherited from all ancestors.",
+      "code": "class Node:\n    def __init__(self, val: int):\n        self.data = val\n        self.left = None\n        self.right = None\n\n\ndef is_valid_bst(node: Node | None, low: float = float(\"-inf\"), high: float = float(\"inf\")) -> bool:\n    if not node:\n        return True\n    # Every node must satisfy ancestor bounds, not just immediate parent\n    if not (low < node.data < high):\n        return False\n    return (\n        is_valid_bst(node.left, low, node.data)\n        and is_valid_bst(node.right, node.data, high)\n    )"
+    }
+  ],
+  "keyTakeaways": [
+    "BST core invariant: every node in the left subtree is < node.val, and every node in the right subtree is > node.val.",
+    "Checking only immediate left/right children is a classic trap; a right child of a left subtree must still be < root.",
+    "Inorder traversal of any BST always yields sorted order; for standard BSTs without duplicates, `arr[i] < arr[i + 1]` holds for all i.",
+    "BSTs enable O(log2 n) average search/insert/delete by discarding half the remaining tree at each comparison, though skewed trees degrade to O(n)."
+  ],
+  "dryRun": "Example 1: arr = [19, 23, 25, 30, 45]\ni=0: 19 < 23 (ok) -> i=1: 23 < 25 (ok) -> i=2: 25 < 30 (ok) -> i=3: 30 < 45 (ok) -> return True\nExample 2: arr = [19, 23, 30, 25, 45]\ni=0: 19 < 23 (ok) -> i=1: 23 < 30 (ok) -> i=2: 30 >= 25 (violation!) -> return False",
+  "edgeCases": [
+    "Single-element array (`len(arr) == 1`) -> loop doesn't execute and returns True.",
+    "Equal adjacent elements (`arr[i] == arr[i + 1]`) -> must return False when duplicates are disallowed (`>=` check, not `>`).",
+    "Negative or descending values -> works naturally without extra handling."
+  ],
+  "pythonTips": [
+    "`all(arr[i] < arr[i + 1] for i in range(len(arr) - 1))` is a clean one-liner in Python with short-circuit evaluation.",
+    "When validating a tree recursively, use `float('-inf')` and `float('inf')` as initial bounds rather than arbitrary integers."
+  ]
+}

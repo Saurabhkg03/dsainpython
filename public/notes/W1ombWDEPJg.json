@@ -1,0 +1,43 @@
+{
+  "id": "W1ombWDEPJg",
+  "part": 50,
+  "difficulty": "Medium",
+  "pattern": "Binary Search",
+  "quickSummary": "Find both Floor (greatest <= x) and Ceil (smallest >= x) in a single O(log n) binary search pass by updating each candidate on every comparison.",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted array `a` of length `n` and an integer `x`, return `[floor, ceil]`, where `floor` is the largest value `<= x` and `ceil` is the smallest value `>= x` (`-1` if missing).\nExample: `a = [3, 4, 7, 8, 8, 10], x = 5` -> `[4, 7]`.\nConstraints: `1 <= n <= 10^5`, array elements are sorted in non-decreasing order.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Binary Search",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Track `floor = -1` and `ceil = -1`. If `a[mid] == x`, both floor and ceil are `x`; if `a[mid] > x`, it is a candidate `ceil` so move left; if `a[mid] < x`, it is a candidate `floor` so move right.",
+      "code": "def getFloorAndCeil(a: list[int], n: int, x: int) -> list[int]:\n    floor = -1\n    ceil = -1\n    low, high = 0, n - 1\n\n    while low <= high:\n        mid = (low + high) // 2\n        if a[mid] == x:\n            return [x, x]     # Exact match is both floor and ceil\n        elif a[mid] > x:\n            ceil = a[mid]     # Candidate ceil; try left for a smaller one >= x\n            high = mid - 1\n        else:\n            floor = a[mid]    # Candidate floor; try right for a larger one <= x\n            low = mid + 1\n\n    return [floor, ceil]\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Iterate through all elements, updating `floor` with the maximum value `<= x` and `ceil` with the minimum value `>= x`.",
+      "code": "def getFloorAndCeil(a: list[int], n: int, x: int) -> list[int]:\n    floor = -1\n    ceil = -1\n\n    for num in a:\n        if num <= x and (floor == -1 or num > floor):\n            floor = num\n        if num >= x and (ceil == -1 or num < ceil):\n            ceil = num\n\n    return [floor, ceil]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Both Floor and Ceil can be found in one binary search pass—no need to run two separate searches.",
+    "Whenever `a[mid] == x`, `x` is simultaneously the greatest element `<= x` and smallest element `>= x`, so return `[x, x]` immediately.",
+    "Notice this problem asks for the **values** `[floor, ceil]`, not their indices (unlike Lower/Upper Bound)."
+  ],
+  "dryRun": "a = [3, 4, 7, 8, 8, 10], x = 5, n = 6\nInit: low=0, high=5, floor=-1, ceil=-1\nStep 1: mid=2 -> a[2]=7 > 5 -> ceil=7, high=1\nStep 2: mid=0 -> a[0]=3 < 5 -> floor=3, low=1\nStep 3: mid=1 -> a[1]=4 < 5 -> floor=4, low=2\nNow low(2) > high(1) -> loop ends -> return [4, 7]",
+  "edgeCases": [
+    "`x` exists in `a` -> both floor and ceil equal `x` (`[x, x]`).",
+    "`x < a[0]` -> no floor exists, returns `[-1, a[0]]`.",
+    "`x > a[-1]` -> no ceil exists, returns `[a[-1], -1]`."
+  ],
+  "pythonTips": [
+    "Use `n = len(a)` if the caller might pass a stale `n`, though Code360 passes accurate `(a, n, x)`.",
+    "Initializing `floor = -1` and `ceil = -1` assumes array values are non-negative (true under Code360/GFG constraints); for arbitrary negatives, use a sentinel like `None`."
+  ]
+}

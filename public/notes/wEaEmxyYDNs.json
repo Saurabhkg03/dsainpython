@@ -1,0 +1,36 @@
+{
+  "id": "wEaEmxyYDNs",
+  "part": 138,
+  "difficulty": "Easy",
+  "pattern": "BST Binary Search",
+  "quickSummary": "Walk the BST while tracking the largest node <= x: save candidate and go right when <= x, else go left.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the root of a BST and an integer k (x), find the Floor of x: the greatest value in the BST that is <= x, or -1 if no node value is <= x.\nExample: root = [10, 7, 15, 2, 8, 11, 16], k = 14 -> Output: 11\nConstraints: 1 <= nodes <= 10^5; valid BST; return -1 if no floor exists.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative BST Search",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "If the current node's value is <= x, it is a valid floor candidate, so update ans and move right to search for an even larger value <= x. Otherwise it is too big, so discard the right subtree and move left.",
+      "code": "class Solution:\n    def floor(self, root, x):\n        ans = -1\n        temp = root\n\n        while temp is not None:\n            if temp.data == x:\n                return temp.data\n            elif temp.data < x:\n                # Valid floor candidate; move right to check for a larger value <= x\n                ans = temp.data\n                temp = temp.right\n            else:\n                # Too large; discard right subtree and move left\n                temp = temp.left\n\n        return ans\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Floor(x) is the mirror of Ceil(x): find the largest BST value that is less than or equal to x.",
+    "Every time temp.data <= x, update ans before moving right so you never lose the best valid candidate seen so far.",
+    "Returning immediately when temp.data == x avoids unnecessary steps further down the tree.",
+    "Runs in O(h) time (O(log n) balanced, O(n) skewed) using O(1) space."
+  ],
+  "dryRun": "BST: 11 -> left 6 -> right 7, x = 10, ans = -1\nStep 1: temp = 11 > 10 -> too big, move left to 6\nStep 2: temp = 6 < 10 -> update ans = 6, move right to 7\nStep 3: temp = 7 < 10 -> update ans = 7, move right to None -> loop ends -> return 7",
+  "edgeCases": [
+    "All nodes in the BST are strictly greater than x: ans remains -1 and returns -1.",
+    "Exact match exists in the BST: early-returns x as the tightest floor.",
+    "Empty tree (root is None): returns -1 safely."
+  ],
+  "pythonTips": [
+    "Initialize `ans = -1` (not `0`) so trees containing only positive numbers > x still return the `-1` sentinel.",
+    "Prefer `while temp is not None:` for explicit null checks on tree nodes."
+  ]
+}

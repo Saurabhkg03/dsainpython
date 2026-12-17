@@ -1,0 +1,53 @@
+{
+  "id": "YoVlGYyWgyw",
+  "part": 9,
+  "difficulty": "Easy",
+  "pattern": "Basic Math / Square Root Factorization",
+  "quickSummary": "Find all divisors of `n` in O(sqrt(n)) time by iterating only up to `isqrt(n)` and pairing each divisor `i` with `n // i`.",
+  "optimalTime": "O(sqrt(n))",
+  "optimalSpace": "O(k)",
+  "problemSummary": "Given a positive integer `n`, return (or print) all its positive divisors/factors (e.g., GFG \"Number of Factors\" asks for the count of these divisors).\nExample: Input: n = 20 -> Output: [1, 2, 4, 5, 10, 20] (count = 6); Input: n = 25 -> Output: [1, 5, 25] (count = 3).\nConstraints: 1 <= n <= 10^9 (for O(sqrt(n)) constraint).",
+  "approaches": [
+    {
+      "label": "Optimal — Square Root Divisor Pairing",
+      "isOptimal": true,
+      "timeComplexity": "O(sqrt(n))",
+      "spaceComplexity": "O(k)",
+      "intuition": "Divisors come in pairs `(i, n // i)` with the smaller one at most `sqrt(n)`. Loop `i` from 1 to `isqrt(n)`, collect `i` and (if distinct) `n // i`, and sort only if ordered output is required.",
+      "code": "import math\nfrom typing import List\n\ndef get_divisors(n: int, sorted_output: bool = True) -> List[int]:\n    if n <= 0:\n        return []\n    result = []\n    # Check only up to floor(sqrt(n)) using exact integer square root\n    for i in range(1, math.isqrt(n) + 1):\n        if n % i == 0:\n            result.append(i)\n            # Avoid duplicating the square root for perfect squares (e.g., 5 in 25)\n            if n // i != i:\n                result.append(n // i)\n    if sorted_output:\n        result.sort()  # Optional: adds O(k log k) where k is number of factors\n    return result\n\ndef count_factors(n: int) -> int:\n    # GFG 'Number of Factors' variant runs in O(1) extra space\n    count = 0\n    for i in range(1, math.isqrt(n) + 1):\n        if n % i == 0:\n            count += 1 if (n // i == i) else 2\n    return count\n\nif __name__ == \"__main__\":\n    for x in [10, 20, 25, 7, 1]:\n        print(x, \"divisors:\", get_divisors(x), \"| count:\", count_factors(x))\n"
+    },
+    {
+      "label": "Better — Iterate Up to N // 2",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(k)",
+      "intuition": "No proper divisor of `n` (besides `n` itself) can exceed `n // 2`, so scan `1` to `n // 2` and append `n` at the end.",
+      "code": "from typing import List\n\ndef get_divisors_half(n: int) -> List[int]:\n    if n <= 0:\n        return []\n    result = []\n    for i in range(1, n // 2 + 1):\n        if n % i == 0:\n            result.append(i)\n    result.append(n)  # n is always a factor of itself\n    return result\n\nif __name__ == \"__main__\":\n    for x in [10, 20, 25, 1]:\n        print(x, \"->\", get_divisors_half(x))\n"
+    },
+    {
+      "label": "Brute Force — Check Every Number 1 to N",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(k)",
+      "intuition": "Test every integer `i` from `1` through `n` inclusive and collect all `i` where `n % i == 0`.",
+      "code": "from typing import List\n\ndef get_divisors_brute(n: int) -> List[int]:\n    if n <= 0:\n        return []\n    result = []\n    for i in range(1, n + 1):\n        if n % i == 0:\n            result.append(i)\n    return result\n\nif __name__ == \"__main__\":\n    for x in [10, 20, 25, 1]:\n        print(x, \"->\", get_divisors_brute(x))\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Checking up to `n // 2` cuts iterations in half, which is still O(n) asymptotically—only `sqrt(n)` reduces the complexity class to O(sqrt(n)).",
+    "For every divisor `i <= sqrt(n)`, `n // i` is its complementary divisor; skip `n // i` when `n // i == i` so perfect squares aren't double-counted.",
+    "Unsorted factor collection takes O(sqrt(n)) time; calling `.sort()` adds O(k log k) where `k` is the factor count (small: k <= 1344 for n <= 10^9).",
+    "Space complexity is O(k) to return the list of `k` factors, or O(1) if only counting/printing them."
+  ],
+  "dryRun": "Optimal sqrt pairing on n = 36 (isqrt(36) = 6):\ni = 1: 36 % 1 == 0 -> add 1, 36 // 1 = 36 != 1 -> add 36\ni = 2: 36 % 2 == 0 -> add 2, 36 // 2 = 18 != 2 -> add 18\ni = 3: 36 % 3 == 0 -> add 3, 36 // 3 = 12 != 3 -> add 12\ni = 4: 36 % 4 == 0 -> add 4, 36 // 4 = 9 != 4 -> add 9\ni = 5: 36 % 5 != 0 -> skip\ni = 6: 36 % 6 == 0 -> add 6, 36 // 6 == 6 -> do NOT add duplicate 6\nSort [1, 36, 2, 18, 3, 12, 4, 9, 6] -> [1, 2, 3, 4, 6, 9, 12, 18, 36]",
+  "edgeCases": [
+    "Perfect squares (e.g., 1, 25, 36): `n // i == i` occurs once; without the `!= i` guard, `sqrt(n)` gets added twice.",
+    "n = 1: Must return `[1]` (and count `1`), not `[1, 1]`.",
+    "Prime numbers (e.g., 7, 19): Only `i = 1` divides `n`, yielding `[1, n]`.",
+    "n = 0 or negative: Return `[]` early rather than crashing or returning `[0]` in the `n // 2` approach."
+  ],
+  "pythonTips": [
+    "Prefer `math.isqrt(n)` (Python 3.8+) over `int(math.sqrt(n))`—`isqrt` uses exact integer arithmetic and avoids float precision issues for very large `n`.",
+    "If you collect small divisors in one list (`small.append(i)`) and large ones in another (`large.append(n // i)`), then `small + large[::-1]` gives sorted order in O(sqrt(n)) without needing `.sort()`!"
+  ]
+}

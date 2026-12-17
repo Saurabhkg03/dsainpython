@@ -1,0 +1,44 @@
+{
+  "id": "wiMmDsFHna8",
+  "part": 68,
+  "difficulty": "Easy",
+  "pattern": "Doubly Linked List Construction",
+  "quickSummary": "Build a Doubly Linked List from an array in one O(n) pass by wiring both `tail.next = new_node` and `new_node.prev = tail` at each step.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array `arr[]`, construct a Doubly Linked List (DLL) where each node maintains both forward (`next`) and backward (`prev`) links, and return `head`.\nExample: Input: `arr = [1, 2, 3, 4]` -> Output: `1 <-> 2 <-> 3 <-> 4`\nConstraints: `1 <= arr.size() <= 10^4`, `0 <= arr[i] <= 10^4`.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Iterative Tail Linking",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Initialize `head = tail = Node(arr[0])` (with `head.prev = None`). For each next element, create `new_node`, connect `tail.next = new_node` and `new_node.prev = tail`, then move `tail` forward.",
+      "code": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n        self.prev = None\n\n\nclass Solution:\n    def constructDLL(self, arr: list[int]) -> Node | None:\n        if not arr:\n            return None\n\n        head = Node(arr[0])\n        tail = head\n\n        for i in range(1, len(arr)):\n            new_node = Node(arr[i])\n            tail.next = new_node  # Forward link\n            new_node.prev = tail  # Backward link\n            tail = new_node\n\n        return head"
+    },
+    {
+      "label": "Recursive Construction",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Recursively build the suffix DLL from index `i + 1` while passing the current node as `prev_node`, setting both `node.prev` and `node.next` on the way down and up.",
+      "code": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n        self.prev = None\n\n\nclass Solution:\n    def constructDLL(self, arr: list[int]) -> Node | None:\n        def build(idx: int, prev_node: Node | None) -> Node | None:\n            if idx == len(arr):\n                return None\n            node = Node(arr[idx])\n            node.prev = prev_node\n            node.next = build(idx + 1, node)\n            return node\n\n        return build(0, None)"
+    }
+  ],
+  "keyTakeaways": [
+    "Every DLL node carries three fields: `data`, `next`, and `prev`, enabling bidirectional traversal (like browser Back/Forward or Spotify Previous/Next).",
+    "Interview problems almost always pass only `head` (no `tail`), though keeping a temporary `tail` pointer makes array-to-DLL construction O(n).",
+    "Auxiliary space is O(1) for the iterative builder (excluding the n output nodes themselves), whereas recursion adds O(n) call-stack space.",
+    "Python's `collections.deque` is implemented internally as a doubly linked list of blocks, giving O(1) `appendleft` and `popleft`."
+  ],
+  "dryRun": "arr = [10, 20, 30]\n-> head = Node(10) [prev=None, next=None], tail = Node(10)\n-> i = 1 (20): new_node = Node(20); 10.next = 20; 20.prev = 10; tail = Node(20)\n-> i = 2 (30): new_node = Node(30); 20.next = 30; 30.prev = 20; tail = Node(30)\n-> return head: None <- 10 <-> 20 <-> 30 -> None",
+  "edgeCases": [
+    "Single-element array `arr = [5]`: loop `range(1, 1)` does not run; returns `Node(5)` with `prev = None` and `next = None`.",
+    "Empty array `arr = []`: guarded by `if not arr: return None`.",
+    "Forgetting `new_node.prev = tail` creates a broken DLL where forward traversal works but backward traversal stops prematurely."
+  ],
+  "pythonTips": [
+    "Use `collections.deque` in Python when you need DLL behavior (O(1) head/tail push & pop) without writing your own Node class.",
+    "Watch Python's recursion limit (default 1000) if `n = 10^4`: iterative construction avoids `RecursionError` completely."
+  ]
+}

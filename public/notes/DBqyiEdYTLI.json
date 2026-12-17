@@ -1,0 +1,59 @@
+{
+  "id": "DBqyiEdYTLI",
+  "part": 207,
+  "difficulty": "Medium",
+  "pattern": "2D Grid DP",
+  "quickSummary": "Extend Unique Paths with obstacles by setting dp[i][j] = 0 on blocked cells (1) and rolling two 1D arrays in O(m * n) time and O(n) space.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an m x n binary matrix obstacleGrid (0 = open, 1 = obstacle), count unique down/right paths from (0, 0) to (m - 1, n - 1) without stepping on obstacles.\nExample: obstacleGrid = [[0,0,0],[0,1,0],[0,0,0]] -> 2.\nConstraints: 1 <= m, n <= 100; obstacleGrid[i][j] is 0 or 1.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized Tabulation",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Same rolling-row transition as Unique Paths, except any cell with obstacleGrid[i][j] == 1 immediately gets curr[j] = 0 so zero paths pass through it.",
+      "code": "class Solution:\n    def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:\n        m, n = len(obstacleGrid), len(obstacleGrid[0])\n        if obstacleGrid[0][0] == 1:\n            return 0  # Start itself is blocked\n\n        prev = [0] * n\n        for i in range(m):\n            curr = [0] * n\n            for j in range(n):\n                if obstacleGrid[i][j] == 1:\n                    curr[j] = 0  # Blocked cell contributes 0 paths\n                    continue\n                if i == 0 and j == 0:\n                    curr[0] = 1\n                    continue\n                up = prev[j] if i > 0 else 0\n                left = curr[j - 1] if j > 0 else 0\n                curr[j] = up + left\n            prev = curr\n        return prev[n - 1]"
+    },
+    {
+      "label": "Tabulation (Bottom-Up DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Build an m x n DP table where blocked cells are forced to 0 and open cells sum paths from above and left.",
+      "code": "class Solution:\n    def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:\n        m, n = len(obstacleGrid), len(obstacleGrid[0])\n        if obstacleGrid[0][0] == 1:\n            return 0\n\n        dp = [[0] * n for _ in range(m)]\n        dp[0][0] = 1\n\n        for i in range(m):\n            for j in range(n):\n                if i == 0 and j == 0:\n                    continue\n                if obstacleGrid[i][j] == 1:\n                    dp[i][j] = 0\n                    continue\n                up = dp[i - 1][j] if i > 0 else 0\n                left = dp[i][j - 1] if j > 0 else 0\n                dp[i][j] = up + left\n\n        return dp[m - 1][n - 1]"
+    },
+    {
+      "label": "Memoization (Top-Down DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Add an obstacle check returning 0 before the base case in the top-down Unique Paths recursion and cache results in dp[i][j].",
+      "code": "class Solution:\n    def solve(self, i: int, j: int, grid: list[list[int]], dp: list[list[int]]) -> int:\n        if i < 0 or j < 0 or grid[i][j] == 1:\n            return 0  # Out of bounds or obstacle\n        if i == 0 and j == 0:\n            return 1\n        if dp[i][j] != -1:\n            return dp[i][j]\n\n        dp[i][j] = self.solve(i - 1, j, grid, dp) + self.solve(i, j - 1, grid, dp)\n        return dp[i][j]\n\n    def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:\n        m, n = len(obstacleGrid), len(obstacleGrid[0])\n        dp = [[-1] * n for _ in range(m)]\n        return self.solve(m - 1, n - 1, obstacleGrid, dp)"
+    },
+    {
+      "label": "Brute Force — Recursion",
+      "isOptimal": false,
+      "timeComplexity": "O(2^(m + n))",
+      "spaceComplexity": "O(m + n)",
+      "intuition": "Recursively explore up and left from (m - 1, n - 1) to (0, 0), pruning any branch that hits a cell with value 1.",
+      "code": "class Solution:\n    def solve(self, i: int, j: int, grid: list[list[int]]) -> int:\n        if i < 0 or j < 0 or grid[i][j] == 1:\n            return 0\n        if i == 0 and j == 0:\n            return 1\n        return self.solve(i - 1, j, grid) + self.solve(i, j - 1, grid)\n\n    def uniquePathsWithObstacles(self, obstacleGrid: list[list[int]]) -> int:\n        m, n = len(obstacleGrid), len(obstacleGrid[0])\n        return self.solve(m - 1, n - 1, obstacleGrid)"
+    }
+  ],
+  "keyTakeaways": [
+    "Only two lines change from Unique Paths: return 0 whenever obstacleGrid[i][j] == 1, and guard a blocked start cell (0, 0).",
+    "Checking the obstacle condition before `i == 0 and j == 0` in recursion handles both `[[1]]` and blocked destinations cleanly.",
+    "Do not set the entire first row/column to 1 blindly; an obstacle at (0, k) blocks every cell to its right in row 0."
+  ],
+  "dryRun": "obstacleGrid = [[0,0,0],[0,1,0],[0,0,0]]:\n- i = 0: curr = [1, 1, 1] -> prev = [1, 1, 1]\n- i = 1: j=0 -> 1; j=1 (obstacle) -> 0; j=2 -> prev[2]+curr[1] = 1+0 = 1 -> prev = [1, 0, 1]\n- i = 2: j=0 -> 1; j=1 -> prev[1]+curr[0] = 0+1 = 1; j=2 -> prev[2]+curr[1] = 1+1 = 2 -> prev = [1, 1, 2]\n-> Return prev[2] = 2",
+  "edgeCases": [
+    "Start cell blocked (`obstacleGrid[0][0] == 1`): immediately 0 paths even for `[[1]]`.",
+    "Destination cell blocked (`obstacleGrid[m-1][n-1] == 1`): obstacle check sets `curr[n-1] = 0`, returning 0.",
+    "An obstacle in row 0 or col 0 cuts off all cells after it along that edge."
+  ],
+  "pythonTips": [
+    "Initialize `curr = [0] * n` rather than `[-1] * n` so uncomputed or obstacle slots never risk leaking `-1` into sums.",
+    "Check `if obstacleGrid[i][j] == 1:` before `if i == 0 and j == 0:` in loop/recursion so single-cell `[[1]]` returns `0` without special-casing."
+  ]
+}

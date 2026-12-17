@@ -1,0 +1,36 @@
+{
+  "id": "OtxKdaDnEOE",
+  "part": 118,
+  "difficulty": "Easy",
+  "pattern": "Greedy Simulation",
+  "quickSummary": "Track counts of $5 and $10 bills; for a $20 bill, greedily give $10 + $5 change before spending three $5 bills.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Each lemonade costs `$5`. Customers queue and pay with `$5`, `$10`, or `$20` bills (`bills[i]`). Starting with no change, return `True` if you can give exact change to every customer in order, else `False`.\nExample: `bills = [5, 5, 5, 10, 20]` -> `True`; `bills = [5, 5, 10, 10, 20]` -> `False`.\nConstraints: `1 <= bills.length <= 10^5`, `bills[i]` is `5`, `10`, or `20`.",
+  "approaches": [
+    {
+      "label": "Optimal — Greedy Simulation ($5 and $10 Counters)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "`$5` bills are the most versatile because they can serve change for both `$10` and `$20` bills, whereas `$10` bills only help for `$20`. When making `$15` change for a `$20`, always spend one `$10` + one `$5` before falling back to three `$5`s.",
+      "code": "class Solution:\n    def lemonadeChange(self, bills: list[int]) -> bool:\n        five = 0  # count of $5 bills in hand\n        ten = 0   # count of $10 bills in hand\n\n        for bill in bills:\n            if bill == 5:\n                five += 1\n            elif bill == 10:\n                if five == 0:\n                    return False\n                five -= 1\n                ten += 1\n            else:  # bill == 20, need $15 change\n                if ten >= 1 and five >= 1:\n                    # Prefer using $10 + $5 to preserve $5 bills\n                    ten -= 1\n                    five -= 1\n                elif five >= 3:\n                    five -= 3\n                else:\n                    return False\n\n        return True\n"
+    }
+  ],
+  "keyTakeaways": [
+    "You never need to track `$20` bills because no customer ever receives `$20` as change.",
+    "For a `$20` bill, always try `10 + 5` first; saving `$5` bills keeps future `$10` transactions possible.",
+    "Return `False` immediately on the first customer whose change cannot be formed.",
+    "Only two integer counters (`five`, `ten`) are needed, giving `O(1)` space."
+  ],
+  "dryRun": "bills = [5, 5, 10, 10, 20], five=0, ten=0\n-> bill=5: five=1, ten=0\n-> bill=5: five=2, ten=0\n-> bill=10: five=1, ten=1\n-> bill=10: five=0, ten=2\n-> bill=20: ten>=1 and five>=1 is False (five=0), five>=3 is False -> return False",
+  "edgeCases": [
+    "First customer pays `$10` or `$20`: immediately returns `False` because initial change is `0`.",
+    "Single customer paying `$5`: returns `True`.",
+    "Having plenty of `$10`s (`ten=2, five=0`) when a `$20` arrives: still `False` because `$15` change requires at least one `$5`."
+  ],
+  "pythonTips": [
+    "Iterate directly with `for bill in bills:` instead of `for i in range(len(bills)):` for cleaner, faster Python.",
+    "Use plain integer variables `five` and `ten` rather than a `dict` or `Counter` to keep constant overhead minimal."
+  ]
+}

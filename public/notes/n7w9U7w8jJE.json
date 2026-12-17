@@ -1,0 +1,44 @@
+{
+  "id": "n7w9U7w8jJE",
+  "part": 67,
+  "difficulty": "Easy",
+  "pattern": "Singly Linked List Traversal",
+  "quickSummary": "Walk from head until `curr.next is None`, then link `curr.next = Node(x)`; return `Node(x)` directly if the list is empty.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the `head` of a Singly Linked List and an integer `x`, insert a new node with value `x` at the end of the list and return the modified `head`.\nExample: Input: `1 -> 2 -> 3 -> 4 -> 5`, `x = 6` -> Output: `1 -> 2 -> 3 -> 4 -> 5 -> 6`\nConstraints: `0 <= number of nodes <= 10^5`, `0 <= node->data, x <= 10^3`.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Tail Traversal",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because only `head` is given (no `tail` pointer), traverse forward while `curr.next is not None` so `curr` stops right on the last node, then attach `Node(x)`.",
+      "code": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n\n\nclass Solution:\n    def insertAtEnd(self, head: Node | None, x: int) -> Node:\n        new_node = Node(x)\n        if head is None:\n            return new_node  # New node becomes the head\n\n        curr = head\n        while curr.next is not None:  # Stop AT last node, not past it\n            curr = curr.next\n        curr.next = new_node\n        return head"
+    },
+    {
+      "label": "Complete Singly Linked List Operations (Video Walkthrough)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Implements the full set of Singly Linked List operations taught in the lecture: `append`, `traverse`, `insert_at` (head/middle/end), `delete_head`, and `delete` by value using `prev` and `temp` pointers.",
+      "code": "class Node:\n    def __init__(self, val=None):\n        self.val = val\n        self.next = None\n\n\nclass SinglyLinkedList:\n    def __init__(self):\n        self.head = None\n\n    def append(self, val) -> None:\n        new_node = Node(val)\n        if not self.head:\n            self.head = new_node\n            return\n        curr = self.head\n        while curr.next is not None:\n            curr = curr.next\n        curr.next = new_node\n\n    def insert_at(self, val, position: int) -> None:\n        new_node = Node(val)\n        if position == 0:\n            new_node.next = self.head\n            self.head = new_node\n            return\n        curr, prev, count = self.head, None, 0\n        while curr is not None and count < position:\n            prev = curr\n            curr = curr.next\n            count += 1\n        new_node.next = curr\n        if prev:\n            prev.next = new_node\n\n    def delete_head(self) -> None:\n        if self.head:\n            self.head = self.head.next\n\n    def delete(self, val) -> bool:\n        temp = self.head\n        if temp and temp.val == val:\n            self.head = temp.next\n            return True\n        prev = None\n        while temp is not None:\n            if temp.val == val:\n                prev.next = temp.next  # Bypass target node\n                return True\n            prev = temp\n            temp = temp.next\n        return False"
+    }
+  ],
+  "keyTakeaways": [
+    "Stop the loop at `while curr.next is not None:` (not `while curr is not None:`) when inserting at the end, otherwise `curr` becomes `None` and you lose the last node.",
+    "Inserting or deleting at `head` is O(1); inserting at the tail or deleting by value is O(n) without a tail pointer.",
+    "When deleting a middle node, always keep a `prev` pointer so `prev.next = temp.next` bypasses the removed node.",
+    "Set `new_node.next = curr` before `prev.next = new_node` when inserting in the middle so you never lose the rest of the chain."
+  ],
+  "dryRun": "List: 4 -> 5 -> None, x = 1\n-> new_node = Node(1); head is not None\n-> curr = Node(4); curr.next (Node(5)) is not None -> curr = Node(5)\n-> curr.next is None -> loop stops at Node(5)\n-> curr.next = Node(1) -> list is 4 -> 5 -> 1 -> None\n-> return head (Node(4))",
+  "edgeCases": [
+    "Empty list (`head is None`, 0 nodes): return `Node(x)` directly as the new `head`.",
+    "Single-node list (`4 -> None`): `curr.next` is already `None`, so the `while` loop executes 0 times and attaches `Node(x)` right after `head`.",
+    "Deleting a value that is not present in the list: `temp` reaches `None` without matching, so guard against modifying `prev.next` unless found."
+  ],
+  "pythonTips": [
+    "Always traverse using a temporary variable (`curr = head`) so you keep `head` intact to return at the end.",
+    "In Python, once a deleted node is unlinked (`prev.next = temp.next`) and no variable references it, the garbage collector reclaims its memory automatically (`del temp` is optional)."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "Eq0TFkdsL0c",
+  "part": 149,
+  "difficulty": "Concept",
+  "pattern": "Binary Heap / Design",
+  "quickSummary": "Implement a complete MinHeap class from scratch supporting O(log n) insert, extract_min, and change_key, plus O(1) peek and size.",
+  "optimalTime": "O(log n) update / O(1) peek",
+  "optimalSpace": "O(n) storage (O(1) aux)",
+  "problemSummary": "Implement a MinHeap class from scratch backed by a dynamic list with methods: initialize_heap(), insert(key), change_key(index, new_val), extract_min(), is_empty(), get_min(), and heap_size().\nExample: insert 11, 10, 12, 6, 7 -> get_min() == 6 -> extract_min() returns 6 and new min becomes 7.\nConstraints: Handle empty-heap queries cleanly (get_min() and extract_min() return None when empty).",
+  "approaches": [
+    {
+      "label": "Optimal — Complete MinHeap Class from Scratch",
+      "isOptimal": true,
+      "timeComplexity": "O(log n) insert/extract_min/change_key; O(1) get_min/is_empty/heap_size",
+      "spaceComplexity": "O(n) heap storage, O(1) auxiliary",
+      "intuition": "Append new keys at the end and bubble up via heapify_up; extract the minimum by swapping arr[0] with the tail, popping in O(1), and sifting down via heapify_down.",
+      "code": "class MinHeap:\n    def __init__(self):\n        self.arr = []\n        self.cnt = 0\n\n    def initialize_heap(self) -> None:\n        self.arr.clear()\n        self.cnt = 0\n\n    def _heapify_up(self, ind: int) -> None:\n        # Bubble smaller child upward toward the root\n        while ind > 0:\n            parent = (ind - 1) // 2\n            if self.arr[ind] < self.arr[parent]:\n                self.arr[ind], self.arr[parent] = self.arr[parent], self.arr[ind]\n                ind = parent\n            else:\n                break\n\n    def _heapify_down(self, ind: int) -> None:\n        # Sink larger parent downward toward leaves\n        while True:\n            smallest = ind\n            left = 2 * ind + 1\n            right = 2 * ind + 2\n            if left < self.cnt and self.arr[left] < self.arr[smallest]:\n                smallest = left\n            if right < self.cnt and self.arr[right] < self.arr[smallest]:\n                smallest = right\n            if smallest == ind:\n                break\n            self.arr[ind], self.arr[smallest] = self.arr[smallest], self.arr[ind]\n            ind = smallest\n\n    def insert(self, key: int) -> None:\n        self.arr.append(key)\n        self._heapify_up(self.cnt)\n        self.cnt += 1\n\n    def change_key(self, index: int, new_val: int) -> None:\n        if index < 0 or index >= self.cnt:\n            raise IndexError(\"Heap index out of range\")\n        old_val = self.arr[index]\n        self.arr[index] = new_val\n        if new_val < old_val:\n            self._heapify_up(index)\n        elif new_val > old_val:\n            self._heapify_down(index)\n\n    def extract_min(self) -> int | None:\n        if self.cnt == 0:\n            return None\n        # Swap root with last element so pop() is O(1), then restore heap\n        min_val = self.arr[0]\n        self.arr[0] = self.arr[self.cnt - 1]\n        self.arr.pop()\n        self.cnt -= 1\n        if self.cnt > 0:\n            self._heapify_down(0)\n        return min_val\n\n    def is_empty(self) -> bool:\n        return self.cnt == 0\n\n    def get_min(self) -> int | None:\n        return self.arr[0] if self.cnt > 0 else None\n\n    def heap_size(self) -> int:\n        return self.cnt\n"
+    },
+    {
+      "label": "Standard Library — Python heapq Min-Heap Wrapper",
+      "isOptimal": false,
+      "timeComplexity": "O(log n) push/pop, O(1) peek/size",
+      "spaceComplexity": "O(n) storage",
+      "intuition": "In interviews and production Python, heapq provides fast C-implemented heappush and heappop directly on a standard Python list.",
+      "code": "import heapq\n\n\nclass HeapqMinHeap:\n    def __init__(self):\n        self.arr = []\n\n    def insert(self, key: int) -> None:\n        heapq.heappush(self.arr, key)\n\n    def extract_min(self) -> int | None:\n        return heapq.heappop(self.arr) if self.arr else None\n\n    def get_min(self) -> int | None:\n        return self.arr[0] if self.arr else None\n\n    def is_empty(self) -> bool:\n        return len(self.arr) == 0\n\n    def heap_size(self) -> int:\n        return len(self.arr)"
+    }
+  ],
+  "keyTakeaways": [
+    "insert(key) appends at index cnt to preserve the Almost Complete Binary Tree shape, then calls heapify_up(cnt) and increments cnt.",
+    "extract_min() replaces arr[0] with arr[-1], pops the tail in O(1), decrements cnt, and runs heapify_down(0) if non-empty.",
+    "Never call arr.pop(0) to remove the root: shifting all elements takes O(n) and breaks the parent-child index layout.",
+    "get_min(), is_empty(), and heap_size() all run in O(1) time."
+  ],
+  "dryRun": "insert 11, 10, 12, 6, 7 -> get_min() -> extract_min():\n- insert(11) -> [11]\n- insert(10) -> [11, 10] -> swap(1, 0) -> [10, 11]\n- insert(12) -> [10, 11, 12]\n- insert(6) -> [10, 11, 12, 6] -> swap(3, 1) -> [10, 6, 12, 11] -> swap(1, 0) -> [6, 10, 12, 11]\n- insert(7) -> [6, 10, 12, 11, 7] -> swap(4, 1) -> [6, 7, 12, 11, 10]\n- get_min() -> 6\n- extract_min() -> save 6, move 10 to index 0 & pop -> [10, 7, 12, 11] -> heapify_down(0): swap(0, 1) -> [7, 10, 12, 11] -> returns 6",
+  "edgeCases": [
+    "Calling extract_min() or get_min() on an empty heap (cnt == 0) must return None cleanly.",
+    "Extracting the sole remaining element (cnt == 1) pops it and must skip heapify_down(0).",
+    "Calling change_key with an out-of-bounds index should raise IndexError rather than silently corrupting state."
+  ],
+  "pythonTips": [
+    "Replacing arr[0] = arr[-1] then arr.pop() is O(1) amortized, whereas arr.pop(0) is O(n).",
+    "Use Python's built-in heapq module whenever you don't need custom change_key or arbitrary index deletion."
+  ]
+}

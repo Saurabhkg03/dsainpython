@@ -1,0 +1,44 @@
+{
+  "id": "rzRwIe8UwQQ",
+  "part": 8,
+  "difficulty": "Easy",
+  "pattern": "Basic Math / Digit Extraction",
+  "quickSummary": "Check if a number equals the sum of each of its digits raised to the total digit count `k` using `% 10` and `// 10` in O(1) space.",
+  "optimalTime": "O(log10 n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a non-negative integer `n`, return `True` if it is an Armstrong (narcissistic) number—meaning the sum of each digit raised to the power of the total number of digits `k` equals `n`.\nExample: Input: n = 153 -> Output: True (3 digits: 1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153); Input: n = 1634 -> Output: True (1^4 + 6^4 + 3^4 + 4^4 = 1634).\nConstraints: 0 <= n <= 10^8.",
+  "approaches": [
+    {
+      "label": "Optimal — Math Digit Extraction Loop",
+      "isOptimal": true,
+      "timeComplexity": "O(log10 n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Compute the digit count `k` once upfront, then extract each digit with `num % 10`, add `digit ** k` to `total`, and shrink `num //= 10` until 0.",
+      "code": "import math\n\nclass Solution:\n    def isArmstrong(self, n: int) -> bool:\n        if n < 0:\n            return False\n        # Count digits in O(1) space without converting to string\n        k = 1 if n == 0 else int(math.log10(n)) + 1\n\n        total = 0\n        num = n  # Keep original n intact for comparison\n        while num > 0:\n            digit = num % 10\n            total += digit ** k\n            num //= 10\n\n        return total == n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    for val in [153, 1634, 9474, 123, 7, 0]:\n        print(val, \"->\", sol.isArmstrong(val))\n"
+    },
+    {
+      "label": "Pythonic — String Conversion & Generator Sum",
+      "isOptimal": false,
+      "timeComplexity": "O(log10 n)",
+      "spaceComplexity": "O(log10 n)",
+      "intuition": "Convert `n` to a string to get `k = len(s)` and iterate directly over each character digit, summing `int(d) ** k`.",
+      "code": "class Solution:\n    def isArmstrong(self, n: int) -> bool:\n        if n < 0:\n            return False\n        digits = str(n)\n        k = len(digits)\n        return sum(int(d) ** k for d in digits) == n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    for val in [153, 1634, 9474, 123, 7, 0]:\n        print(val, \"->\", sol.isArmstrong(val))\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The exponent is ALWAYS the total number of digits `k`, not fixed to 3 (a common mistake on 4-digit cases like 1634 or 1-digit cases like 7).",
+    "Compute `k` once before the loop—recomputing `len(str(num))` inside the loop breaks as `num` shrinks.",
+    "Preserve `n` by iterating with a working copy `num = n`, because `num` reduces to `0` when the loop finishes.",
+    "Every single-digit non-negative number (0–9) is an Armstrong number (`d ** 1 == d`), and there are no 2-digit Armstrong numbers."
+  ],
+  "dryRun": "Math loop on n = 153:\nk = int(log10(153)) + 1 = 3, total = 0, num = 153\nIter 1: digit = 153 % 10 = 3 -> total = 0 + 3^3 = 27, num = 15\nIter 2: digit = 15 % 10 = 5 -> total = 27 + 5^3 = 152, num = 1\nIter 3: digit = 1 % 10 = 1 -> total = 152 + 1^3 = 153, num = 0\nLoop ends -> total == n (153 == 153) -> True",
+  "edgeCases": [
+    "Non-3-digit numbers like 1634 (k = 4) or 7 (k = 1): Hardcoding `** 3` fails these.",
+    "n = 0: `0 ** 1 == 0`, so 0 is an Armstrong number; avoid `log10(0)` and ensure the loop/return handles 0 -> True.",
+    "Negative numbers: Not Armstrong numbers; guard `n < 0 -> False`."
+  ],
+  "pythonTips": [
+    "Unlike C/C++'s `pow()`, which returns a `float` and can suffer rounding issues (e.g., `124.99999` truncating to `124`), Python's `**` operator on two `int`s performs exact integer exponentiation.",
+    "If you use `k = len(str(n))` as a quick shortcut in interviews, clarify that it takes O(log10 n) space for the string, whereas a digit-counting loop or `log10` keeps extra space O(1)."
+  ]
+}

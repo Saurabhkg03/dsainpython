@@ -1,0 +1,42 @@
+{
+  "id": "kb4O-6cbWZg",
+  "part": 183,
+  "difficulty": "Medium",
+  "pattern": "Shortest Path (PQ vs Queue & O(E log V) Proof)",
+  "quickSummary": "Explains why Dijkstra needs a min-heap instead of a FIFO queue to avoid redundant relaxations and derives its O(E log V) time complexity.",
+  "optimalTime": "O(E log V)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given a weighted graph with non-negative weights and a source vertex src, find shortest distances to all vertices—and understand why a Priority Queue (`heapq`) beats a normal FIFO Queue (`deque`), plus why PQ-Dijkstra runs in O(E log V).\nExample: V = 6, src = 0, path 0->2(1)->3(2)=3 vs 0->1(3)->3(4)=7 -> PQ processes (3,3) first and avoids expanding (7,3)'s subtree.\nComplexity proof: In dense graphs E ~ V^2, heap size <= V^2, so V * (V-1) * log(V^2) = O(E log V).",
+  "approaches": [
+    {
+      "label": "Optimal — Priority Queue (Min-Heap Processes Shortest Paths First)",
+      "isOptimal": true,
+      "timeComplexity": "O(E log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "A min-heap always pops the smallest tentative distance first, preventing costly suboptimal paths from cascading into downstream neighbor relaxations. In worst-case dense graphs (E ~ V^2), `log(heap_size) <= log(V^2) = 2 log V`, yielding O(E log V).",
+      "code": "import heapq\n\n\nclass Solution:\n    def dijkstra(self, adj: list[list[list[int]]], src: int) -> list[int]:\n        V = len(adj)\n        dist = [float(\"inf\")] * V\n        dist[src] = 0\n\n        # Min-heap ensures (3, 3) is popped BEFORE (7, 3)\n        pq = [(0, src)]\n\n        while pq:\n            curr_dist, node = heapq.heappop(pq)  # O(log(heap_size))\n            if curr_dist > dist[node]:\n                continue\n\n            for adj_node, weight in adj[node]:\n                new_dist = curr_dist + weight\n                if new_dist < dist[adj_node]:\n                    dist[adj_node] = new_dist\n                    heapq.heappush(pq, (new_dist, adj_node))  # O(log(heap_size))\n\n        return dist\n\n\nif __name__ == \"__main__\":\n    # 0->1(3), 0->2(1), 1->3(4), 2->3(2), 3->4(2), 3->5(1)\n    adj = [\n        [[1, 3], [2, 1]],\n        [[0, 3], [3, 4]],\n        [[0, 1], [3, 2]],\n        [[1, 4], [2, 2], [4, 2], [5, 1]],\n        [[3, 2]],\n        [[3, 1]],\n    ]\n    print(Solution().dijkstra(adj, 0))  # [0, 3, 1, 3, 5, 4]\n"
+    },
+    {
+      "label": "Suboptimal — Plain FIFO Queue (Redundant Relaxations / TLE Risk)",
+      "isOptimal": false,
+      "timeComplexity": "O(V * E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "A normal FIFO queue (`deque`) still produces the correct final distances by relaxing whenever a better path arrives, but processes older, longer distances first—causing redundant re-expansions of downstream subtrees.",
+      "code": "from collections import deque\n\n\nclass SolutionQueue:\n    def dijkstra_queue(self, adj: list[list[list[int]]], src: int) -> list[int]:\n        V = len(adj)\n        dist = [float(\"inf\")] * V\n        dist[src] = 0\n\n        # FIFO queue explores nodes in insertion order, NOT minimum distance order\n        q = deque([(0, src)])\n\n        while q:\n            curr_dist, node = q.popleft()\n            if curr_dist > dist[node]:\n                continue\n\n            for adj_node, weight in adj[node]:\n                new_dist = curr_dist + weight\n                if new_dist < dist[adj_node]:\n                    dist[adj_node] = new_dist\n                    q.append((new_dist, adj_node))\n\n        return dist\n\n\nif __name__ == \"__main__\":\n    adj = [\n        [[1, 3], [2, 1]],\n        [[0, 3], [3, 4]],\n        [[0, 1], [3, 2]],\n        [[1, 4], [2, 2], [4, 2], [5, 1]],\n        [[3, 2]],\n        [[3, 1]],\n    ]\n    print(SolutionQueue().dijkstra_queue(adj, 0))  # [0, 3, 1, 3, 5, 4]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "A normal `deque` eventually converges to the right distances, but expands suboptimal nodes first (e.g., `(7, 3)` before `(3, 3)`), triggering wasted work and TLE.",
+    "With `heapq`, once `(curr_dist, node)` is popped (and not stale), `curr_dist` is final—its neighbors are relaxed at most once per vertex.",
+    "Complexity proof: in a dense graph, `heap_size <= V^2`, so `log(heap_size) <= log(V^2) = 2 log V`; summed across all E edge pushes gives `O(E log V)`."
+  ],
+  "dryRun": "Queue vs PQ from src=0 (edges 0->1:3, 0->2:1, 1->3:4, 2->3:2, 3->4:2, 3->5:1): Pop (0,0) -> push (3,1) and (1,2) -> [FIFO Queue] pops (3,1) first, pushes (7,3); then pops (1,2), pushes (3,3); next pops (7,3) BEFORE (3,3) and wrongly pushes (9,4) and (8,5), only to redo work later when (3,3) pushes (5,4) and (4,5)! -> [Priority Queue] pops (1,2) BEFORE (3,1), pushes (3,3); pops (3,1) -> 3+4=7 not < dist[3]=3 (never even pushes (7,3)!); pops (3,3) once -> pushes (5,4), (4,5) -> zero wasted subtree expansions.",
+  "edgeCases": [
+    "Using `list.append` instead of `heapq.heappush` accidentally turns a priority queue back into a plain list/queue.",
+    "Graphs with many parallel or cascading shorter paths cause FIFO queue Dijkstra to blow up to O(V * E)."
+  ],
+  "pythonTips": [
+    "Always use `heapq.heappush(pq, item)` and `heapq.heappop(pq)`—never `pq.append(item)` (which breaks the heap invariant!).",
+    "A plain `list` with `.pop(0)` would be O(n) per pop; even with `collections.deque`, FIFO is algorithmically wasteful for weighted shortest paths."
+  ]
+}

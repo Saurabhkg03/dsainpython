@@ -1,0 +1,52 @@
+{
+  "id": "dTviye190jU",
+  "part": 148,
+  "difficulty": "Concept",
+  "pattern": "Binary Heap / Build Heap",
+  "quickSummary": "Build a heap from an unsorted array in O(n) time by running heapify_down bottom-up on internal nodes n//2 - 1 down to 0.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Convert an arbitrary unsorted array into a valid Max Heap (or Min Heap) in-place.\nExample: arr = [1, 8, 7, 16, 11, 12, 2, 4] -> Max Heap [16, 11, 12, 8, 1, 7, 2, 4].\nConstraints: Perform conversion in-place in O(n) time rather than O(n log n).",
+  "approaches": [
+    {
+      "label": "Optimal — Bottom-Up Build Max Heap (O(n))",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Leaf nodes at indices [n//2, n-1] are already trivial heaps. Iterating backwards from the last internal node (n//2 - 1) down to 0 and calling heapify_down ensures subtrees are valid heaps before fixing each parent, summing to O(n) total work.",
+      "code": "def heapify_down_max(arr: list[int], n: int, ind: int) -> None:\n    while True:\n        largest = ind\n        left = 2 * ind + 1\n        right = 2 * ind + 2\n        if left < n and arr[left] > arr[largest]:\n            largest = left\n        if right < n and arr[right] > arr[largest]:\n            largest = right\n        if largest == ind:\n            break\n        arr[ind], arr[largest] = arr[largest], arr[ind]\n        ind = largest\n\n\ndef build_max_heap(arr: list[int]) -> list[int]:\n    n = len(arr)\n    # Leaves [n // 2 .. n - 1] already satisfy heap order; start at last internal node\n    for i in range(n // 2 - 1, -1, -1):\n        heapify_down_max(arr, n, i)\n    return arr"
+    },
+    {
+      "label": "Bottom-Up Build Min Heap (O(n))",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Identical bottom-up Floyd's heap construction using < comparisons for Min Heap (the same O(n) algorithm used internally by Python's heapq.heapify).",
+      "code": "def heapify_down_min(arr: list[int], n: int, ind: int) -> None:\n    while True:\n        smallest = ind\n        left = 2 * ind + 1\n        right = 2 * ind + 2\n        if left < n and arr[left] < arr[smallest]:\n            smallest = left\n        if right < n and arr[right] < arr[smallest]:\n            smallest = right\n        if smallest == ind:\n            break\n        arr[ind], arr[smallest] = arr[smallest], arr[ind]\n        ind = smallest\n\n\ndef build_min_heap(arr: list[int]) -> list[int]:\n    n = len(arr)\n    for i in range(n // 2 - 1, -1, -1):\n        heapify_down_min(arr, n, i)\n    return arr"
+    },
+    {
+      "label": "Top-Down Build via Repeated Insertion (O(n log n))",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Inserting elements left-to-right and calling heapify_up forces the n/2 bottom-level leaves to pay up to log n swaps each, making it slower than bottom-up heapify_down.",
+      "code": "def build_max_heap_top_down(arr: list[int]) -> list[int]:\n    for i in range(1, len(arr)):\n        curr = i\n        while curr > 0:\n            parent = (curr - 1) // 2\n            if arr[curr] > arr[parent]:\n                arr[curr], arr[parent] = arr[parent], arr[curr]\n                curr = parent\n            else:\n                break\n    return arr"
+    }
+  ],
+  "keyTakeaways": [
+    "Leaf indices [n // 2, n - 1] have no children and already satisfy the heap property, so we only process internal nodes [0, n // 2 - 1].",
+    "Going backwards from n // 2 - 1 to 0 guarantees both child subtrees are valid heaps before heapify_down fixes node i.",
+    "Why O(n) and not O(n log n)? Nodes at height h from the bottom do at most O(h) work, and the sum of 2^d * (log n - d) converges to <= 2n = O(n).",
+    "Top-down construction via repeated heapify_up takes O(n log n) because most nodes live near the bottom and travel upward."
+  ],
+  "dryRun": "arr = [1, 8, 7, 16, 11, 12, 2, 4], n = 8 -> internal indices: 3, 2, 1, 0\n- Leaves [4..7] = [11, 12, 2, 4] skipped.\n- i=3 (16): left=7 (4) < 16 -> no swap -> [1, 8, 7, 16, 11, 12, 2, 4]\n- i=2 (7): children 12, 2 -> swap(2, 5) -> [1, 8, 12, 16, 11, 7, 2, 4]\n- i=1 (8): children 16, 11 -> swap(1, 3) -> [1, 16, 12, 8, 11, 7, 2, 4]; at idx 3 (8), child 4 < 8 -> stop\n- i=0 (1): children 16, 12 -> swap(0, 1) -> [16, 1, 12, 8, 11, 7, 2, 4]; at idx 1 (1), children 8, 11 -> swap(1, 4) -> [16, 11, 12, 8, 1, 7, 2, 4]",
+  "edgeCases": [
+    "Empty list [] or single-element list [x]: n // 2 - 1 < 0 so the loop skips safely.",
+    "Already ascending array [1, 2, 3, 4, 5] triggers maximum swaps for Max Heap, yet total work remains O(n).",
+    "Negative numbers and duplicate elements work without any special handling."
+  ],
+  "pythonTips": [
+    "For a Min Heap in Python, heapq.heapify(arr) already builds the heap in-place in O(n) time.",
+    "Use range(n // 2 - 1, -1, -1) so index 0 is included before the loop terminates."
+  ]
+}

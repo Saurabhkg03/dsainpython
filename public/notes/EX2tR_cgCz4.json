@@ -1,0 +1,43 @@
+{
+  "id": "EX2tR_cgCz4",
+  "part": 35,
+  "difficulty": "Easy",
+  "pattern": "Hash Map (Complement Lookup)",
+  "quickSummary": "Store seen values and indices in a dict; for each element, look up target - nums[i] in O(1) average time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an integer array `nums` and an integer `target`, return the indices of two distinct elements whose values add up to `target`.\nExample: `nums = [2, 7, 11, 15], target = 9` -> `[0, 1]`.\nConstraints: `2 <= nums.length <= 10^4`, values can be negative, exactly one valid solution exists, and the same element cannot be used twice.",
+  "approaches": [
+    {
+      "label": "Optimal — One-Pass Complement Hash Map",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "For each `nums[i]`, compute `remaining = target - nums[i]`. Check if `remaining` is already in `hash_map` before inserting `nums[i]` so an element never pairs with itself.",
+      "code": "class Solution:\n    def twoSum(self, nums: list[int], target: int) -> list[int]:\n        hash_map = {}\n        for i, num in enumerate(nums):\n            remaining = target - num\n            # Check before inserting so nums[i] cannot reuse itself\n            if remaining in hash_map:\n                return [hash_map[remaining], i]\n            hash_map[num] = i\n        return []\n"
+    },
+    {
+      "label": "Brute Force — Nested Pair Loops",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Check every pair `(i, j)` with `j > i` to prevent reusing the same index, and return `[i, j]` as soon as `nums[i] + nums[j] == target`.",
+      "code": "class Solution:\n    def twoSum(self, nums: list[int], target: int) -> list[int]:\n        n = len(nums)\n        for i in range(n):\n            # Start j at i + 1 to avoid using the same element twice\n            for j in range(i + 1, n):\n                if nums[i] + nums[j] == target:\n                    return [i, j]\n        return []\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Trading O(n) space for a hash map cuts runtime from O(n^2) down to O(n).",
+    "Always check `if remaining in hash_map` BEFORE `hash_map[num] = i` so an element like `5` doesn't match itself when `target = 10`.",
+    "Because indices are required (not values), sorting + two pointers would require storing original `(value, index)` pairs and costs O(n log n) anyway."
+  ],
+  "dryRun": "nums = [3, 2, 4], target = 6 -> i=0, num=3: remaining=3 not in {} -> hash_map={3:0} -> i=1, num=2: remaining=4 not in {3:0} -> hash_map={3:0, 2:1} -> i=2, num=4: remaining=2 in hash_map! -> return [hash_map[2], 2] = [1, 2].",
+  "edgeCases": [
+    "Duplicate values forming the target (e.g., `nums = [3, 3], target = 6`): checking before inserting returns `[0, 1]` instead of `[0, 0]`.",
+    "Negative numbers and zero (e.g., `nums = [-3, 4, 3, 90], target = 0`): subtraction `target - num` works identically.",
+    "Pair at the very end of the array: worst case stores `n - 1` entries in `hash_map`."
+  ],
+  "pythonTips": [
+    "`remaining in hash_map` is O(1) average time for Python `dict`, whereas `in list` is O(n).",
+    "Prefer `{}` over `dict()` for empty dictionary initialization; `{}` is more idiomatic and slightly faster in CPython."
+  ]
+}

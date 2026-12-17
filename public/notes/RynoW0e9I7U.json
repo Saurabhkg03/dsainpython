@@ -1,0 +1,43 @@
+{
+  "id": "RynoW0e9I7U",
+  "part": 14,
+  "difficulty": "Easy",
+  "pattern": "Two Pointers",
+  "quickSummary": "Swap symmetric elements inward from 1-based bounds l and r using two pointers iteratively in O(1) space or recursively.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array arr and two 1-based indices l and r, reverse the subarray from index l to r in-place and return arr.\nExample: arr = [1, 2, 3, 4, 5, 6, 7], l = 2, r = 4 -> [1, 4, 3, 2, 5, 6, 7].\nConstraints: 1 <= len(arr) <= 10^6, 1 <= l <= r <= len(arr).",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Two Pointers",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Convert 1-based l and r to 0-based pointers, then swap arr[left] and arr[right] while moving both inward until left >= right.",
+      "code": "class Solution:\n    def reverseSubArray(self, arr: list[int], l: int, r: int) -> list[int]:\n        left, right = l - 1, r - 1  # convert 1-based indices to 0-based\n        while left < right:\n            arr[left], arr[right] = arr[right], arr[left]\n            left += 1\n            right -= 1\n        return arr\n"
+    },
+    {
+      "label": "Recursive Two Pointers (Taught in Video)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Swap arr[left] and arr[right], then recurse on (left + 1, right - 1) until left >= right.",
+      "code": "class Solution:\n    def _reverse_range(self, arr: list[int], left: int, right: int) -> None:\n        if left >= right:\n            return\n        arr[left], arr[right] = arr[right], arr[left]\n        self._reverse_range(arr, left + 1, right - 1)\n\n    def reverseSubArray(self, arr: list[int], l: int, r: int) -> list[int]:\n        self._reverse_range(arr, l - 1, r - 1)  # convert 1-based to 0-based\n        return arr\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always check whether problem bounds l and r are 1-based (subtract 1 for Python 0-based indexing) or 0-based.",
+    "Swapping symmetric pairs takes (r - l + 1) // 2 steps, which is O(n/2) = O(n) time.",
+    "Iterative while-loop achieves O(1) auxiliary space and handles len(arr) = 10^6 safely, whereas recursion uses O(n) stack space and hits RecursionError on large arrays."
+  ],
+  "dryRun": "arr = [1, 2, 3, 4, 5, 6, 7], l = 2, r = 4:\n  0-based: left = 1, right = 3\n  Step 1: left=1 < right=3 -> swap arr[1], arr[3] -> [1, 4, 3, 2, 5, 6, 7]; left=2, right=2\n  Step 2: left=2 >= right=2 -> stop\n  Return [1, 4, 3, 2, 5, 6, 7]",
+  "edgeCases": [
+    "Single-element range (l == r): left == right immediately, 0 swaps performed, array stays unchanged.",
+    "Even vs odd subarray length: left >= right handles both (even crosses left > right; odd meets at left == right).",
+    "Large array (n = 10^6): iterative two-pointer avoids Python's 1000-frame recursion limit."
+  ],
+  "pythonTips": [
+    "Use tuple unpacking `arr[left], arr[right] = arr[right], arr[left]` for concise in-place swaps without a temp variable.",
+    "Slice assignment `arr[l - 1:r] = arr[l - 1:r][::-1]` works in Python, but creates a temporary slice copy of O(r - l + 1) space."
+  ]
+}

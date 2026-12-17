@@ -1,0 +1,33 @@
+{
+  "id": "Qv0ZXe2L90I",
+  "part": 219,
+  "difficulty": "Medium",
+  "pattern": "2D DP Backtracking (Reconstruct LCS String)",
+  "quickSummary": "Build the (n+1)x(m+1) LCS DP table, then walk backwards from (n, m) adding matched chars diagonally and stepping toward the larger neighbor.",
+  "optimalTime": "O(n * m)",
+  "optimalSpace": "O(n * m)",
+  "problemSummary": "Given two strings `text1` and `text2`, construct and return one Longest Common Subsequence string itself (not just its length).\nExample: text1 = \"abcde\", text2 = \"ace\" -> \"ace\"\nConstraints: 1 <= len <= 1000; full 2D DP table is required to backtrack the path.",
+  "approaches": [
+    {
+      "label": "Optimal — 2D LCS Table + Bottom-Right Backtracking",
+      "isOptimal": true,
+      "timeComplexity": "O(n * m)",
+      "spaceComplexity": "O(n * m)",
+      "intuition": "Fill the `(n + 1) x (m + 1)` LCS length table first. Then start at `(n, m)`: if `text1[i-1] == text2[j-1]`, that character belongs to the LCS so append it and step diagonally `(i-1, j-1)`. Otherwise step toward whichever of `dp[i-1][j]` or `dp[i][j-1]` is larger, and reverse the collected characters.",
+      "code": "class Solution:\n    def longestCommonSubsequence(self, text1: str, text2: str) -> str:\n        n, m = len(text1), len(text2)\n\n        # 1. Build full LCS length table\n        dp = [[0] * (m + 1) for _ in range(n + 1)]\n        for i in range(1, n + 1):\n            for j in range(1, m + 1):\n                if text1[i - 1] == text2[j - 1]:\n                    dp[i][j] = 1 + dp[i - 1][j - 1]\n                else:\n                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n\n        # 2. Backtrack from bottom-right (n, m) to reconstruct one LCS\n        i, j = n, m\n        lcs_chars = []\n        while i > 0 and j > 0:\n            if text1[i - 1] == text2[j - 1]:\n                lcs_chars.append(text1[i - 1])\n                i -= 1\n                j -= 1\n            elif dp[i - 1][j] >= dp[i][j - 1]:\n                i -= 1\n            else:\n                j -= 1\n\n        # Characters were collected in reverse order\n        return \"\".join(reversed(lcs_chars))\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Unlike finding LCS length, printing the LCS string CANNOT use 1D space optimization because backtracking needs the entire `dp` grid.",
+    "Collect matched characters in a list and do `\".join(reversed(lcs_chars))` at the end (O(n) instead of O(n^2) string concatenation).",
+    "Note: GFG's `All Longest Common Subsequences` asks for ALL distinct LCS strings in lexicographical order (requiring branching when `dp[i-1][j] == dp[i][j-1]` + memoization)."
+  ],
+  "dryRun": "text1 = \"abcde\", text2 = \"ace\"\nStart (5, 3): 'e'=='e' -> append 'e', go (4, 2)\nAt (4, 2): 'd'!='c', dp[3][2]=2 >= dp[4][1]=1 -> i=3\nAt (3, 2): 'c'=='c' -> append 'c', go (2, 1)\nAt (2, 1): 'b'!='a', dp[1][1]=1 >= dp[2][0]=0 -> i=1\nAt (1, 1): 'a'=='a' -> append 'a', go (0, 0)\nReversed ['e', 'c', 'a'] -> \"ace\"",
+  "edgeCases": [
+    "Disjoint strings (`\"abc\"`, `\"def\"`): `dp[n][m] = 0`, loop walks to 0 and returns `\"\"`.",
+    "Multiple valid LCS strings (`\"abaaa\"`, `\"baabaca\"`): single-path backtracking returns one valid LCS."
+  ],
+  "pythonTips": [
+    "`\"\".join(reversed(lcs_chars))` is faster and cleaner than `ans = ch + ans` inside a loop."
+  ]
+}

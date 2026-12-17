@@ -1,0 +1,52 @@
+{
+  "id": "Euky4JTEK0I",
+  "part": 44,
+  "difficulty": "Medium",
+  "pattern": "Sorting + Two Pointers",
+  "quickSummary": "Sort the array, fix one element, and run converging two pointers while skipping duplicate values to find unique triplets summing to 0.",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array nums, return all unique triplets [nums[i], nums[j], nums[k]] with distinct indices such that their sum is 0.\nExample: nums = [-1,0,1,2,-1,-4] -> [[-1,-1,2],[-1,0,1]].\nConstraints: 3 <= nums.length <= 3000; -10^5 <= nums[i] <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Sorting + Two Pointers",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Sorting groups identical numbers together and lets us adjust the sum monotonically with two inward pointers j and k for each fixed nums[i]. Skipping adjacent equal values on i, j, and k avoids duplicate triplets without a hash set.",
+      "code": "class Solution:\n    def threeSum(self, nums: list[int]) -> list[list[int]]:\n        ans = []\n        n = len(nums)\n        nums.sort()\n\n        for i in range(n - 2):\n            # Skip duplicate anchors\n            if i > 0 and nums[i] == nums[i - 1]:\n                continue\n            # Early exit: smallest possible sum is > 0\n            if nums[i] > 0:\n                break\n\n            j, k = i + 1, n - 1\n            while j < k:\n                total = nums[i] + nums[j] + nums[k]\n                if total < 0:\n                    j += 1\n                elif total > 0:\n                    k -= 1\n                else:\n                    ans.append([nums[i], nums[j], nums[k]])\n                    j += 1\n                    k -= 1\n                    # Skip duplicate second and third elements\n                    while j < k and nums[j] == nums[j - 1]:\n                        j += 1\n                    while j < k and nums[k] == nums[k + 1]:\n                        k -= 1\n\n        return ans\n"
+    },
+    {
+      "label": "Better — Hash Set per Fixed Index",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Fix nums[i] and solve Two Sum for -nums[i] in the suffix (i+1..n-1) using a hash set of previously seen values; sort each found triplet and insert as a tuple into a global set to deduplicate.",
+      "code": "class Solution:\n    def threeSum(self, nums: list[int]) -> list[list[int]]:\n        n = len(nums)\n        result = set()\n\n        for i in range(n):\n            seen = set()\n            for j in range(i + 1, n):\n                third = -(nums[i] + nums[j])\n                if third in seen:\n                    triplet = tuple(sorted((nums[i], nums[j], third)))\n                    result.add(triplet)\n                seen.add(nums[j])\n\n        return [list(t) for t in result]\n"
+    },
+    {
+      "label": "Brute Force — Triple Nested Loops",
+      "isOptimal": false,
+      "timeComplexity": "O(n^3)",
+      "spaceComplexity": "O(t)",
+      "intuition": "Enumerate all index triples i < j < k, check if their sum is 0, and canonicalize each valid triplet by sorting it into a tuple inside a set to remove duplicates.",
+      "code": "class Solution:\n    def threeSum(self, nums: list[int]) -> list[list[int]]:\n        n = len(nums)\n        unique_triplets = set()\n\n        for i in range(n):\n            for j in range(i + 1, n):\n                for k in range(j + 1, n):\n                    if nums[i] + nums[j] + nums[k] == 0:\n                        triplet = tuple(sorted((nums[i], nums[j], nums[k])))\n                        unique_triplets.add(triplet)\n\n        return [list(t) for t in unique_triplets]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Sorting (O(n log n)) is dominated by the O(n^2) nested two-pointer scan and removes the need for a deduplication hash set.",
+    "Skip duplicates on all three pointers: `if i > 0 and nums[i] == nums[i - 1]` for the anchor, plus `while j < k` loops after recording a valid triplet.",
+    "Always check `j < k` inside the duplicate-skipping `while` loops to avoid out-of-bounds or crossing pointers.",
+    "If `nums[i] > 0` after sorting, no triplet starting at `i` can sum to 0, so you can break early."
+  ],
+  "dryRun": "Input: [-1,0,1,2,-1,-4] -> sorted: [-4,-1,-1,0,1,2]\n-> i=0 (-4): j=1,k=5 -> -4+(-1)+2=-3 < 0 -> j advances to 4; no hit\n-> i=1 (-1): j=2 (-1), k=5 (2) -> sum=0 -> record [-1,-1,2], j=3, k=4\n-> i=1 (-1): j=3 (0), k=4 (1) -> sum=0 -> record [-1,0,1], j=4, k=3 (stop)\n-> i=2 (-1): nums[2] == nums[1], skipped\n-> i=3 (0): nums[3] + nums[4] + nums[5] > 0 -> no hit; Output: [[-1,-1,2],[-1,0,1]]",
+  "edgeCases": [
+    "All zeros (e.g., [0,0,0,0]) — must return [[0,0,0]] once, not multiple copies.",
+    "No valid triplets (e.g., [0,1,1] or all positive numbers) — returns [].",
+    "Duplicate values that form the triplet itself (e.g., [-1,-1,2]) — only skip j/k duplicates AFTER recording a match, and check i against i - 1 (not i + 1)."
+  ],
+  "pythonTips": [
+    "Python lists are unhashable, so Brute/Better approaches must convert sorted triplets to `tuple(...)` before adding to a `set`, then convert back with `[list(t) for t in result]`.",
+    "`nums.sort()` sorts in-place in O(1) auxiliary space (Timsort uses O(n) worst-case temporary buffer, often ignored in interview Big-O)."
+  ]
+}

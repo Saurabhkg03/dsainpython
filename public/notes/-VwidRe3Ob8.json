@@ -1,0 +1,53 @@
+{
+  "id": "-VwidRe3Ob8",
+  "part": 10,
+  "difficulty": "Concept",
+  "pattern": "Recursion Fundamentals",
+  "quickSummary": "Understand how recursion uses the call stack, why a base case prevents stack overflow, and how pre-call vs post-call work controls execution order.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Core Recursion Concept: A function calling itself to break a problem down until hitting a base case, tracking active calls on the call stack.\nExample: Print a name `n = 4` times using recursion (pre-call/top-down vs post-call/backtracking order) -> prints 4 times using `O(n)` call frames.\nKey Limit: Python caps recursion depth around ~1000 frames (`sys.getrecursionlimit()`), raising `RecursionError` on infinite recursion.",
+  "approaches": [
+    {
+      "label": "Core Template — Base Case, Pre-Call vs Post-Call Work",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Every valid recursive function needs a base case (`return` when done) and a recursive step moving toward it; placing work before vs after the recursive call flips execution between top-down and backtracking order.",
+      "code": "def print_pre_call(i: int, n: int) -> None:\n    \"\"\"Work BEFORE the recursive call (top-down order: 1 -> n).\"\"\"\n    if i > n:  # Base case stops infinite recursion\n        return\n    print(f\"[{i}] Aniruddha (pre-call)\")\n    print_pre_call(i + 1, n)\n\ndef print_post_call(i: int, n: int) -> None:\n    \"\"\"Work AFTER the recursive call (backtracking order: n -> 1).\"\"\"\n    if i > n:  # Base case\n        return\n    print_post_call(i + 1, n)\n    print(f\"[{i}] Aniruddha (post-call / backtrack)\")\n\nif __name__ == \"__main__\":\n    print(\"--- Pre-call (Top-Down) ---\")\n    print_pre_call(1, 4)\n    print(\"--- Post-call (Backtracking) ---\")\n    print_post_call(1, 4)\n"
+    },
+    {
+      "label": "Video Pattern — Global Counter vs Parameter Passing",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Demonstrates the video's `count` global-variable example (requiring the `global` keyword in Python to reassign it) alongside the cleaner stateless parameter approach.",
+      "code": "count = 0\n\ndef greet_global() -> None:\n    global count  # Required in Python when modifying a module-level variable\n    if count == 4:  # Base condition\n        return\n    print(\"Aniruddha\")\n    count += 1\n    greet_global()\n\nif __name__ == \"__main__\":\n    greet_global()\n    print(\"Final global count:\", count)\n"
+    },
+    {
+      "label": "Safety Demo — Infinite Recursion & Call Stack Limit",
+      "isOptimal": false,
+      "timeComplexity": "O(L)",
+      "spaceComplexity": "O(L)",
+      "intuition": "Without a reachable base case, each call pushes a new frame onto the call stack until Python hits `sys.getrecursionlimit()` (default 1000) and raises `RecursionError`.",
+      "code": "import sys\n\ndef infinite_recursion(depth: int = 1) -> None:\n    # Missing base case -> keeps pushing frames onto the call stack\n    infinite_recursion(depth + 1)\n\nif __name__ == \"__main__\":\n    print(\"Default recursion limit:\", sys.getrecursionlimit())\n    try:\n        infinite_recursion()\n    except RecursionError as err:\n        print(\"Caught stack overflow protection:\", err)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Every recursive function needs two parts: a **base case** (when to stop and `return`) and a **recursive case** (making progress toward the base case).",
+    "Each active call stays on the **call stack** until its child call returns; `n` nested calls take `O(n)` stack space and `O(n)` time (`n + 1` total calls including the base case).",
+    "Work placed *before* the recursive call executes while going down the recursion tree; work placed *after* the call executes while unwinding (backtracking).",
+    "Draw a **recursion tree** (not manual stack boxes) for every problem—counting total nodes gives time complexity and max tree depth gives space complexity."
+  ],
+  "dryRun": "Post-call (backtracking) trace for print_post_call(1, 3):\ncall(1) -> pauses before print, calls call(2)\n  call(2) -> pauses before print, calls call(3)\n    call(3) -> pauses before print, calls call(4)\n      call(4) -> i > 3 (4 > 3) -> base case hits, returns\n    call(3) resumes -> prints \"[3] Aniruddha\", returns\n  call(2) resumes -> prints \"[2] Aniruddha\", returns\ncall(1) resumes -> prints \"[1] Aniruddha\", returns\nTotal calls = 4 (n + 1) -> Time O(n), max stack depth = 4 -> Space O(n)",
+  "edgeCases": [
+    "Missing or unreachable base case (e.g., `i` moves away from `n`): Causes infinite recursion and `RecursionError`.",
+    "Deep recursion (n > 1000 in Python): Exceeds the default recursion limit (~1000 frames) unless `sys.setrecursionlimit()` is raised or converted to an iterative loop.",
+    "Mutating a global counter across multiple test cases: Leaves `count == 4` dirty for the next call—always prefer passing parameters over globals."
+  ],
+  "pythonTips": [
+    "Python protects you from hard crashes by raising `RecursionError` around ~1000 frames (`sys.getrecursionlimit()`), instead of crashing with a C/Java-style segfault/StackOverflowError.",
+    "If you reassign a module-level variable like `count += 1` inside a function without `global count`, Python raises `UnboundLocalError`; pass state as function arguments instead.",
+    "Note on terminology: In standard CS, 'tail recursion' means the recursive call is the very last operation (nothing after it, enabling tail-call optimization in some languages—though Python does NOT optimize tail calls). Doing work after the recursive call is post-order / backtracking."
+  ]
+}

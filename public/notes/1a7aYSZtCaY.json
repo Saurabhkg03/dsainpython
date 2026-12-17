@@ -1,0 +1,43 @@
+{
+  "id": "1a7aYSZtCaY",
+  "part": 65,
+  "difficulty": "Easy",
+  "pattern": "Hash Map + Subtraction Rule",
+  "quickSummary": "Map each Roman symbol to its integer value; subtract the current value if it is smaller than the next symbol, otherwise add it in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Convert a valid Roman numeral string `s` (symbols `I, V, X, L, C, D, M`) representing an integer in `[1, 3999]` into its integer value.\nExample: `s = \"MCMXCIV\"` -> `1994` (`1000 + 900 + 90 + 4`).\nConstraints: `1 <= len(s) <= 15`, `s` is a valid Roman numeral.",
+  "approaches": [
+    {
+      "label": "Optimal — Left-to-Right Subtraction Rule",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Roman numerals are written largest-to-smallest except for the 6 subtractive pairs (`IV, IX, XL, XC, CD, CM`) where a smaller symbol precedes a larger one. In a single left-to-right pass, subtract `val(s[i])` whenever `val(s[i]) < val(s[i + 1])`, otherwise add it.",
+      "code": "class Solution:\n    def romanToInt(self, s: str) -> int:\n        roman_map = {\n            \"I\": 1,\n            \"V\": 5,\n            \"X\": 10,\n            \"L\": 50,\n            \"C\": 100,\n            \"D\": 500,\n            \"M\": 1000,\n        }\n\n        total = 0\n        n = len(s)\n        for i in range(n):\n            # Smaller value before a larger value triggers the subtraction rule\n            if i + 1 < n and roman_map[s[i]] < roman_map[s[i + 1]]:\n                total -= roman_map[s[i]]\n            else:\n                total += roman_map[s[i]]\n\n        return total"
+    },
+    {
+      "label": "Alternative — Right-to-Left Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Scanning from right to left avoids index lookahead (`i + 1 < n`): track the previously seen value `prev` and subtract the current value if it is strictly smaller than `prev`, otherwise add it.",
+      "code": "class Solution:\n    def romanToInt(self, s: str) -> int:\n        roman_map = {\n            \"I\": 1,\n            \"V\": 5,\n            \"X\": 10,\n            \"L\": 50,\n            \"C\": 100,\n            \"D\": 500,\n            \"M\": 1000,\n        }\n\n        total = 0\n        prev = 0\n        for ch in reversed(s):\n            curr = roman_map[ch]\n            if curr < prev:\n                total -= curr\n            else:\n                total += curr\n            prev = curr\n\n        return total"
+    }
+  ],
+  "keyTakeaways": [
+    "You don't need to handle `IV`, `IX`, `XL`, `XC`, `CD`, `CM` as special two-character tokens: subtracting `s[i]` when `val[s[i]] < val[s[i + 1]]` handles all 6 cases automatically (e.g. `I` then `V` gives `-1 + 5 = 4`).",
+    "The `roman_map` dictionary always has exactly 7 entries regardless of `n`, so extra space is `O(1)`.",
+    "Always guard the lookahead with `i + 1 < n` so the final character doesn't raise an `IndexError`."
+  ],
+  "dryRun": "s = \"MCMXCIV\"\n-> i=0 ('M'=1000 >= 'C'=100): total = 0 + 1000 = 1000\n-> i=1 ('C'=100 < 'M'=1000): total = 1000 - 100 = 900\n-> i=2 ('M'=1000 >= 'X'=10): total = 900 + 1000 = 1900\n-> i=3 ('X'=10 < 'C'=100): total = 1900 - 10 = 1890\n-> i=4 ('C'=100 >= 'I'=1): total = 1890 + 100 = 1990\n-> i=5 ('I'=1 < 'V'=5): total = 1990 - 1 = 1989\n-> i=6 (last 'V'=5): total = 1989 + 5 = 1994",
+  "edgeCases": [
+    "Single character numeral (e.g. `\"I\"` -> `1`, `\"M\"` -> `1000`): loop must not index `s[1]`.",
+    "Purely subtractive pair (`\"IV\"` -> `4`, `\"CM\"` -> `900`).",
+    "Maximum valid numeral `\"MMMCMXCIX\"` -> `3999`."
+  ],
+  "pythonTips": [
+    "Using `for ch in reversed(s):` iterates backwards in `O(1)` extra space without slicing (`s[::-1]`) or bounds checks.",
+    "If you want to verify `s[i]` vs `s[i + 1]` cleanly with `zip`, `zip(s, s[1:])` pairs adjacent characters, though it allocates a sliced copy of `s`."
+  ]
+}

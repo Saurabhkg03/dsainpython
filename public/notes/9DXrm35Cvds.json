@@ -1,0 +1,41 @@
+{
+  "id": "9DXrm35Cvds",
+  "part": 204,
+  "difficulty": "Medium",
+  "pattern": "1D Dynamic Programming (Circular Array Split)",
+  "quickSummary": "Since first and last houses cannot both be robbed, run linear House Robber I twice — on nums[:-1] and nums[1:] — and return the max.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Same as House Robber, except houses are arranged in a circle so the first and last houses are adjacent. Return the maximum loot without alerting police.\nExample: nums = [2, 3, 2] -> 3\nConstraints: 1 <= len(nums) <= 100.",
+  "approaches": [
+    {
+      "label": "Optimal — Two Linear Passes (Exclude First vs Exclude Last)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because `nums[0]` and `nums[n-1]` are adjacent, no valid solution can contain both. Therefore the optimal answer lies either in `nums[0..n-2]` (excluding last) or in `nums[1..n-1]` (excluding first). Solve each with linear O(1)-space House Robber.",
+      "code": "from typing import List\n\nclass Solution:\n    def rob(self, nums: List[int]) -> int:\n        # Single house has no circular neighbor conflict\n        if len(nums) == 1:\n            return nums[0]\n\n        def rob_linear(start: int, end: int) -> int:\n            prev2, prev1 = 0, 0\n            for i in range(start, end):\n                curr = max(nums[i] + prev2, prev1)\n                prev2 = prev1\n                prev1 = curr\n            return prev1\n\n        # Case 1: exclude last house | Case 2: exclude first house\n        return max(rob_linear(0, len(nums) - 1), rob_linear(1, len(nums)))\n"
+    },
+    {
+      "label": "Tabulation — Bottom-Up 1D DP Helper",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Pass the two sliced subarrays `nums[:-1]` and `nums[1:]` into a standard 1D tabulation House Robber helper.",
+      "code": "from typing import List\n\nclass Solution:\n    def rob(self, nums: List[int]) -> int:\n        if len(nums) == 1:\n            return nums[0]\n\n        def rob_tab(arr: List[int]) -> int:\n            dp = [0] * len(arr)\n            dp[0] = arr[0]\n            for i in range(1, len(arr)):\n                pick = arr[i] + (dp[i - 2] if i > 1 else 0)\n                dp[i] = max(pick, dp[i - 1])\n            return dp[-1]\n\n        return max(rob_tab(nums[:-1]), rob_tab(nums[1:]))\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Breaking a circular DP constraint into two linear problems (`[0..n-2]` and `[1..n-1]`) is a classic reduction trick.",
+    "Using `(start, end)` indices instead of slicing `nums[:-1]` avoids creating O(n) array copies, keeping extra space strictly O(1).",
+    "Don't forget the `len(nums) == 1` guard — otherwise both ranges `[0..0)` and `[1..1)` would be empty and return `0`!"
+  ],
+  "dryRun": "nums = [1, 2, 3, 1]\nRange [0, 3) -> [1, 2, 3]: linear rob = 1 + 3 = 4\nRange [1, 4) -> [2, 3, 1]: linear rob = max(2+1, 3) = 3\nResult: max(4, 3) = 4",
+  "edgeCases": [
+    "Single house (`[7]`): handled explicitly by `if len(nums) == 1: return nums[0]`.",
+    "Two houses (`[3, 5]`): ranges `[3]` and `[5]` -> returns `5`."
+  ],
+  "pythonTips": [
+    "Passing `(start, end)` indices to `rob_linear` gives true O(1) space, whereas Python list slicing `nums[1:]` allocates an O(n) slice."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "OO2FsBeFcEs",
+  "part": 39,
+  "difficulty": "Medium",
+  "pattern": "Hash Set / Sequence Start Detection",
+  "quickSummary": "Store numbers in a set and only count upward from sequence starts (where num - 1 is absent) for O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an unsorted integer array `nums`, return the length of the longest sequence of consecutive integers (elements can appear in any order) in `O(n)` time.\nExample: `nums = [100, 4, 200, 1, 3, 2]` -> `4` (sequence `[1, 2, 3, 4]`).\nConstraints: `0 <= len(nums) <= 10^5`, `-10^9 <= nums[i] <= 10^9`.",
+  "approaches": [
+    {
+      "label": "Optimal — Hash Set (Start-Only Expansion)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Put all elements into a `set` for `O(1)` lookups. Only expand upward (`while x + 1 in num_set`) when `num - 1 not in num_set`, ensuring every number is part of at most one sequence walk.",
+      "code": "class Solution:\n    def longestConsecutive(self, nums: list[int]) -> int:\n        num_set = set(nums)\n        longest = 0\n\n        for num in num_set:                 # iterate set to skip duplicates\n            if num - 1 not in num_set:      # true only at sequence start\n                cur = num\n                count = 1\n                while cur + 1 in num_set:\n                    cur += 1\n                    count += 1\n                longest = max(longest, count)\n\n        return longest"
+    },
+    {
+      "label": "Better — Sort & Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Sort `nums` so consecutive numbers sit next to each other. Scan once, extending the run when `num == last_smaller + 1`, skipping duplicates, and resetting `count = 1` on gaps.",
+      "code": "class Solution:\n    def longestConsecutive(self, nums: list[int]) -> int:\n        if not nums:\n            return 0\n\n        nums.sort()\n        last_smaller = float(\"-inf\")\n        count = 0\n        longest = 0\n\n        for num in nums:\n            if num - 1 == last_smaller:\n                count += 1\n                last_smaller = num\n            elif num != last_smaller:       # ignore duplicates\n                count = 1\n                last_smaller = num\n            longest = max(longest, count)\n\n        return longest"
+    },
+    {
+      "label": "Brute Force — Linear Scan per Element",
+      "isOptimal": false,
+      "timeComplexity": "O(n^3)",
+      "spaceComplexity": "O(1)",
+      "intuition": "For every element in `nums`, repeatedly search the list for `cur + 1` until the consecutive chain breaks.",
+      "code": "class Solution:\n    def longestConsecutive(self, nums: list[int]) -> int:\n        longest = 0\n        for num in nums:\n            cur = num\n            count = 1\n            while cur + 1 in nums:          # O(n) linear scan on list\n                cur += 1\n                count += 1\n            longest = max(longest, count)\n        return longest"
+    }
+  ],
+  "keyTakeaways": [
+    "The guard `if num - 1 not in num_set:` prevents re-counting suffixes of already-visited sequences, keeping total work `O(n)`.",
+    "Always iterate over `num_set` rather than `nums` so duplicate values don't trigger redundant inner loops.",
+    "Converting `nums` to a `set` simultaneously deduplicates values and gives `O(1)` average lookup.",
+    "Sorting achieves `O(1)` extra space (excluding Timsort's buffer) but takes `O(n log n)` time."
+  ],
+  "dryRun": "nums = [100, 4, 200, 1, 3, 2]\nnum_set = {1, 2, 3, 4, 100, 200}\nnum=1   -> 0 not in set (start) -> 2,3,4 found -> count=4, longest=4\nnum=2   -> 1 in set -> skip\nnum=3   -> 2 in set -> skip\nnum=4   -> 3 in set -> skip\nnum=100 -> 99 not in set (start) -> 101 missing -> count=1, longest=4\nnum=200 -> 199 not in set (start) -> 201 missing -> count=1, longest=4\nreturn 4",
+  "edgeCases": [
+    "Empty list `[]` -> returns `0`.",
+    "Duplicate values `[1, 0, 1, 2]` -> returns `3` without double-counting `1`.",
+    "Negative integers `[-3, -2, -1, 10]` -> works identically, returning `3`."
+  ],
+  "pythonTips": [
+    "Iterate `for num in num_set:` instead of `for num in nums:`—inputs like `[0] * 100000` would otherwise re-run the `while` check `n` times.",
+    "`x in list` is `O(n)`, whereas `x in set` is `O(1)` average; always convert to a `set` before repeated membership lookups."
+  ]
+}

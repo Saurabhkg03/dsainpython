@@ -1,0 +1,43 @@
+{
+  "id": "5XgWK4Dj9UY",
+  "part": 64,
+  "difficulty": "Easy",
+  "pattern": "Depth Counter / Stack",
+  "quickSummary": "Track current nesting depth with a single integer counter—increment on '(', update max_depth, and decrement on ')' in O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a valid parentheses string `s` containing digits, arithmetic operators, `'('`, and `')'`, return the maximum nesting depth of parentheses.\nExample: `s = \"(1+(2*3)+((8)/4))+1\"` -> `3`.\nConstraints: `1 <= len(s) <= 100`, `s` is guaranteed to be a valid parentheses string (VPS).",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Depth Counter",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because `s` is guaranteed to be valid, we don't need to store characters in a stack—only the count of currently open `'('` matters. Increment `curr_depth` on `'('`, update `max_depth`, and decrement on `')'`, ignoring all other characters.",
+      "code": "class Solution:\n    def maxDepth(self, s: str) -> int:\n        max_depth = 0\n        curr_depth = 0\n\n        for ch in s:\n            if ch == \"(\":\n                curr_depth += 1\n                # Maximum nesting can only increase when opening a new '('\n                max_depth = max(max_depth, curr_depth)\n            elif ch == \")\":\n                curr_depth -= 1\n\n        return max_depth"
+    },
+    {
+      "label": "Alternative — Explicit Stack",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(d)",
+      "intuition": "Push every `'('` onto a stack, record `len(stack)` as the current nesting depth, and pop on `')'`. This models the nesting directly at the cost of `O(d)` space where `d` is the maximum depth.",
+      "code": "class Solution:\n    def maxDepth(self, s: str) -> int:\n        stack = []\n        max_depth = 0\n\n        for ch in s:\n            if ch == \"(\":\n                stack.append(ch)\n                max_depth = max(max_depth, len(stack))\n            elif ch == \")\":\n                stack.pop()\n\n        return max_depth"
+    }
+  ],
+  "keyTakeaways": [
+    "Digits and operators (`+`, `-`, `*`, `/`) have no effect on parenthesis depth and are simply skipped.",
+    "Whenever stack contents are homogeneous (only `'('` pushed), replace the stack with an integer counter to drop space from `O(d)` to `O(1)`.",
+    "Sibling parentheses like `\"()()\"` stay at depth `1` because `curr_depth` resets to `0` before the second `'('` opens."
+  ],
+  "dryRun": "s = \"(1+(2*3)+((8)/4))+1\"\n-> '(' : curr=1, max=1\n-> '(' : curr=2, max=2\n-> ')' : curr=1, max=2\n-> '(' : curr=2, max=2\n-> '(' : curr=3, max=3\n-> ')' : curr=2, max=3\n-> ')' : curr=1, max=3\n-> ')' : curr=0, max=3\n-> returns 3",
+  "edgeCases": [
+    "No parentheses at all (e.g. `s = \"1\"` or `\"1+2*3\"`): `max_depth` stays `0`.",
+    "Sequential non-nested pairs (e.g. `\"()()()\"`): depth is `1`, not `3`.",
+    "Deeply nested single block (e.g. `\"(((3)))\"`): depth reaches `3`."
+  ],
+  "pythonTips": [
+    "Use `elif ch == \")\":` rather than `else:` so digits and operator characters (`'1'`, `'+'`, `'/'`) don't accidentally decrement `curr_depth`.",
+    "Replacing `max_depth = max(max_depth, curr_depth)` with `if curr_depth > max_depth: max_depth = curr_depth` avoids a function call per `'('` in tight loops."
+  ]
+}

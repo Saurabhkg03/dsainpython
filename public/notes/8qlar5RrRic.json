@@ -1,0 +1,43 @@
+{
+  "id": "8qlar5RrRic",
+  "part": 74,
+  "difficulty": "Medium",
+  "pattern": "Floyd's Cycle Detection (2-Phase)",
+  "quickSummary": "Detect collision with slow/fast pointers, then reset slow to head and advance both 1 step at a time to meet at the cycle start in O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a linked list, return the exact node where the cycle begins, or None if there is no cycle. Do not modify the linked list.\nExample: head = [3, 2, 0, -4], tail connects to index 1 -> returns node with value 2; head = [1], no cycle -> returns None.\nConstraints: 0 <= number of nodes <= 10^4, -10^5 <= Node.val <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Floyd's Two-Phase Detection + Head Reset",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Let L1 be distance from head to cycle start, L2 from cycle start to meeting point, and C the cycle length. Since fast travels twice slow's distance (L1 + L2 + k*C = 2*(L1 + L2)), L1 = k*C - L2, meaning advancing from head and from the meeting point at 1 step/turn meets exactly at the cycle start.",
+      "code": "from typing import Optional\n\n\nclass Solution:\n    def detectCycle(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        slow = head\n        fast = head\n\n        # Phase 1: detect whether a cycle exists\n        while fast is not None and fast.next is not None:\n            slow = slow.next\n            fast = fast.next.next\n\n            if slow == fast:\n                # Phase 2: distance(head -> start) == distance(meeting -> start) mod C\n                slow = head\n                while slow != fast:\n                    slow = slow.next\n                    fast = fast.next\n                return slow\n\n        return None"
+    },
+    {
+      "label": "Brute Force — Visited Nodes Hash Set",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Record each visited node in a set; the very first node encountered a second time is guaranteed to be the entry point of the cycle.",
+      "code": "from typing import Optional\n\n\nclass Solution:\n    def detectCycle(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        visited = set()\n        temp = head\n\n        while temp is not None:\n            if temp in visited:\n                return temp  # First repeated node is the cycle entry\n            visited.add(temp)\n            temp = temp.next\n\n        return None"
+    }
+  ],
+  "keyTakeaways": [
+    "Phase 1 finds ANY meeting point inside the cycle (not necessarily the cycle start).",
+    "In Phase 2, both `slow` (from `head`) and `fast` (from the meeting point) MUST move 1 step at a time.",
+    "Do not modify node values or `.next` pointers; Floyd's algorithm leaves the list untouched."
+  ],
+  "dryRun": "Input: 1 -> 2 -> 3 -> 4 -> 2 (4 points back to 2, so L1=1, C=3)\nPhase 1: start slow=1, fast=1 -> Step 1: slow=2, fast=3 -> Step 2: slow=3, fast=2 -> Step 3: slow=4, fast=4 (meet at node 4, L2=2).\nPhase 2: reset slow=1, fast=4 -> Step 1: slow=2, fast=2 -> slow == fast at node 2 -> return node 2.",
+  "edgeCases": [
+    "Cycle starts right at `head` (e.g., `1 -> 2 -> 1`): Phase 1 meets at node 1; Phase 2 sees `slow == fast` immediately and returns `head`.",
+    "Empty list (`None`) or single node without cycle: Phase 1 exits and returns `None`.",
+    "Long tail before a tiny cycle: fast may loop multiple times (`k*C`) before meeting slow, and `L1 = k*C - L2` still holds."
+  ],
+  "pythonTips": [
+    "Never store `node.val` in the brute-force set; store the `ListNode` reference (`visited.add(temp)`), because distinct nodes can share identical values.",
+    "Keep Phase 2 nested inside `if slow == fast:` and `return slow` directly so you don't accidentally continue the outer `while fast and fast.next:` loop."
+  ]
+}

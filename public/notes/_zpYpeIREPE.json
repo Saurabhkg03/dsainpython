@@ -1,0 +1,46 @@
+{
+  "id": "_zpYpeIREPE",
+  "part": 111,
+  "difficulty": "Medium",
+  "pattern": "Sliding Window",
+  "quickSummary": "Track each character's last seen index in a hash map so left jumps directly past duplicates in a single O(n) pass.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(min(n, Σ))",
+  "problemSummary": "Given a string s, return the length of the longest contiguous substring containing no duplicate characters.\nInput: s = \"abcabcbb\" -> Output: 3 (\"abc\"); Input: s = \"pwwkew\" -> Output: 3 (\"wke\", not subsequence \"pwke\").\nConstraints: 0 <= len(s) <= 5 * 10^4; s consists of English letters, digits, symbols, and spaces.",
+  "approaches": [
+    {
+      "label": "Optimal — Sliding Window + Hash Map",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(min(n, Σ))",
+      "intuition": "Store the most recent index of each character in a dictionary. When a repeated character appears inside the active window, jump left directly to last_index + 1 using max() so left never moves backward.",
+      "code": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        last_seen = {}  # char -> most recent index\n        left = 0\n        max_len = 0\n\n        for right, ch in enumerate(s):\n            # Only shrink if duplicate lies inside current window [left, right]\n            if ch in last_seen:\n                left = max(left, last_seen[ch] + 1)\n            last_seen[ch] = right\n            max_len = max(max_len, right - left + 1)\n\n        return max_len"
+    },
+    {
+      "label": "Brute Force — Nested Loops + Set",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(min(n, Σ))",
+      "intuition": "Fix every starting index i and expand j to the right while inserting characters into a set. Stop early as soon as a duplicate character is encountered.",
+      "code": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        n = len(s)\n        max_len = 0\n\n        for i in range(n):\n            seen = set()\n            for j in range(i, n):\n                if s[j] in seen:\n                    break\n                seen.add(s[j])\n                max_len = max(max_len, j - i + 1)\n\n        return max_len"
+    }
+  ],
+  "keyTakeaways": [
+    "Substring means contiguous characters, unlike a subsequence (e.g., \"pwke\" is invalid for \"pwwkew\").",
+    "Storing the last seen index lets left jump straight past the duplicate instead of shrinking step by step.",
+    "Always guard with left = max(left, last_seen[ch] + 1) so stale entries before left do not pull left backward.",
+    "Space is bounded by the character set size Σ (e.g., ASCII/Unicode characters present in s)."
+  ],
+  "dryRun": "s = \"abcabcbb\"\n-> right=0 ('a'): left=0, map={'a':0}, len=1, max=1\n-> right=1 ('b'): left=0, map={'a':0,'b':1}, len=2, max=2\n-> right=2 ('c'): left=0, map={'a':0,'b':1,'c':2}, len=3, max=3\n-> right=3 ('a'): 'a' seen at 0 -> left=max(0, 0+1)=1, map['a']=3, len=3-1+1=3, max=3\n-> right=4 ('b'): 'b' seen at 1 -> left=max(1, 1+1)=2, map['b']=4, len=3, max=3\n-> right=5 ('c'): 'c' seen at 2 -> left=max(2, 2+1)=3, map['c']=5, len=3, max=3\n-> right=6 ('b'): 'b' seen at 4 -> left=max(3, 4+1)=5, map['b']=6, len=2, max=3\n-> right=7 ('b'): 'b' seen at 6 -> left=max(5, 6+1)=7, map['b']=7, len=1, max=3\nReturn 3.",
+  "edgeCases": [
+    "Empty string \"\" -> returns 0.",
+    "All identical characters \"bbbbb\" -> returns 1.",
+    "Duplicate appearing before current left (e.g., \"abba\") -> max(left, last_seen[ch] + 1) prevents left from moving backward when seeing the second 'a'.",
+    "String with spaces, digits, and symbols (not just lowercase letters)."
+  ],
+  "pythonTips": [
+    "Use enumerate(s) to get both right and s[right] cleanly without manual pointer increment.",
+    "Avoid naming a variable `set` in Python as it shadows the built-in `set()` constructor.",
+    "A Python dict gives average O(1) lookup and works seamlessly for full Unicode, unlike fixed-size 26-letter arrays."
+  ]
+}

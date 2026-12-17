@@ -1,0 +1,45 @@
+{
+  "id": "ZDCoxXeksWM",
+  "part": 22,
+  "difficulty": "Medium",
+  "pattern": "Divide and Conquer",
+  "quickSummary": "Recursively split the array in half until size 1, then merge adjacent sorted halves in linear time for guaranteed O(n log n) performance.",
+  "optimalTime": "O(n log n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an array arr[] and bounds l and r (0-indexed inclusive), sort arr[l..r] in ascending order using Merge Sort.\nInput: arr = [4, 1, 3, 9, 7], l = 0, r = 4 -> Output: [1, 3, 4, 7, 9]\nConstraints: 1 <= len(arr) <= 10^5, 1 <= arr[i] <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Divide & Conquer (Index-Based GFG In-Place Wrapper)",
+      "isOptimal": true,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Split arr[l..r] at mid = (l + r) // 2 into two halves, recursively sort each half, and merge the two sorted slices back into arr[l..r] using two pointers.",
+      "code": "class Solution:\n    def mergeSort(self, arr: list[int], l: int, r: int) -> None:\n        # Base case: 0 or 1 element (l >= r) is already sorted\n        if l >= r:\n            return\n\n        mid = (l + r) // 2\n        self.mergeSort(arr, l, mid)       # Sort left half\n        self.mergeSort(arr, mid + 1, r)   # Sort right half\n        self.merge(arr, l, mid, r)        # Merge both sorted halves\n\n    def merge(self, arr: list[int], l: int, mid: int, r: int) -> None:\n        # Copy sorted halves into temporary sublists\n        left = arr[l : mid + 1]\n        right = arr[mid + 1 : r + 1]\n\n        i = j = 0\n        k = l\n\n        # Pick the smaller front element; <= preserves stability\n        while i < len(left) and j < len(right):\n            if left[i] <= right[j]:\n                arr[k] = left[i]\n                i += 1\n            else:\n                arr[k] = right[j]\n                j += 1\n            k += 1\n\n        # Flush any leftover elements from left or right\n        while i < len(left):\n            arr[k] = left[i]\n            i += 1\n            k += 1\n\n        while j < len(right):\n            arr[k] = right[j]\n            j += 1\n            k += 1\n"
+    },
+    {
+      "label": "Alternative — Functional Slice & Return New List",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Instead of passing index bounds (l, r), slice arr into left_arr = arr[:mid] and right_arr = arr[mid:] and return a newly merged list from merge_array.",
+      "code": "def merge_array(left: list[int], right: list[int]) -> list[int]:\n    result = []\n    i = j = 0\n    n, m = len(left), len(right)\n\n    while i < n and j < m:\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n\n    # Append remaining tail from whichever list isn't exhausted\n    if i < n:\n        result.extend(left[i:])\n    if j < m:\n        result.extend(right[j:])\n    return result\n\n\ndef merge_sort(arr: list[int]) -> list[int]:\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left_sorted = merge_sort(arr[:mid])\n    right_sorted = merge_sort(arr[mid:])\n    return merge_array(left_sorted, right_sorted)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Guaranteed O(n log n) in best, average, and worst cases: log2(n) recursion levels, each doing O(n) total merge work.",
+    "Stable sorting algorithm as long as the merge comparison uses <= (left[i] <= right[j]) rather than <.",
+    "Requires O(n) auxiliary space for temporary arrays during merge, unlike Quick Sort's O(log n) average stack space.",
+    "The merge step pattern is reusable for classic interview problems like Count Inversions and Reverse Pairs."
+  ],
+  "dryRun": "arr = [34, 25, 11], l=0, r=2\n-> mid=1: mergeSort(0, 1) splits [34, 25] into [34] and [25], merges -> [25, 34]\n-> mergeSort(2, 2) hits base case -> [11]\n-> merge(arr, 0, 1, 2): left=[25, 34], right=[11]\n   compare 25 vs 11 -> arr[0]=11; right exhausted\n   copy remaining left -> arr[1]=25, arr[2]=34\n-> Final arr = [11, 25, 34]",
+  "edgeCases": [
+    "Single-element or empty array (l >= r or len(arr) <= 1): base case returns immediately without infinite recursion.",
+    "Odd-length array (e.g. len=5): (l + r) // 2 splits into sizes 3 and 2; merge loops handle unequal lengths via remaining-tail loops.",
+    "Duplicate values [2, 1, 2, 1]: <= ensures elements from the left half come before equal elements from the right half (stable)."
+  ],
+  "pythonTips": [
+    "Slicing arr[l : mid + 1] creates a copy in O(k) time and space; in index-based Merge Sort, slicing once inside merge() keeps peak extra memory at O(n).",
+    "Python's integers have arbitrary precision, so (l + r) // 2 never overflows like (l + r) / 2 can in C++/Java.",
+    "If using the functional variant, result.extend(left[i:]) is cleaner and faster in CPython than appending leftover items one by one."
+  ]
+}

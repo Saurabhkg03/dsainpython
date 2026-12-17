@@ -1,0 +1,44 @@
+{
+  "id": "AxcEJLQBELU",
+  "part": 151,
+  "difficulty": "Concept",
+  "pattern": "Binary Heap Validation",
+  "quickSummary": "Validate a min heap array in O(n) time by checking only internal nodes (0 to n//2 - 1) against their left and right children.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array `arr` of size `n` representing a complete binary tree in 0-based level-order, return `True` if it satisfies the Min Heap property (`parent <= children` for every node), else `False`.\nExample: `arr = [4, 6, 9, 12, 16, 13, 19, 21]` -> `True`; `arr = [4, 6, 9, 12, 2, 13]` -> `False`.\nConstraints: `0 <= n <= 10^5`, arbitrary integers (duplicates allowed).",
+  "approaches": [
+    {
+      "label": "Optimal — Internal Nodes Check (Bottom-Up)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Leaf nodes (indices n // 2 to n - 1) have no children and trivially satisfy the heap property. Checking only internal nodes from n // 2 - 1 down to 0 against their left (2*i + 1) and right (2*i + 2) children validates all parent-child edges in one pass.",
+      "code": "def is_min_heap(arr: list[int]) -> bool:\n    n = len(arr)\n    # Leaves start at index n // 2; only check internal nodes [n // 2 - 1 .. 0]\n    for idx in range(n // 2 - 1, -1, -1):\n        left = 2 * idx + 1\n        right = 2 * idx + 2\n\n        if left < n and arr[left] < arr[idx]:\n            return False\n        if right < n and arr[right] < arr[idx]:\n            return False\n\n    return True\n\n\ndef is_max_heap(arr: list[int]) -> bool:\n    n = len(arr)\n    for idx in range(n // 2 - 1, -1, -1):\n        left = 2 * idx + 1\n        right = 2 * idx + 2\n\n        if left < n and arr[left] > arr[idx]:\n            return False\n        if right < n and arr[right] > arr[idx]:\n            return False\n\n    return True\n\n\nif __name__ == \"__main__\":\n    print(is_min_heap([4, 6, 9, 12, 16, 13, 19, 21]))  # True\n    print(is_min_heap([4, 6, 9, 12, 2, 13]))           # False\n    print(is_max_heap([21, 16, 19, 12, 6, 13, 9, 4]))  # True"
+    },
+    {
+      "label": "Brute Force — Verify Full Subtree per Node",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "For every node at index i, traverse its entire left and right subtrees to verify no descendant is smaller than arr[i], repeating work across overlapping subtrees.",
+      "code": "def is_min_heap_bruteforce(arr: list[int]) -> bool:\n    n = len(arr)\n\n    def subtree_ge(root_val: int, idx: int) -> bool:\n        if idx >= n:\n            return True\n        if arr[idx] < root_val:\n            return False\n        return subtree_ge(root_val, 2 * idx + 1) and subtree_ge(root_val, 2 * idx + 2)\n\n    for i in range(n):\n        if not (subtree_ge(arr[i], 2 * i + 1) and subtree_ge(arr[i], 2 * i + 2)):\n            return False\n    return True\n\n\nif __name__ == \"__main__\":\n    print(is_min_heap_bruteforce([4, 6, 9, 12, 16, 13, 19, 21]))  # True\n    print(is_min_heap_bruteforce([4, 6, 9, 12, 2, 13]))           # False"
+    }
+  ],
+  "keyTakeaways": [
+    "In a 0-indexed complete binary tree of size n, internal nodes lie in [0, n // 2 - 1] and leaves in [n // 2, n - 1].",
+    "Child indices for node i are 2 * i + 1 (left) and 2 * i + 2 (right); always bounds-check both against < n.",
+    "By transitivity, verifying every parent <= its direct children guarantees parent <= all descendants.",
+    "Flipping < to > on the child comparisons converts the same O(n) loop into a Max Heap validator."
+  ],
+  "dryRun": "arr = [4, 6, 9, 12, 16, 13, 19, 21], n = 8 -> internal indices: 3 down to 0\nidx = 3 (12): left=7 (21 >= 12), right=8 (>= n, skip) -> ok\nidx = 2 (9): left=5 (13 >= 9), right=6 (19 >= 9) -> ok\nidx = 1 (6): left=3 (12 >= 6), right=4 (16 >= 6) -> ok\nidx = 0 (4): left=1 (6 >= 4), right=2 (9 >= 4) -> ok\nLoop completes with no violation -> return True",
+  "edgeCases": [
+    "Empty array (n = 0) or single element (n = 1): range(n // 2 - 1, -1, -1) executes 0 times and returns True.",
+    "Even n where the last internal node (n // 2 - 1) has only a left child: right = 2 * idx + 2 == n must be guarded with right < n.",
+    "Duplicate elements (arr[child] == arr[idx]): valid in a min heap, so reject only on strict arr[child] < arr[idx]."
+  ],
+  "pythonTips": [
+    "Using range(n // 2 - 1, -1, -1) safely yields an empty range when n is 0 or 1 because n // 2 - 1 == -1.",
+    "Rely on Python short-circuiting (`left < n and arr[left] < arr[idx]`) so out-of-bounds indices are never accessed."
+  ]
+}

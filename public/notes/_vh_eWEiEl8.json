@@ -1,0 +1,43 @@
+{
+  "id": "_vh_eWEiEl8",
+  "part": 167,
+  "difficulty": "Medium",
+  "pattern": "Grid BFS / DFS",
+  "quickSummary": "Count connected land components in a 2D grid by launching BFS or DFS flood-fill from every unvisited '1' cell.",
+  "optimalTime": "O(R * C)",
+  "optimalSpace": "O(R * C)",
+  "problemSummary": "Given an m x n 2D grid of '1' (land) and '0' (water), return the number of islands. An island is formed by connecting adjacent land cells horizontally or vertically (no diagonals).\nExample: grid = [['1','1','0'],['1','0','0'],['0','0','1']] -> 2.\nConstraints: 1 <= m, n <= 300, grid[i][j] is '0' or '1'.",
+  "approaches": [
+    {
+      "label": "Optimal — BFS (Queue Flood-Fill)",
+      "isOptimal": true,
+      "timeComplexity": "O(R * C)",
+      "spaceComplexity": "O(R * C)",
+      "intuition": "Scan every cell; whenever an unvisited '1' appears, increment the island count and flood-fill its entire connected component using an explicit queue. Iterative BFS avoids Python's recursion depth limit on large snake-like islands.",
+      "code": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def bfs(self, i: int, j: int, visited: List[List[int]], grid: List[List[str]]) -> None:\n        rows, cols = len(grid), len(grid[0])\n        queue = deque([(i, j)])\n        visited[i][j] = 1  # Mark start cell before pushing to prevent duplicates\n\n        while queue:\n            x, y = queue.popleft()\n            for dx, dy in [(-1, 0), (0, -1), (0, 1), (1, 0)]:\n                ni, nj = x + dx, y + dy\n                if ni < 0 or nj < 0 or ni >= rows or nj >= cols:\n                    continue\n                if grid[ni][nj] == \"0\" or visited[ni][nj] == 1:\n                    continue\n                visited[ni][nj] = 1\n                queue.append((ni, nj))\n\n    def numIslands(self, grid: List[List[str]]) -> int:\n        if not grid or not grid[0]:\n            return 0\n\n        count = 0\n        rows, cols = len(grid), len(grid[0])\n        visited = [[0] * cols for _ in range(rows)]\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == \"1\" and visited[r][c] == 0:\n                    count += 1\n                    self.bfs(r, c, visited, grid)\n        return count"
+    },
+    {
+      "label": "Alternative — DFS (Recursive Flood-Fill)",
+      "isOptimal": false,
+      "timeComplexity": "O(R * C)",
+      "spaceComplexity": "O(R * C)",
+      "intuition": "Instead of an explicit queue, recursively visit all 4 orthogonal neighbors from each unvisited '1' cell and mark them in visited so the whole island is explored before continuing the grid scan.",
+      "code": "from typing import List\n\n\nclass Solution:\n    def dfs(self, i: int, j: int, visited: List[List[int]], grid: List[List[str]]) -> None:\n        if i < 0 or j < 0 or i >= len(grid) or j >= len(grid[0]):\n            return\n        if grid[i][j] == \"0\" or visited[i][j] == 1:\n            return\n\n        visited[i][j] = 1\n        self.dfs(i + 1, j, visited, grid)\n        self.dfs(i - 1, j, visited, grid)\n        self.dfs(i, j - 1, visited, grid)\n        self.dfs(i, j + 1, visited, grid)\n\n    def numIslands(self, grid: List[List[str]]) -> int:\n        if not grid or not grid[0]:\n            return 0\n\n        count = 0\n        rows, cols = len(grid), len(grid[0])\n        visited = [[0] * cols for _ in range(rows)]\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == \"1\" and visited[r][c] == 0:\n                    count += 1\n                    self.dfs(r, c, visited, grid)\n        return count"
+    }
+  ],
+  "keyTakeaways": [
+    "Every connected component of '1's equals one island; count how many times a fresh flood-fill starts.",
+    "Always mark visited[ni][nj] = 1 when pushing onto the BFS queue (not when popping) to avoid pushing the same cell multiple times.",
+    "Only 4-directional moves (up, down, left, right) connect an island; diagonal '1's are separate unless specified otherwise."
+  ],
+  "dryRun": "grid = [['1','1','0'], ['1','0','0'], ['0','0','1']]\nScan (0,0)='1', unvisited -> count=1, BFS marks (0,0)->(0,1),(1,0).\nScan (0,1),(0,2),(1,0),(1,1),(1,2),(2,0),(2,1) -> water or visited.\nScan (2,2)='1', unvisited -> count=2, BFS marks (2,2).\nReturn 2.",
+  "edgeCases": [
+    "Grid values are strings ('1' and '0'), not integers 1 and 0.",
+    "All water ('0's) -> returns 0; single all-land 300x300 grid -> returns 1 (watch recursion depth in DFS).",
+    "Diagonal land cells (e.g. (0,0) and (1,1) are '1') -> count as 2 separate islands."
+  ],
+  "pythonTips": [
+    "Use [[0] * cols for _ in range(rows)] for 2D visited arrays — never [[0] * cols] * rows, which aliases every row to the same list.",
+    "Recursive DFS on a 300x300 snake island can exceed Python's default recursion limit (1000); prefer BFS with collections.deque in interviews."
+  ]
+}

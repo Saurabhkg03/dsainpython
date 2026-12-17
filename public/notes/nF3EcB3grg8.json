@@ -1,0 +1,43 @@
+{
+  "id": "nF3EcB3grg8",
+  "part": 135,
+  "difficulty": "Easy",
+  "pattern": "BST Iterative Search",
+  "quickSummary": "Walk down the BST from root using `temp`: go left if `val < temp.val`, right if `val > temp.val`, returning the match or `None` in O(1) space.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the root of a Binary Search Tree (BST) and an integer val, find the node whose value equals val and return the subtree rooted at that node (or None if not found).\nExample: root = [4, 2, 7, 1, 3], val = 2 -> subtree [2, 1, 3]; val = 5 -> None.\nConstraints: 1 <= number of nodes <= 5000, 1 <= Node.val, val <= 10^7.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative BST Traversal",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "At each node, the BST property tells us deterministically which single branch can hold `val`—eliminating the other half just like binary search. Iterating with a pointer `temp` avoids recursion stack overhead.",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def searchBST(self, root: TreeNode | None, val: int) -> TreeNode | None:\n        temp = root\n        while temp is not None:\n            if temp.val == val:\n                return temp\n            elif val < temp.val:\n                temp = temp.left\n            else:\n                temp = temp.right\n        return None"
+    },
+    {
+      "label": "Recursive BST Search",
+      "isOptimal": false,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(h)",
+      "intuition": "Same single-branch descent implemented recursively: return `root` on match or `None`, otherwise recurse solely into `root.left` or `root.right`.",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def searchBST(self, root: TreeNode | None, val: int) -> TreeNode | None:\n        if root is None or root.val == val:\n            return root\n        if val < root.val:\n            return self.searchBST(root.left, val)\n        return self.searchBST(root.right, val)"
+    }
+  ],
+  "keyTakeaways": [
+    "BST search runs in O(h) time: O(log n) for a balanced BST and O(n) worst-case for a skewed (degenerate) BST.",
+    "Iterative traversal uses O(1) auxiliary space compared to O(h) call-stack space for recursion.",
+    "Returning the matching `TreeNode` automatically returns the entire subtree rooted at that node."
+  ],
+  "dryRun": "BST: [4, 2, 7, 1, 3], val = 3\ntemp = 4: 3 < 4 -> move left to 2\ntemp = 2: 3 > 2 -> move right to 3\ntemp = 3: 3 == 3 -> return node(3)\nMissing target val = 5:\ntemp = 4 -> 5 > 4 -> temp = 7 -> 5 < 7 -> temp = None -> loop ends -> return None",
+  "edgeCases": [
+    "Target equals root value -> returns immediately on first check.",
+    "Target not in BST -> pointer reaches `None` and loop exits cleanly returning `None`.",
+    "Completely skewed BST (like a linked list) -> O(n) time even though it is a valid BST."
+  ],
+  "pythonTips": [
+    "Use `while temp is not None:` (or `while temp:`) and keep a separate `temp` cursor if you want to leave `root` reference untouched.",
+    "Because Python has no tail-call optimization, the `while` loop is strictly better than recursion for deep skewed trees."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "p-omSwqOjaI",
+  "part": 162,
+  "difficulty": "Medium",
+  "pattern": "Multi-Source BFS (Grid)",
+  "quickSummary": "Seed a BFS queue with all 0 cells simultaneously at distance 0 so the first wave reaching any 1 cell guarantees its shortest distance.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(m * n)",
+  "problemSummary": "Given an m x n binary matrix mat of 0s and 1s, return a matrix of the same dimensions where each cell holds the shortest 4-directional distance to the nearest 0.\nExample: mat = [[0,0,0],[0,1,0],[1,1,1]] -> [[0,0,0],[0,1,0],[1,2,1]].\nConstraints: 1 <= m, n <= 10^4, 1 <= m * n <= 10^4, at least one 0 exists in mat.",
+  "approaches": [
+    {
+      "label": "Optimal — Multi-Source BFS (with Visited & Distance)",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Running BFS from each 1 individually repeats work across the grid. Reversing perspective and pushing all 0s into the queue at distance 0 expands level-by-level simultaneously, so the first time any cell is visited, its distance is guaranteed minimal.",
+      "code": "from collections import deque\n\nclass Solution:\n    def updateMatrix(self, mat: list[list[int]]) -> list[list[int]]:\n        rows, cols = len(mat), len(mat[0])\n        visited = [[0] * cols for _ in range(rows)]\n        distance = [[0] * cols for _ in range(rows)]\n        queue = deque()\n\n        # Seed BFS with every 0 cell as a multi-source starting point\n        for r in range(rows):\n            for c in range(cols):\n                if mat[r][c] == 0:\n                    queue.append((r, c, 0))\n                    visited[r][c] = 1\n\n        while queue:\n            i, j, d = queue.popleft()\n            distance[i][j] = d\n            for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n                ni, nj = i + di, j + dj\n                if 0 <= ni < rows and 0 <= nj < cols and visited[ni][nj] == 0:\n                    visited[ni][nj] = 1\n                    queue.append((ni, nj, d + 1))\n\n        return distance"
+    },
+    {
+      "label": "Space-Optimized — Multi-Source BFS (No Separate Visited Matrix)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Use -1 as an unvisited sentinel directly inside the distance output matrix so we avoid allocating a second m x n visited grid.",
+      "code": "from collections import deque\n\nclass Solution:\n    def updateMatrix(self, mat: list[list[int]]) -> list[list[int]]:\n        rows, cols = len(mat), len(mat[0])\n        distance = [[-1] * cols for _ in range(rows)]\n        queue = deque()\n\n        for r in range(rows):\n            for c in range(cols):\n                if mat[r][c] == 0:\n                    distance[r][c] = 0\n                    queue.append((r, c))\n\n        while queue:\n            i, j = queue.popleft()\n            for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n                ni, nj = i + di, j + dj\n                if 0 <= ni < rows and 0 <= nj < cols and distance[ni][nj] == -1:\n                    distance[ni][nj] = distance[i][j] + 1\n                    queue.append((ni, nj))\n\n        return distance"
+    },
+    {
+      "label": "Brute Force — Separate BFS from Each 1 Cell",
+      "isOptimal": false,
+      "timeComplexity": "O((m * n)^2)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Run an independent BFS starting from every cell containing 1 until it hits the first 0, which wastes work by re-traversing the grid per cell and hits TLE on large inputs.",
+      "code": "from collections import deque\n\nclass Solution:\n    def updateMatrix(self, mat: list[list[int]]) -> list[list[int]]:\n        rows, cols = len(mat), len(mat[0])\n        distance = [[0] * cols for _ in range(rows)]\n\n        for r in range(rows):\n            for c in range(cols):\n                if mat[r][c] == 0:\n                    continue\n                queue = deque([(r, c, 0)])\n                seen = {(r, c)}\n                while queue:\n                    i, j, d = queue.popleft()\n                    if mat[i][j] == 0:\n                        distance[r][c] = d\n                        break\n                    for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n                        ni, nj = i + di, j + dj\n                        if 0 <= ni < rows and 0 <= nj < cols and (ni, nj) not in seen:\n                            seen.add((ni, nj))\n                            queue.append((ni, nj, d + 1))\n\n        return distance"
+    }
+  ],
+  "keyTakeaways": [
+    "Reverse the question: start BFS from all target 0s instead of starting from every 1.",
+    "Mark cells as visited immediately upon enqueuing (not when popping) to prevent duplicate entries in the queue.",
+    "Only 4-directional moves (up, down, left, right) are allowed; diagonal moves are invalid.",
+    "Every cell enters and leaves the deque at most once, giving strict O(m * n) time."
+  ],
+  "dryRun": "mat = [[0,1,1],[1,1,1],[1,1,0]]\nInit: queue=[(0,0,0),(2,2,0)], visited={(0,0),(2,2)}\nWave d=0: pop (0,0,0) -> dist[0][0]=0, push (1,0,1),(0,1,1); pop (2,2,0) -> dist[2][2]=0, push (1,2,1),(2,1,1)\nWave d=1: pop (1,0,1),(0,1,1),(1,2,1),(2,1,1) -> set dist=1, push remaining center (1,1,2)\nWave d=2: pop (1,1,2) -> dist[1][1]=2 -> result [[0,1,2],[1,2,1],[2,1,0]].",
+  "edgeCases": [
+    "Matrix filled entirely with 0s: all cells stay distance 0.",
+    "Single 0 in a corner of a long 1 x n or m x 1 matrix: distances increase linearly up to m*n - 1.",
+    "Large 10^4 x 1 or 1 x 10^4 matrix: recursion-based DFS would overflow the stack, whereas iterative BFS handles it safely."
+  ],
+  "pythonTips": [
+    "Always use `collections.deque` and `popleft()` (`O(1)`), never `list.pop(0)` (`O(k)`), which turns BFS into `O((m*n)^2)`.",
+    "Avoid `[[0] * cols] * rows` when initializing 2D grids; it aliases row references so mutating one row mutates all rows."
+  ]
+}

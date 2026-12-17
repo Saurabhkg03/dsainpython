@@ -1,0 +1,51 @@
+{
+  "id": "2iY7YYLNLAA",
+  "part": 59,
+  "difficulty": "Easy",
+  "pattern": "Strings / Vertical Scan",
+  "quickSummary": "Scan column-by-column using the first string as a reference and return the prefix at the first mismatch or end of any string.",
+  "optimalTime": "O(N * M)",
+  "optimalSpace": "O(1) auxiliary",
+  "problemSummary": "Given an array of strings strs, find the longest common prefix string shared by all strings, or return \"\" if no common prefix exists.\nExample: strs = [\"flower\", \"flow\", \"flight\"] -> \"fl\".\nConstraints: 1 <= len(strs) <= 200, 0 <= len(strs[i]) <= 200, lowercase English letters.",
+  "approaches": [
+    {
+      "label": "Optimal — Vertical Scan",
+      "isOptimal": true,
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(1) auxiliary",
+      "intuition": "Compare characters at column index i across all strings simultaneously using strs[0] as the base. Stop immediately as soon as any string ends (i == len(word)) or disagrees with base[i].",
+      "code": "class Solution:\n    def longestCommonPrefix(self, strs: list[str]) -> str:\n        if not strs:\n            return \"\"\n\n        base = strs[0]\n        for i in range(len(base)):\n            for word in strs[1:]:\n                # Check bounds first to avoid IndexError on shorter words\n                if i == len(word) or word[i] != base[i]:\n                    return base[:i]\n\n        return base\n"
+    },
+    {
+      "label": "Alternative — Sort & Compare First/Last",
+      "isOptimal": false,
+      "timeComplexity": "O(N * M log N)",
+      "spaceComplexity": "O(N * M) or O(1) depending on sort",
+      "intuition": "Sorting lexicographically places the most dissimilar strings at the two ends (strs[0] and strs[-1]). Any prefix shared by the first and last strings is shared by every string in between.",
+      "code": "class Solution:\n    def longestCommonPrefix(self, strs: list[str]) -> str:\n        if not strs:\n            return \"\"\n\n        strs.sort()\n        first, last = strs[0], strs[-1]\n        i = 0\n        while i < len(first) and i < len(last) and first[i] == last[i]:\n            i += 1\n        return first[:i]\n"
+    },
+    {
+      "label": "Alternative — Horizontal Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(1) auxiliary",
+      "intuition": "Initialize prefix = strs[0] and iteratively trim one character from the end until each subsequent word starts with prefix.",
+      "code": "class Solution:\n    def longestCommonPrefix(self, strs: list[str]) -> str:\n        if not strs:\n            return \"\"\n\n        prefix = strs[0]\n        for word in strs[1:]:\n            while not word.startswith(prefix):\n                prefix = prefix[:-1]\n                if not prefix:\n                    return \"\"\n        return prefix\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always check i == len(word) BEFORE word[i] != base[i] so shorter strings never raise IndexError.",
+    "Vertical scan exits early on mismatches without paying the O(N log N) sorting cost.",
+    "N is the number of strings and M is the length of the shortest string (or prefix)."
+  ],
+  "dryRun": "strs = [\"flower\", \"flow\", \"flight\"], base = \"flower\"\ni=0 ('f'): \"flow\"[0]=='f', \"flight\"[0]=='f' -> match\ni=1 ('l'): \"flow\"[1]=='l', \"flight\"[1]=='l' -> match\ni=2 ('o'): \"flow\"[2]=='o', \"flight\"[2]=='i' != 'o' -> return base[:2] = \"fl\"",
+  "edgeCases": [
+    "Empty string inside array: [\"\", \"abc\"] -> returns \"\" at i=0 because i == len(word).",
+    "Single string in array: [\"alone\"] -> returns \"alone\".",
+    "No common prefix at all: [\"dog\", \"racecar\", \"car\"] -> returns \"\" at i=0."
+  ],
+  "pythonTips": [
+    "Returning base[:i] avoids building an intermediate result string character-by-character.",
+    "strs[1:] creates a shallow list slice; if strs is huge, iterating range(1, len(strs)) avoids copying pointers."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "ViotQxoHip4",
+  "part": 51,
+  "difficulty": "Medium",
+  "pattern": "Binary Search (Bounds)",
+  "quickSummary": "Use two directional binary searches (first and last occurrence) to find target's range in O(log n) time and O(1) space.",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a non-decreasing integer array `nums` and an integer `target`, return the `[first, last]` 0-based indices of `target`, or `[-1, -1]` if not found.\nExample: `nums = [5, 7, 7, 8, 8, 10], target = 8` -> `[3, 4]`; `target = 6` -> `[-1, -1]`.\nConstraints: `0 <= len(nums) <= 10^5`, `-10^9 <= nums[i], target <= 10^9`, must run in `O(log n)` time.",
+  "approaches": [
+    {
+      "label": "Optimal — Two Directional Binary Searches",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Run one binary search that keeps shrinking left (`high = mid - 1`) upon matching `target` to locate the leftmost index, then a second binary search that keeps shrinking right (`low = mid + 1`) to locate the rightmost index. Skip the second search if the first returns `-1`.",
+      "code": "class Solution:\n    def _find_left(self, nums: list[int], target: int) -> int:\n        low, high = 0, len(nums) - 1\n        first = -1\n        while low <= high:\n            mid = (low + high) // 2\n            if nums[mid] == target:\n                first = mid       # Record candidate and keep searching left\n                high = mid - 1\n            elif nums[mid] > target:\n                high = mid - 1\n            else:\n                low = mid + 1\n        return first\n\n    def _find_right(self, nums: list[int], target: int) -> int:\n        low, high = 0, len(nums) - 1\n        last = -1\n        while low <= high:\n            mid = (low + high) // 2\n            if nums[mid] == target:\n                last = mid        # Record candidate and keep searching right\n                low = mid + 1\n            elif nums[mid] > target:\n                high = mid - 1\n            else:\n                low = mid + 1\n        return last\n\n    def searchRange(self, nums: list[int], target: int) -> list[int]:\n        first = self._find_left(nums, target)\n        if first == -1:           # Target absent; skip second binary search\n            return [-1, -1]\n        last = self._find_right(nums, target)\n        return [first, last]\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Scan the array once from left to right. Set `first` only on the first match (`first == -1`), and update `last` on every match.",
+      "code": "class Solution:\n    def searchRange(self, nums: list[int], target: int) -> list[int]:\n        first = -1\n        last = -1\n        for i, val in enumerate(nums):\n            if val == target:\n                if first == -1:\n                    first = i     # Lock in earliest occurrence\n                last = i          # Advance latest occurrence\n        return [first, last]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Standard binary search stops at an arbitrary match; to find boundaries, store `mid` as a candidate and keep moving `high = mid - 1` (left) or `low = mid + 1` (right).",
+    "Early-exit optimization: if the left-boundary search returns `-1`, `target` does not exist so return `[-1, -1]` immediately without running the second search.",
+    "Equivalently, `lower_bound(target)` and `upper_bound(target) - 1` yield the same range when `target` is present.",
+    "Two separate `O(log n)` passes keep total time `O(log n)` and extra space `O(1)`."
+  ],
+  "dryRun": "nums = [5, 7, 7, 8, 8, 10], target = 8\nLeft search: low=0, high=5 -> mid=2 (7 < 8) -> low=3 | mid=4 (8 == 8) -> first=4, high=3 | mid=3 (8 == 8) -> first=3, high=2 -> stop, first=3.\nRight search: low=0, high=5 -> mid=2 (7 < 8) -> low=3 | mid=4 (8 == 8) -> last=4, low=5 | mid=5 (10 > 8) -> high=4 -> stop, last=4.\nOutput -> [3, 4].",
+  "edgeCases": [
+    "Empty array `nums = []`: `high = -1`, `while low <= high` is skipped, returns `[-1, -1]`.",
+    "Target appears only once (e.g. `[5, 7, 8, 10], target = 8`): both searches return the same index `[2, 2]`.",
+    "Target is smaller than `nums[0]` or larger than `nums[-1]`: `_find_left` returns `-1` -> `[-1, -1]`.",
+    "All elements equal `target` (e.g. `[8, 8, 8], target = 8`): returns `[0, n - 1]`."
+  ],
+  "pythonTips": [
+    "Python's `bisect.bisect_left` and `bisect.bisect_right` implement lower/upper bounds in C (`lb = bisect_left(nums, target); ub = bisect_right(nums, target) - 1`), though interviews expect manual binary search.",
+    "Use `list[int]` (Python 3.9+) instead of `List[int]` unless `from typing import List` is imported."
+  ]
+}

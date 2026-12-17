@@ -1,0 +1,44 @@
+{
+  "id": "laRgnK9uwCE",
+  "part": 184,
+  "difficulty": "Medium",
+  "pattern": "Shortest Path + Parent Reconstruction",
+  "quickSummary": "Extends Dijkstra with a parent array to reconstruct and return the actual shortest path from node 1 to n in O((V + E) log V) time.",
+  "optimalTime": "O((V + E) log V)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given a 1-indexed undirected weighted graph with n vertices and m edges [u, v, wt], return the list of vertices forming the shortest path from vertex 1 to vertex n (or [-1] if unreachable).\nExample: n = 5, edges = [[1,2,2],[2,5,5],[2,3,4],[1,4,1],[4,3,3],[3,5,1]] -> [1, 4, 3, 5] (total weight 5).\nConstraints: 2 <= V <= 10^5, 0 <= E <= 2*10^5, positive edge weights.",
+  "approaches": [
+    {
+      "label": "Optimal — Dijkstra + Parent Array Path Reconstruction",
+      "isOptimal": true,
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Maintain `parent[v] = u` whenever relaxing edge `u -> v` strictly improves `distance[v]`. Once Dijkstra finishes, walk `parent` pointers backward from `n` to `1` and reverse the list.",
+      "code": "import heapq\nimport sys\n\n\nclass Solution:\n    def shortestPath(self, n: int, m: int, edges: list[list[int]]) -> list[int]:\n        # 1. Build 1-indexed undirected adjacency list\n        adj = [[] for _ in range(n + 1)]\n        for u, v, wt in edges:\n            adj[u].append((v, wt))\n            adj[v].append((u, wt))\n\n        # 2. Initialize distances and parent tracker\n        dist = [sys.maxsize] * (n + 1)\n        dist[1] = 0\n        parent = list(range(n + 1))  # parent[i] == i marks root / unreached\n\n        pq = [(0, 1)]\n\n        # 3. Standard min-heap Dijkstra\n        while pq:\n            curr_dist, node = heapq.heappop(pq)\n            if curr_dist > dist[node]:\n                continue\n\n            for adj_node, wt in adj[node]:\n                new_dist = curr_dist + wt\n                if new_dist < dist[adj_node]:\n                    dist[adj_node] = new_dist\n                    parent[adj_node] = node  # record best predecessor\n                    heapq.heappush(pq, (new_dist, adj_node))\n\n        # 4. Destination unreachable\n        if dist[n] == sys.maxsize:\n            return [-1]\n\n        # 5. Reconstruct path backward from n to 1\n        path = []\n        curr = n\n        while parent[curr] != curr:\n            path.append(curr)\n            curr = parent[curr]\n        path.append(1)\n        path.reverse()\n        return path\n\n\nif __name__ == \"__main__\":\n    edges = [[1, 2, 2], [2, 5, 5], [2, 3, 4], [1, 4, 1], [4, 3, 3], [3, 5, 1]]\n    print(Solution().shortestPath(5, 6, edges))  # [1, 4, 3, 5]\n"
+    },
+    {
+      "label": "Naive — Storing Full Path in Heap (High Memory)",
+      "isOptimal": false,
+      "timeComplexity": "O((V + E) log V + E * V)",
+      "spaceComplexity": "O(V^2 + E)",
+      "intuition": "Stores a copy of the entire path list inside each heap tuple `(dist, node, path)`. Avoids backtracking, but copying path lists on every relaxation wastes O(V) time and O(V^2) memory.",
+      "code": "import heapq\nimport sys\n\n\ndef shortest_path_naive(n: int, m: int, edges: list[list[int]]) -> list[int]:\n    adj = [[] for _ in range(n + 1)]\n    for u, v, wt in edges:\n        adj[u].append((v, wt))\n        adj[v].append((u, wt))\n\n    dist = [sys.maxsize] * (n + 1)\n    dist[1] = 0\n    pq = [(0, 1, [1])]\n\n    while pq:\n        curr_dist, node, path = heapq.heappop(pq)\n        if curr_dist > dist[node]:\n            continue\n        if node == n:\n            return path\n\n        for adj_node, wt in adj[node]:\n            new_dist = curr_dist + wt\n            if new_dist < dist[adj_node]:\n                dist[adj_node] = new_dist\n                heapq.heappush(pq, (new_dist, adj_node, path + [adj_node]))\n\n    return [-1]\n\n\nif __name__ == \"__main__\":\n    edges = [[1, 2, 2], [2, 5, 5], [2, 3, 4], [1, 4, 1], [4, 3, 3], [3, 5, 1]]\n    print(shortest_path_naive(5, 6, edges))  # [1, 4, 3, 5]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Reconstructing the path only needs an O(V) `parent` array initialized as `parent[i] = i`.",
+    "Update `parent[adj_node] = node` ONLY inside the strict improvement check (`new_dist < dist[adj_node]`).",
+    "Check `dist[n] == sys.maxsize` before backtracking and return `[-1]` if the target is unreachable.",
+    "Remember that GFG uses 1-indexed vertices (`1..n`), so allocate size `n + 1` for `adj`, `dist`, and `parent`."
+  ],
+  "dryRun": "n=5, edges=[[1,2,2],[2,5,5],[2,3,4],[1,4,1],[4,3,3],[3,5,1]] -> pop (0,1): dist[2]=2 (parent[2]=1), dist[4]=1 (parent[4]=1) -> pop (1,4): dist[3]=4 (parent[3]=4) -> pop (2,2): 2->3 gives 6 (not < 4), dist[5]=7 (parent[5]=2) -> pop (4,3): 3->5 gives 5 < 7, so dist[5]=5 and parent[5]=3 -> pop (5,5): done -> backtrack from 5: [5, 3, 4, 1] -> reverse -> [1, 4, 3, 5].",
+  "edgeCases": [
+    "Unreachable destination `n`: `dist[n]` remains `sys.maxsize` -> return `[-1]` (do not loop forever or return `[n]`).",
+    "Undirected edges: must append both `u -> v` and `v -> u` to `adj`.",
+    "1-based indexing (`1..n`): forgetting `n + 1` size causes `IndexError`."
+  ],
+  "pythonTips": [
+    "`parent = list(range(n + 1))` initializes `parent[i] = i` cleanly in one line.",
+    "`path.reverse()` reverses the list in place in O(V) time without allocating a second reversed slice."
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "sBspSzNU7Oc",
+  "part": 158,
+  "difficulty": "Medium",
+  "pattern": "Multi-Source BFS (Grid)",
+  "quickSummary": "Enqueue all initially rotten oranges together and run level-by-level BFS to spread rot minute-by-minute while tracking fresh count.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(m * n)",
+  "problemSummary": "Given an m x n grid where 0 is empty, 1 is a fresh orange, and 2 is a rotten orange, every minute any fresh orange 4-directionally adjacent to a rotten one becomes rotten. Return the minimum minutes until no fresh oranges remain, or -1 if impossible.\nExample: grid = [[2,1,1],[1,1,0],[0,1,1]] -> 4\nConstraints: 1 <= m, n <= 10, grid[i][j] in {0, 1, 2}",
+  "approaches": [
+    {
+      "label": "Optimal — Multi-Source BFS (Level-by-Level)",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "All initially rotten oranges infect neighbors simultaneously, so seed the BFS queue with every cell containing 2 and count all fresh cells (1). Each BFS level represents one minute; stop early once fresh_cnt reaches 0, or return -1 if fresh oranges remain after the queue empties.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def orangesRotting(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        # Copy grid to avoid mutating the caller's input\n        grid_copy = [row[:] for row in grid]\n\n        fresh_cnt = 0\n        queue = deque()\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid_copy[r][c] == 2:\n                    queue.append((r, c))\n                elif grid_copy[r][c] == 1:\n                    fresh_cnt += 1\n\n        minutes = 0\n        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n\n        # Only advance time while both rotten frontier and fresh oranges exist\n        while queue and fresh_cnt > 0:\n            minutes += 1\n            for _ in range(len(queue)):\n                i, j = queue.popleft()\n                for dx, dy in directions:\n                    ni, nj = i + dx, j + dy\n                    if 0 <= ni < rows and 0 <= nj < cols and grid_copy[ni][nj] == 1:\n                        fresh_cnt -= 1\n                        grid_copy[ni][nj] = 2  # Mark rotten immediately to avoid re-queuing\n                        queue.append((ni, nj))\n\n        return -1 if fresh_cnt > 0 else minutes"
+    }
+  ],
+  "keyTakeaways": [
+    "Multi-source BFS starts with all initial sources (2s) in the queue at time 0 so waves expand in parallel.",
+    "Looping while queue and fresh_cnt > 0 prevents an extra +1 minute on the final layer when no fresh oranges are left to rot.",
+    "Mark grid_copy[ni][nj] = 2 right when enqueuing so neighboring rotten cells don't push the same fresh orange twice.",
+    "Tracking fresh_cnt gives an O(1) final check instead of scanning the entire grid again."
+  ],
+  "dryRun": "grid = [[2,1,1], [1,1,0], [0,1,1]]:\n- Init: queue = [(0,0)], fresh_cnt = 6, minutes = 0\n- Min 1 (len=1): pop (0,0) -> rot (1,0), (0,1); queue = [(1,0), (0,1)], fresh_cnt = 4\n- Min 2 (len=2): pop (1,0),(0,1) -> rot (1,1), (0,2); queue = [(1,1), (0,2)], fresh_cnt = 2\n- Min 3 (len=2): pop (1,1),(0,2) -> rot (2,1); queue = [(2,1)], fresh_cnt = 1\n- Min 4 (len=1): pop (2,1) -> rot (2,2); queue = [(2,2)], fresh_cnt = 0\n- Loop stops (fresh_cnt == 0) -> return 4",
+  "edgeCases": [
+    "No fresh oranges initially (e.g. [[0,2]] or [[0]]): loop never runs, returns 0.",
+    "Fresh oranges exist with no rotten oranges (e.g. [[1]]): queue is empty, returns -1.",
+    "Isolated fresh orange separated by 0s: BFS finishes with fresh_cnt > 0, returns -1."
+  ],
+  "pythonTips": [
+    "Shallow-copying a 2D list of ints via [row[:] for row in grid] is much faster than copy.deepcopy(grid).",
+    "Use chained bounds checks (0 <= ni < rows and 0 <= nj < cols) for clean, readable 4-directional grid traversal."
+  ]
+}

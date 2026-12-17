@@ -1,0 +1,36 @@
+{
+  "id": "bJLIEOPH4Nc",
+  "part": 176,
+  "difficulty": "Medium",
+  "pattern": "Topological Sort (Kahn's BFS on Reversed Graph)",
+  "quickSummary": "Reverse all directed edges so terminal nodes have indegree 0, then run Kahn's BFS to peel off every node that cannot reach a cycle.",
+  "optimalTime": "O(V + E + V log V)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given a directed graph `graph` where `graph[i]` lists outgoing neighbors of node `i`, return all safe nodes in ascending order. A node is safe if every path starting from it eventually reaches a terminal node (outdegree 0).\nExample: graph = [[1,2],[2,3],[5],[0],[5],[],[]] -> [2, 4, 5, 6]\nConstraints: 1 <= n <= 10^4; graph may contain cycles.",
+  "approaches": [
+    {
+      "label": "Optimal — Kahn's BFS on Reversed Graph",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E + V log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Terminal nodes have outdegree 0. If we reverse every edge `u -> v` into `v -> u`, original outdegrees become indegrees. Starting Kahn's BFS from nodes with indegree 0 peels away all safe nodes layer by layer, leaving cycle nodes untouched.",
+      "code": "from collections import deque\nfrom typing import List\n\nclass Solution:\n    def eventualSafeNodes(self, graph: List[List[int]]) -> List[int]:\n        n = len(graph)\n        rev_adj = [[] for _ in range(n)]\n        indegree = [0] * n\n\n        # Reverse edges: u -> v becomes v -> u, and count original outdegrees as indegree\n        for u in range(n):\n            for v in graph[u]:\n                rev_adj[v].append(u)\n                indegree[u] += 1\n\n        # Terminal nodes (originally outdegree 0) are guaranteed safe\n        queue = deque(node for node in range(n) if indegree[node] == 0)\n        safe_nodes = []\n\n        # Peel off nodes whose outgoing paths all lead to already-safe nodes\n        while queue:\n            curr = queue.popleft()\n            safe_nodes.append(curr)\n            for prev_node in rev_adj[curr]:\n                indegree[prev_node] -= 1\n                if indegree[prev_node] == 0:\n                    queue.append(prev_node)\n\n        safe_nodes.sort()\n        return safe_nodes\n"
+    }
+  ],
+  "keyTakeaways": [
+    "A node is safe if and only if it CANNOT reach any cycle (every outgoing path ends at a terminal node).",
+    "Reversing edges turns 'zero outdegree' into 'zero indegree', letting standard Kahn's Algorithm solve the problem cleanly.",
+    "Any node still having `indegree > 0` after BFS is either inside a cycle or has a path leading into a cycle.",
+    "Remember to sort `safe_nodes` before returning since BFS pops nodes in topological layer order, not numerical order."
+  ],
+  "dryRun": "graph = [[1,2],[2,3],[5],[0],[5],[],[]]\nindegree (outdegrees): [2, 2, 1, 1, 1, 0, 0]\nQueue init: [5, 6]\nPop 5 -> rev_adj[5]=[2,4] -> indegree[2]=0, indegree[4]=0 -> push 2, 4\nPop 6 -> rev_adj[6]=[]\nPop 2 -> rev_adj[2]=[0,1] -> indegree[0]=1, indegree[1]=1\nPop 4 -> rev_adj[4]=[]\nQueue empty. Nodes 0,1,3 remain stuck in cycle 0->1->3->0.\nSorted result: [2, 4, 5, 6]",
+  "edgeCases": [
+    "Graph with all self-loops (`[[0]]`): no node has indegree 0 -> returns `[]`.",
+    "Disconnected DAG (`[[], []]`): all nodes are terminal -> returns `[0, 1]`.",
+    "Node pointing to both a safe node and a cycle node: its indegree drops by 1 for the safe neighbor, never reaches 0, so it is correctly excluded."
+  ],
+  "pythonTips": [
+    "You can compute `indegree[u] = len(graph[u])` directly instead of incrementing inside the inner loop.",
+    "Sorting `safe_nodes` takes O(V log V); alternatively you can mark a boolean `is_safe[node] = True` and collect `[i for i in range(n) if is_safe[i]]` in O(V)."
+  ]
+}

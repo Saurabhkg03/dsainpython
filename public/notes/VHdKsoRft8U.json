@@ -1,0 +1,52 @@
+{
+  "id": "VHdKsoRft8U",
+  "part": 152,
+  "difficulty": "Concept",
+  "pattern": "Heapify (Floyd's Algorithm)",
+  "quickSummary": "Ignore the min-heap ordering and run bottom-up max-heapify from index n//2 - 1 down to 0 to convert the array in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an array `arr` of size `n` representing a Min Heap, convert it in-place into a valid Max Heap (`parent >= children` for all nodes).\nExample: `arr = [3, 5, 9, 6, 8, 20, 10, 12, 18, 9]` -> `[20, 18, 10, 12, 9, 9, 3, 5, 6, 8]` (any valid Max Heap).\nConstraints: `0 <= n <= 10^5`; achieve linear time without sorting.",
+  "approaches": [
+    {
+      "label": "Optimal — Bottom-Up Max-Heapify (Iterative Sift-Down)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "The input being a Min Heap requires no special logic—treat it as an arbitrary array and run standard bottom-up max-heapify from the last internal node (n // 2 - 1) down to 0. Iterative sift-down achieves O(n) time and strict O(1) space.",
+      "code": "def convert_min_to_max_heap(arr: list[int]) -> list[int]:\n    n = len(arr)\n\n    def sift_down(idx: int) -> None:\n        while True:\n            largest = idx\n            left = 2 * idx + 1\n            right = 2 * idx + 2\n\n            if left < n and arr[left] > arr[largest]:\n                largest = left\n            if right < n and arr[right] > arr[largest]:\n                largest = right\n\n            if largest == idx:\n                break  # Heap property satisfied at idx\n            arr[idx], arr[largest] = arr[largest], arr[idx]\n            idx = largest\n\n    # Leaves [n // 2 .. n - 1] are already 1-node max heaps; heapify internal nodes\n    for i in range(n // 2 - 1, -1, -1):\n        sift_down(i)\n    return arr\n\n\nif __name__ == \"__main__\":\n    heap = [3, 5, 9, 6, 8, 20, 10, 12, 18, 9]\n    print(convert_min_to_max_heap(heap))  # [20, 18, 10, 12, 9, 9, 3, 5, 6, 8]"
+    },
+    {
+      "label": "Alternative — Bottom-Up Max-Heapify (Recursive Sift-Down)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(log n)",
+      "intuition": "Same Floyd's bottom-up build-heap traversal over internal nodes, implemented with a recursive heapify_down helper that uses O(log n) call-stack frames.",
+      "code": "def convert_min_to_max_heap_recursive(arr: list[int]) -> list[int]:\n    n = len(arr)\n\n    def heapify_down(idx: int) -> None:\n        largest = idx\n        left = 2 * idx + 1\n        right = 2 * idx + 2\n\n        if left < n and arr[left] > arr[largest]:\n            largest = left\n        if right < n and arr[right] > arr[largest]:\n            largest = right\n\n        if largest != idx:\n            arr[idx], arr[largest] = arr[largest], arr[idx]\n            heapify_down(largest)\n\n    for i in range(n // 2 - 1, -1, -1):\n        heapify_down(i)\n    return arr\n\n\nif __name__ == \"__main__\":\n    print(convert_min_to_max_heap_recursive([4, 6, 9, 12, 16]))  # [16, 12, 9, 4, 6]"
+    },
+    {
+      "label": "Brute Force — Sort Descending",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Any array sorted in descending order guarantees arr[i] >= arr[2*i + 1] and arr[2*i + 2], though full sorting does more work than needed for a heap.",
+      "code": "def convert_by_sorting(arr: list[int]) -> list[int]:\n    # A descending sorted array trivially satisfies parent >= children\n    arr.sort(reverse=True)\n    return arr\n\n\nif __name__ == \"__main__\":\n    print(convert_by_sorting([4, 6, 9, 12, 16]))  # [16, 12, 9, 6, 4]"
+    }
+  ],
+  "keyTakeaways": [
+    "The Min Heap guarantee is a distractor: treat the input as an unordered array and run standard bottom-up Max-Heapify.",
+    "Bottom-up heapify runs in O(n) total time because half the nodes are leaves (0 swaps) and most internal nodes sit near the bottom.",
+    "Iterative sift-down keeps auxiliary space O(1), while recursive heapify uses O(log n) recursion stack.",
+    "Multiple valid Max Heap layouts exist for the same elements; only parent >= children is required."
+  ],
+  "dryRun": "arr = [4, 6, 9, 12, 16], n = 5 -> internal indices: 1 down to 0\ni = 1 (6): children 3 (12), 4 (16) -> largest = 4 (16) -> swap(1, 4) -> [4, 16, 9, 12, 6]\ni = 0 (4): children 1 (16), 2 (9) -> largest = 1 (16) -> swap(0, 1) -> [16, 4, 9, 12, 6]\nsift_down(1): children 3 (12), 4 (6) -> largest = 3 (12) -> swap(1, 3) -> [16, 12, 9, 4, 6]\nDone -> [16, 12, 9, 4, 6]",
+  "edgeCases": [
+    "Empty or single-element array (n <= 1): loop does not run and returns arr as-is.",
+    "All duplicate values (e.g., [5, 5, 5]): no swaps occur and the array is already a valid Max Heap.",
+    "Negative integers: direct > comparisons handle negatives natively without sign-flipping."
+  ],
+  "pythonTips": [
+    "Python's built-in `heapq.heapify` only builds a min-heap; implement your own sift-down loop for true in-place Max-Heapify.",
+    "Use Python's simultaneous assignment `arr[i], arr[largest] = arr[largest], arr[i]` to swap without a temp variable."
+  ]
+}

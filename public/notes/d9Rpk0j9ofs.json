@@ -1,0 +1,36 @@
+{
+  "id": "d9Rpk0j9ofs",
+  "part": 32,
+  "difficulty": "Medium",
+  "pattern": "Two Pointers",
+  "quickSummary": "Use two pointers i and j to merge two sorted arrays in one pass, checking result[-1] to skip duplicate values.",
+  "optimalTime": "O(n + m)",
+  "optimalSpace": "O(1) auxiliary (O(n + m) output)",
+  "problemSummary": "Given two sorted integer arrays `a` (length `n`) and `b` (length `m`) that may each contain duplicates, return their union as a sorted array containing only distinct elements.\nExample: `a = [2, 2, 3, 4, 5], b = [1, 1, 2, 3, 4]` -> `[1, 2, 3, 4, 5]`.\nConstraints: Both input arrays are sorted in non-decreasing order and may contain duplicates.",
+  "approaches": [
+    {
+      "label": "Optimal — Two Pointers Merge",
+      "isOptimal": true,
+      "timeComplexity": "O(n + m)",
+      "spaceComplexity": "O(1) auxiliary (O(n + m) output)",
+      "intuition": "Just like the merge step of Merge Sort, advance pointer `i` on `a` and `j` on `b` picking the smaller element, and append it only when `result` is empty or `result[-1]` differs from the candidate.",
+      "code": "def find_union(a: list[int], b: list[int]) -> list[int]:\n    i, j = 0, 0\n    result = []\n\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            # Append only if result is empty or last inserted value is different\n            if not result or result[-1] != a[i]:\n                result.append(a[i])\n            i += 1\n        else:\n            if not result or result[-1] != b[j]:\n                result.append(b[j])\n            j += 1\n\n    # Drain remaining elements from a (if any), still skipping duplicates\n    while i < len(a):\n        if not result or result[-1] != a[i]:\n            result.append(a[i])\n        i += 1\n\n    # Drain remaining elements from b (if any), still skipping duplicates\n    while j < len(b):\n        if not result or result[-1] != b[j]:\n            result.append(b[j])\n        j += 1\n\n    return result\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Because both arrays are sorted, duplicates are always adjacent to the last value appended (`result[-1]`).",
+    "Checking `not result or result[-1] != val` avoids both duplicates within a single array and duplicates across `a` and `b`.",
+    "Always drain remaining elements with the same duplicate check after one pointer reaches the end.",
+    "Excluding the returned output list, extra space is strictly O(1) — much better than `sorted(set(a) | set(b))` which costs O((n+m) log(n+m))."
+  ],
+  "dryRun": "a = [1, 1, 2], b = [1, 2, 3] -> i=0, j=0: a[0]<=b[0] (1<=1), result=[1], i=1 -> i=1, j=0: a[1]<=b[0] (1<=1), result[-1]==1 skip, i=2 -> i=2, j=0: b[0]<a[2] (1<2), result[-1]==1 skip, j=1 -> i=2, j=1: a[2]<=b[1] (2<=2), result=[1,2], i=3 -> drain b: j=1 (2==result[-1] skip), j=2 (3!=2 -> result=[1,2,3]) -> return [1, 2, 3].",
+  "edgeCases": [
+    "One or both arrays empty: the main loop is skipped and the non-empty array is drained without duplicates.",
+    "All elements identical across arrays (e.g., `a = [1, 1, 1], b = [1, 1]`): returns `[1]`.",
+    "Completely disjoint arrays (e.g., `a = [1, 1], b = [2, 2]`): returns `[1, 2]`."
+  ],
+  "pythonTips": [
+    "Short-circuit evaluation in `if not result or result[-1] != val:` safely prevents `IndexError` when `result` is empty.",
+    "Using `result[-1]` is O(1) in Python lists, so the deduplication check adds zero asymptotic overhead."
+  ]
+}

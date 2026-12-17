@@ -1,0 +1,45 @@
+{
+  "id": "SuwXaaXeOa0",
+  "part": 114,
+  "difficulty": "Medium",
+  "pattern": "Sliding Window",
+  "quickSummary": "Initialize left_sum with the first k cards, then swap one left card for one right card across k steps in O(k) time and O(1) space.",
+  "optimalTime": "O(k)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array cardPoints and integer k, pick exactly k cards from either the beginning or the end of the row to maximize total points.\nInput: cardPoints = [1,2,3,4,5,6,1], k = 3 -> Output: 12 (pick 1 from left + 6, 5 from right).\nConstraints: 1 <= len(cardPoints) <= 10^5; 1 <= cardPoints[i] <= 10^4; 1 <= k <= len(cardPoints).",
+  "approaches": [
+    {
+      "label": "Optimal — Prefix/Suffix Split Window",
+      "isOptimal": true,
+      "timeComplexity": "O(k)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Picking k cards from the two ends means taking x cards from the front prefix and k - x cards from the back suffix. Sum the first k cards, then slide backward: drop one card from the left prefix and add one from the right suffix, tracking the max.",
+      "code": "class Solution:\n    def maxScore(self, cardPoints: list[int], k: int) -> int:\n        n = len(cardPoints)\n        if k == n:\n            return sum(cardPoints)\n\n        # Start by taking all k cards from the left end\n        left_sum = 0\n        for i in range(k):\n            left_sum += cardPoints[i]\n        right_sum = 0\n        max_score = left_sum\n\n        right_idx = n - 1\n        for i in range(k - 1, -1, -1):\n            left_sum -= cardPoints[i]\n            right_sum += cardPoints[right_idx]\n            right_idx -= 1\n            max_score = max(max_score, left_sum + right_sum)\n\n        return max_score"
+    },
+    {
+      "label": "Alternative Optimal — Minimum Middle Subarray",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Leaving k cards picked from the ends is equivalent to skipping a contiguous middle subarray of length n - k. Find the minimum-sum window of size n - k and subtract it from the total sum.",
+      "code": "class Solution:\n    def maxScore(self, cardPoints: list[int], k: int) -> int:\n        n = len(cardPoints)\n        window_size = n - k\n        total = sum(cardPoints)\n        if window_size == 0:\n            return total\n\n        curr_sum = 0\n        for i in range(window_size):\n            curr_sum += cardPoints[i]\n        min_window = curr_sum\n\n        for right in range(window_size, n):\n            curr_sum += cardPoints[right] - cardPoints[right - window_size]\n            min_window = min(min_window, curr_sum)\n\n        return total - min_window"
+    }
+  ],
+  "keyTakeaways": [
+    "You cannot pick arbitrarily from the middle; any valid choice of k cards is a prefix of length x plus a suffix of length k - x.",
+    "Enumerating all k + 1 splits takes only O(k) time (faster than O(n) when k << n) and O(1) extra space.",
+    "Complement perspective: maximizing picked ends equals total_sum minus the minimum-sum contiguous subarray of size n - k.",
+    "Handle k == len(cardPoints) directly by returning sum(cardPoints)."
+  ],
+  "dryRun": "cardPoints = [1, 2, 3, 4, 5, 6, 1], k = 3, n = 7\n-> Initial (3 left, 0 right): left_sum = 1+2+3 = 6, right_sum = 0, max_score = 6\n-> i=2, right_idx=6: left_sum = 6-3 = 3, right_sum = 0+1 = 1 -> total=4, max_score = 6\n-> i=1, right_idx=5: left_sum = 3-2 = 1, right_sum = 1+6 = 7 -> total=8, max_score = 8\n-> i=0, right_idx=4: left_sum = 1-1 = 0, right_sum = 7+5 = 12 -> total=12, max_score = 12\nReturn 12.",
+  "edgeCases": [
+    "k == len(cardPoints) -> must take all cards, return sum(cardPoints).",
+    "k == 1 -> returns max(cardPoints[0], cardPoints[-1]).",
+    "Optimal pick takes all k from one end only (0 from left or 0 from right).",
+    "All cards have equal points (e.g., [2,2,2], k=2 -> 4)."
+  ],
+  "pythonTips": [
+    "Looping with `range(k)` avoids allocating an O(k) slice `cardPoints[:k]`, keeping auxiliary space strictly O(1).",
+    "Use `range(k - 1, -1, -1)` for clean reverse indexing from `k - 1` down to `0`."
+  ]
+}

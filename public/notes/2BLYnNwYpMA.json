@@ -1,0 +1,43 @@
+{
+  "id": "2BLYnNwYpMA",
+  "part": 182,
+  "difficulty": "Concept",
+  "pattern": "Shortest Path (Set vs Min-Heap)",
+  "quickSummary": "Implements Dijkstra with a Python set (O(V^2) due to O(V) min(set)) and shows why heapq (O((V + E) log V)) is strictly better in Python.",
+  "optimalTime": "O((V + E) log V)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Concept comparison: Implementing Dijkstra's single-source shortest path using a Python `set` vs a min-heap (`heapq`).\nExample: V = 4, src = 0, edges = [[0,1,1],[0,2,4],[1,2,2],[1,3,5],[2,3,1]] -> [0, 1, 3, 4].\nKey Insight: Unlike C++ `std::set` (balanced BST with O(log V) min-lookup), Python's `set` is unordered hash-based, making `min(my_set)` O(V) per pop.",
+  "approaches": [
+    {
+      "label": "Optimal in Python — Priority Queue (Min-Heap with heapq)",
+      "isOptimal": true,
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Python's `heapq` extracts the minimum `(dist, node)` pair in O(log V) time instead of scanning the entire active frontier with `min(my_set)`. Stale entries are simply skipped on pop.",
+      "code": "import heapq\nimport sys\n\n\ndef dijkstra_heapq(V: int, edges: list[list[int]], src: int) -> list[int]:\n    adj = [[] for _ in range(V)]\n    for u, v, w in edges:\n        adj[u].append((v, w))\n\n    dist = [sys.maxsize] * V\n    dist[src] = 0\n    pq = [(0, src)]\n\n    while pq:\n        curr_dist, node = heapq.heappop(pq)  # O(log V) extraction\n        if curr_dist > dist[node]:\n            continue\n\n        for adj_node, weight in adj[node]:\n            new_dist = curr_dist + weight\n            if new_dist < dist[adj_node]:\n                dist[adj_node] = new_dist\n                heapq.heappush(pq, (new_dist, adj_node))\n\n    return dist\n\n\nif __name__ == \"__main__\":\n    edges = [[0, 1, 1], [0, 2, 4], [1, 2, 2], [1, 3, 5], [2, 3, 1]]\n    print(dijkstra_heapq(4, edges, 0))  # [0, 1, 3, 4]\n"
+    },
+    {
+      "label": "Concept Implementation — Dijkstra Using Python Set (TLE Risk)",
+      "isOptimal": false,
+      "timeComplexity": "O(V^2 + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Stores `(dist, node)` pairs in a `set` and discards outdated pairs immediately upon relaxing a better path. Correct algorithmically, but calling `min(my_set)` costs O(V) per iteration in Python, causing TLE on large graphs.",
+      "code": "import sys\n\n\ndef dijkstra_set(V: int, edges: list[list[int]], src: int) -> list[int]:\n    adj = [[] for _ in range(V)]\n    for u, v, w in edges:\n        adj[u].append((v, w))\n\n    dist = [sys.maxsize] * V\n    dist[src] = 0\n\n    my_set = {(0, src)}  # (dist, node)\n\n    while my_set:\n        curr_dist, node = min(my_set)      # O(len(my_set)) linear scan in Python!\n        my_set.discard((curr_dist, node))\n\n        for adj_node, weight in adj[node]:\n            new_dist = curr_dist + weight\n            if new_dist < dist[adj_node]:\n                # Remove older suboptimal entry for adj_node if present\n                if dist[adj_node] != sys.maxsize:\n                    my_set.discard((dist[adj_node], adj_node))\n                dist[adj_node] = new_dist\n                my_set.add((new_dist, adj_node))\n\n    return dist\n\n\nif __name__ == \"__main__\":\n    edges = [[0, 1, 1], [0, 2, 4], [1, 2, 2], [1, 3, 5], [2, 3, 1]]\n    print(dijkstra_set(4, edges, 0))  # [0, 1, 3, 4]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "C++ `std::set` is a balanced BST (`O(log V)` min), whereas Python `set` is a hash table (`O(V)` `min(my_set)`).",
+    "Using `set.discard((old_dist, node))` eliminates stale entries early, but cannot beat `heapq`'s `O(log V)` extract-min in Python.",
+    "For interviews in Python, always implement Dijkstra with `heapq`; know the `set` trade-off to impress when asked about C++ vs Python."
+  ],
+  "dryRun": "Graph: 0->1(4), 0->2(1), 2->1(2), src=0 -> my_set={(0,0)}, dist=[0,inf,inf] -> min(my_set)=(0,0), discard -> relax 1->4, 2->1; my_set={(1,2),(4,1)}, dist=[0,4,1] -> min(my_set)=(1,2), discard -> 1+2=3 < 4 so discard (4,1), add (3,1); my_set={(3,1)}, dist=[0,3,1] -> min(my_set)=(3,1), discard -> set empty -> done: [0,3,1].",
+  "edgeCases": [
+    "Large sparse graphs (V ~ 10^5): `min(my_set)` degrades to O(V^2) and causes Time Limit Exceeded (TLE).",
+    "Calling `my_set.discard(...)` instead of `remove(...)` prevents `KeyError` if an entry is absent.",
+    "Unreachable vertices remain at `sys.maxsize` (or `float('inf')`)."
+  ],
+  "pythonTips": [
+    "Python has no built-in sorted set in the standard library (`bisect`/`heapq` are standard; `sortedcontainers.SortedSet` is third-party).",
+    "`set.discard(x)` is O(1) average and never raises `KeyError`, unlike `set.remove(x)`."
+  ]
+}

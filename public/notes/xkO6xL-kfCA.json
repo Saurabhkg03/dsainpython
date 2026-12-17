@@ -1,0 +1,45 @@
+{
+  "id": "xkO6xL-kfCA",
+  "part": 93,
+  "difficulty": "Medium",
+  "pattern": "Backtracking (Sort + Duplicate Skip)",
+  "quickSummary": "Find unique combinations summing to target using each element once by sorting and skipping same-level duplicates via i > index and nums[i] == nums[i-1].",
+  "optimalTime": "O(n * 2^n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given `candidates` (may contain duplicates) and `target`, find all unique combinations summing to `target` where each number in `candidates` is used at most once.\nExample: Input: candidates = [10,1,2,7,6,1,5], target = 8 -> Output: [[1,1,6], [1,2,5], [1,7], [2,6]]\nConstraints: 1 <= len(candidates) <= 100, 1 <= candidates[i] <= 50, 1 <= target <= 30",
+  "approaches": [
+    {
+      "label": "Optimal — Sort + Same-Level Duplicate Skip",
+      "isOptimal": true,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Sort `candidates` so equal values are adjacent; at recursion level `index`, allow the first occurrence (`i == index`) so duplicate values can still appear across different depths, but skip `candidates[i] == candidates[i - 1]` for `i > index`.",
+      "code": "class Solution:\n    def backtrack(self, subset: list[int], index: int, target: int, result: list[list[int]], candidates: list[int]) -> None:\n        if target == 0:\n            result.append(subset.copy())\n            return\n\n        for i in range(index, len(candidates)):\n            # Skip duplicate picks at the same recursion level\n            if i > index and candidates[i] == candidates[i - 1]:\n                continue\n\n            # Array is sorted, so larger candidates cannot sum to target\n            if candidates[i] > target:\n                break\n\n            subset.append(candidates[i])\n            self.backtrack(subset, i + 1, target - candidates[i], result, candidates)\n            subset.pop()\n\n    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:\n        candidates.sort()\n        result: list[list[int]] = []\n        self.backtrack([], 0, target, result, candidates)\n        return result"
+    },
+    {
+      "label": "Brute Force — Pick / Skip with Set Deduplication",
+      "isOptimal": false,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n * 2^n)",
+      "intuition": "Sort `candidates` so identical subsets take the same tuple order, run standard pick/skip recursion (advancing to `index + 1` in both), and insert `tuple(subset)` into a `set` to drop duplicates.",
+      "code": "class Solution:\n    def backtrack(self, subset: list[int], index: int, target: int, result: set[tuple[int, ...]], candidates: list[int]) -> None:\n        if target == 0:\n            result.add(tuple(subset))\n            return\n        if target < 0 or index >= len(candidates):\n            return\n\n        # Choice 1: Include candidates[index]\n        subset.append(candidates[index])\n        self.backtrack(subset, index + 1, target - candidates[index], result, candidates)\n        subset.pop()\n\n        # Choice 2: Exclude candidates[index]\n        self.backtrack(subset, index + 1, target, result, candidates)\n\n    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:\n        candidates.sort()\n        result: set[tuple[int, ...]] = set()\n        self.backtrack([], 0, target, result, candidates)\n        return [list(comb) for comb in result]"
+    }
+  ],
+  "keyTakeaways": [
+    "Sorting `candidates` groups duplicates together and powers both `candidates[i] == candidates[i - 1]` skipping and `candidates[i] > target` early exit.",
+    "The guard `i > index` (not `i > 0`) is critical: it lets `[1, 1, 6]` pick the second `1` at the *next* depth while blocking a second `[1, ...]` branch at the *same* depth.",
+    "Unlike Combination Sum I, recurse with `i + 1` (not `i`) because each element index can be used at most once.",
+    "Set-based deduplication can TLE on inputs with many duplicates (e.g., thirty `1`s), whereas level-skipping prunes duplicate subtrees immediately."
+  ],
+  "dryRun": "candidates=[2,5,2,1,2], target=5 -> sort -> [1,2,2,2,5] -> index=0, target=5 -> i=0(1): subset=[1], target=4 -> i=1(2): subset=[1,2], target=2 -> i=2(2): subset=[1,2,2], target=0 -> save [1,2,2] -> pop to [1,2], i=3(2) skipped (3>2 and 2==2), i=4(5>2 break) -> back to index=0: i=1(2) -> [2,2] target=1 -> 5>1 break; i=2,3 skipped (duplicate 2s); i=4(5): target=0 -> save [5] -> Result: [[1,2,2], [5]]",
+  "edgeCases": [
+    "All elements identical (e.g., [1,1,1,1,1], target=3): must return only [[1,1,1]] without TLE.",
+    "No valid subset (e.g., [2,5], target=3): returns `[]`.",
+    "Minimum element > target: breaks on the very first loop iteration and returns `[]`."
+  ],
+  "pythonTips": [
+    "`candidates.sort()` sorts in place and returns `None`—never write `candidates = candidates.sort()`, or use `sorted(candidates)` if you must not mutate the input.",
+    "In the set-based brute force, `tuple(subset)` is directly hashable without needing `subset.copy()` first, and convert back with `[list(c) for c in result]` rather than `list(result)` (which leaves tuples).",
+    "With `1 <= candidates[i] <= 50` (all positive), `if candidates[i] > target: break` is always safe; if negatives were allowed, you could not break early."
+  ]
+}

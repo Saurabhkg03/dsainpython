@@ -1,0 +1,44 @@
+{
+  "id": "K0YpJf2UqN4",
+  "part": 84,
+  "difficulty": "Easy",
+  "pattern": "Bitwise XOR Cancellation",
+  "quickSummary": "XOR all array elements together; pairs cancel to 0 (x ^ x = 0), leaving the single unique number in O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "LeetCode 136 (Single Number): given a non-empty integer array nums where every element appears twice except for one, find that single element in linear time and constant extra space.\nExample: Input: nums = [4, 1, 2, 1, 2] -> Output: 4.\nConstraints: 1 <= len(nums) <= 3 * 10^4, -3 * 10^4 <= nums[i] <= 3 * 10^4.",
+  "approaches": [
+    {
+      "label": "Optimal — Bitwise XOR Accumulation",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because x ^ x = 0, x ^ 0 = x, and XOR is commutative and associative, XORing every element cancels all duplicate pairs regardless of order and leaves only the unique number.",
+      "code": "class Solution:\n    def singleNumber(self, nums: list[int]) -> int:\n        ans = 0\n        for num in nums:\n            ans ^= num  # Duplicate pairs cancel out to 0\n        return ans"
+    },
+    {
+      "label": "Brute Force — Hash Map Frequency Count",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Store the occurrence count of each element in a dictionary, then scan the dictionary to return the key whose count is 1.",
+      "code": "class Solution:\n    def singleNumber(self, nums: list[int]) -> int:\n        freq = {}\n        for num in nums:\n            freq[num] = freq.get(num, 0) + 1\n\n        for num, count in freq.items():\n            if count == 1:\n                return num\n        return -1"
+    }
+  ],
+  "keyTakeaways": [
+    "XOR identity rules: `x ^ x = 0` and `x ^ 0 = x`.",
+    "Commutativity and associativity mean duplicates cancel even when not adjacent.",
+    "Meets the strict O(n) time and O(1) auxiliary space requirement where hash maps fail the space constraint."
+  ],
+  "dryRun": "nums = [4, 1, 2, 1, 2]:\n- Init: ans = 0\n- num = 4: ans = 0 ^ 4 = 4\n- num = 1: ans = 4 ^ 1 = 5\n- num = 2: ans = 5 ^ 2 = 7\n- num = 1: ans = 7 ^ 1 = 6  (1s bits cancel)\n- num = 2: ans = 6 ^ 2 = 4  (2s bits cancel)\nReturn 4.",
+  "edgeCases": [
+    "Single-element array `nums = [1]` -> loop runs once, returns `1`.",
+    "Negative integers (e.g. `[-1, -1, -5]`) -> XOR works identically on two's complement negatives in Python.",
+    "Unique element equal to `0` (e.g. `[2, 0, 2]`) -> `ans` ends at `0`, correctly returning `0`."
+  ],
+  "pythonTips": [
+    "You can write `functools.reduce(operator.xor, nums, 0)` for a functional one-liner, though a plain `for` loop is more readable.",
+    "Using `for num in nums:` is cleaner and slightly faster in Python than `for i in range(len(nums)):`.",
+    "When using the dict fallback, `collections.Counter(nums)` replaces the manual frequency-counting loop."
+  ]
+}

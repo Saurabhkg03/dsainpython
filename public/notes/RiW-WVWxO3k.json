@@ -1,0 +1,44 @@
+{
+  "id": "RiW-WVWxO3k",
+  "part": 199,
+  "difficulty": "Medium",
+  "pattern": "Disjoint Set (Union-Find)",
+  "quickSummary": "Count redundant edges (same-parent unions) and connected components via DSU; need (components - 1) extra edges to connect all nodes.",
+  "optimalTime": "O(V + E · α(V))",
+  "optimalSpace": "O(V)",
+  "problemSummary": "Given n computers (0 to n-1) and a list of undirected cables connections, you may remove any existing cable and place it between two disconnected computers. Return the minimum operations needed to connect all computers, or -1 if impossible.\nExample: n = 4, connections = [[0,1],[0,2],[1,2]] -> Output: 1 (move [1,2] to connect node 3).\nConstraints: 1 <= n <= 10^5, 1 <= len(connections) <= min(n*(n-1)/2, 10^5).",
+  "approaches": [
+    {
+      "label": "Optimal — Disjoint Set (Extra Edges + Component Count)",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E · α(V))",
+      "spaceComplexity": "O(V)",
+      "intuition": "Connecting k components takes at least k - 1 cables. Use Disjoint Set while processing connections: whenever union(u, v) finds u and v already share the same root, that cable is redundant (extra_edges += 1). Finally, if extra_edges >= components - 1, return components - 1, else -1.",
+      "code": "class DisjointSet:\n    def __init__(self, n: int) -> None:\n        self.parent = [i for i in range(n)]\n        self.rank = [0] * n\n\n    def find(self, node: int) -> int:\n        if self.parent[node] != node:\n            self.parent[node] = self.find(self.parent[node])\n        return self.parent[node]\n\n    def union(self, u: int, v: int) -> bool:\n        pu, pv = self.find(u), self.find(v)\n        if pu == pv:\n            return True  # Already connected -> this edge is redundant\n        if self.rank[pu] < self.rank[pv]:\n            self.parent[pu] = pv\n        elif self.rank[pv] < self.rank[pu]:\n            self.parent[pv] = pu\n        else:\n            self.parent[pv] = pu\n            self.rank[pu] += 1\n        return False\n\n\nclass Solution:\n    def makeConnected(self, n: int, connections: list[list[int]]) -> int:\n        ds = DisjointSet(n)\n        extra_edges = 0\n\n        for u, v in connections:\n            if ds.union(u, v):\n                extra_edges += 1\n\n        components = sum(1 for i in range(n) if ds.find(i) == i)\n        needed_edges = components - 1\n\n        if extra_edges >= needed_edges:\n            return needed_edges\n        return -1\n"
+    },
+    {
+      "label": "Alternative — DFS Component Count + Edge Threshold",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Connecting n nodes requires at least n - 1 total cables. If len(connections) < n - 1, return -1 immediately; otherwise count connected components via DFS and return components - 1.",
+      "code": "class Solution:\n    def makeConnected(self, n: int, connections: list[list[int]]) -> int:\n        if len(connections) < n - 1:\n            return -1\n\n        adj = [[] for _ in range(n)]\n        for u, v in connections:\n            adj[u].append(v)\n            adj[v].append(u)\n\n        visited = [False] * n\n        components = 0\n\n        for i in range(n):\n            if not visited[i]:\n                components += 1\n                stack = [i]\n                visited[i] = True\n                while stack:\n                    curr = stack.pop()\n                    for nxt in adj[curr]:\n                        if not visited[nxt]:\n                            visited[nxt] = True\n                            stack.append(nxt)\n\n        return components - 1\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Connecting c separate components always requires exactly c - 1 edges.",
+    "Every edge connecting two nodes that already share the same ultimate parent in DSU is an extra (redundant) edge that can be safely relocated.",
+    "Checking `len(connections) < n - 1` upfront is an O(1) early exit because any spanning tree on n nodes needs at least n - 1 edges.",
+    "DSU uses O(V) space directly on the edge list, avoiding the O(V + E) adjacency list built by DFS/BFS."
+  ],
+  "dryRun": "n=4, connections=[[0,1],[0,2],[1,2]] -> union(0,1): merged (False), extra=0 -> union(0,2): merged (False), extra=0 -> union(1,2): find(1)==find(2)==0 -> redundant (True), extra=1 -> roots with find(i)==i: node 0 and node 3 -> components=2 -> needed=2-1=1 -> extra(1) >= needed(1) -> return 1.",
+  "edgeCases": [
+    "Fewer than n - 1 cables total (e.g., n = 6, 4 cables) -> impossible, returns -1.",
+    "Already fully connected network -> components = 1, returns 0.",
+    "Disconnected single-node islands (isolated computers with degree 0) -> included in components count."
+  ],
+  "pythonTips": [
+    "Keep the boolean convention of `union(u, v)` clearly commented (here `True` means already connected / extra edge, `False` means merged).",
+    "Using iterative DFS (`stack`) instead of recursive DFS prevents `RecursionError` when `n` reaches `10^5` in a line graph."
+  ]
+}

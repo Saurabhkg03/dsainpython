@@ -1,0 +1,44 @@
+{
+  "id": "nisRNyt4ww4",
+  "part": 159,
+  "difficulty": "Easy",
+  "pattern": "Grid BFS / DFS",
+  "quickSummary": "Repaint all 4-directionally connected pixels matching the starting color using iterative BFS or recursive DFS.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(m * n)",
+  "problemSummary": "Given an m x n integer matrix image, starting pixel (sr, sc), and a new color, change the color of image[sr][sc] and all 4-directionally connected pixels sharing the original color to the new color.\nExample: image = [[1,1,1],[1,1,0],[1,0,1]], sr = 1, sc = 1, color = 2 -> [[2,2,2],[2,2,0],[2,0,1]]\nConstraints: 1 <= m, n <= 50, 0 <= image[i][j], color < 2^16",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative BFS (Queue)",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "If the start pixel already has the target color, return immediately to prevent an infinite loop. Otherwise, color the start pixel, push it into a deque, and expand 4-directionally, recoloring matching neighbors as they are enqueued.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def floodFill(\n        self, image: list[list[int]], sr: int, sc: int, color: int\n    ) -> list[list[int]]:\n        if image[sr][sc] == color:\n            return image\n\n        visited = [row[:] for row in image]\n        rows, cols = len(visited), len(visited[0])\n        initial_color = visited[sr][sc]\n\n        # Recolor upon enqueuing so each pixel is queued at most once\n        visited[sr][sc] = color\n        queue = deque([(sr, sc)])\n\n        while queue:\n            i, j = queue.popleft()\n            for dx, dy in [(-1, 0), (0, -1), (1, 0), (0, 1)]:\n                ni, nj = i + dx, j + dy\n                if 0 <= ni < rows and 0 <= nj < cols and visited[ni][nj] == initial_color:\n                    visited[ni][nj] = color\n                    queue.append((ni, nj))\n\n        return visited"
+    },
+    {
+      "label": "Alternative — Recursive DFS",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Save the initial color at (sr, sc), guard against out-of-bounds or mismatched colors, recolor the current pixel, and recursively flood all 4 orthogonal neighbors. Very concise, though recursion depth can reach m * n in the worst case.",
+      "code": "class Solution:\n    def dfs(\n        self,\n        i: int,\n        j: int,\n        new_color: int,\n        initial_color: int,\n        visited: list[list[int]],\n        rows: int,\n        cols: int,\n    ) -> None:\n        if i < 0 or i >= rows or j < 0 or j >= cols:\n            return\n        if visited[i][j] != initial_color:\n            return\n\n        visited[i][j] = new_color\n        self.dfs(i + 1, j, new_color, initial_color, visited, rows, cols)\n        self.dfs(i, j + 1, new_color, initial_color, visited, rows, cols)\n        self.dfs(i - 1, j, new_color, initial_color, visited, rows, cols)\n        self.dfs(i, j - 1, new_color, initial_color, visited, rows, cols)\n\n    def floodFill(\n        self, image: list[list[int]], sr: int, sc: int, color: int\n    ) -> list[list[int]]:\n        if image[sr][sc] == color:\n            return image\n\n        visited = [row[:] for row in image]\n        rows, cols = len(visited), len(visited[0])\n        initial_color = visited[sr][sc]\n\n        self.dfs(sr, sc, color, initial_color, visited, rows, cols)\n        return visited"
+    }
+  ],
+  "keyTakeaways": [
+    "Always check image[sr][sc] == color upfront; without this guard, recoloring to the same value causes infinite traversal.",
+    "Both BFS and DFS visit each reachable pixel once in O(m * n) time and O(m * n) worst-case space.",
+    "In BFS, recolor visited[ni][nj] = color before appending to the queue; recoloring on pop allows duplicate queue entries.",
+    "Iterative BFS avoids call-stack overflow on huge grids where recursive DFS could hit Python's recursion limit."
+  ],
+  "dryRun": "image = [[1,1,1],[1,1,0],[1,0,1]], sr = 1, sc = 1, color = 2:\n- initial_color = 1 != 2; paint (1,1) = 2, queue = [(1,1)]\n- Pop (1,1) -> neighbors (0,1) and (1,0) are 1 -> paint 2, queue = [(0,1), (1,0)]\n- Pop (0,1) -> neighbors (0,0) and (0,2) are 1 -> paint 2, queue = [(1,0), (0,0), (0,2)]\n- Pop (1,0) -> neighbor (2,0) is 1 -> paint 2, queue = [(0,0), (0,2), (2,0)]\n- Pop (0,0), (0,2), (2,0) -> no remaining 4-way neighbors with value 1\n- Bottom-right (2,2)=1 is only diagonal so stays 1 -> return [[2,2,2],[2,2,0],[2,0,1]]",
+  "edgeCases": [
+    "Target color equals initial color (image[sr][sc] == color): return image immediately with no changes.",
+    "1x1 grid ([[5]], sr=0, sc=0, color=9): updates the single cell to [[9]].",
+    "Diagonally adjacent pixels of the same color (like bottom-right 1 in Example 1): must NOT be recolored."
+  ],
+  "pythonTips": [
+    "Because visited cells are overwritten with the new color (which differs from initial_color), you don't need a separate boolean visited matrix.",
+    "Prefer [row[:] for row in image] over copy.deepcopy(image) for fast 2D list cloning in Python."
+  ]
+}

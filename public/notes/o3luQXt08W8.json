@@ -1,0 +1,52 @@
+{
+  "id": "o3luQXt08W8",
+  "part": 36,
+  "difficulty": "Medium",
+  "pattern": "Kadane's Algorithm / Greedy DP",
+  "quickSummary": "Reset the running subarray sum to 0 whenever it drops below 0, tracking the maximum sum seen in a single pass.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array `nums`, find the contiguous subarray (with at least one element) that has the largest sum and return that sum.\nExample: `nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]` -> `6` (subarray `[4, -1, 2, 1]`).\nConstraints: `1 <= len(nums) <= 10^5`, `-10^4 <= nums[i] <= 10^4`.",
+  "approaches": [
+    {
+      "label": "Optimal — Kadane's Algorithm",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Accumulate a running prefix sum `cur_sum` and update `maxi` at each element. If `cur_sum` drops below `0`, reset it to `0` because a negative prefix can only reduce any future subarray sum.",
+      "code": "class Solution:\n    def maxSubArray(self, nums: list[int]) -> int:\n        maxi = float(\"-inf\")  # handles all-negative arrays safely\n        cur_sum = 0\n\n        for num in nums:\n            cur_sum += num\n            maxi = max(maxi, cur_sum)  # record before resetting\n            if cur_sum < 0:            # drop negative prefix baggage\n                cur_sum = 0\n\n        return int(maxi)"
+    },
+    {
+      "label": "Better — Double Loop (Running Sum)",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Fix every starting index `i` and extend the end index `j` rightward while carrying a running sum `cur_sum`, eliminating the inner summation loop.",
+      "code": "class Solution:\n    def maxSubArray(self, nums: list[int]) -> int:\n        maxi = float(\"-inf\")\n        n = len(nums)\n\n        for i in range(n):\n            cur_sum = 0\n            for j in range(i, n):\n                cur_sum += nums[j]     # reuse sum from i..j-1\n                maxi = max(maxi, cur_sum)\n\n        return int(maxi)"
+    },
+    {
+      "label": "Brute Force — Triple Loop",
+      "isOptimal": false,
+      "timeComplexity": "O(n^3)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Enumerate every subarray `(i, j)` with `j >= i` and recompute the sum of `nums[i..j]` from scratch in a third loop.",
+      "code": "class Solution:\n    def maxSubArray(self, nums: list[int]) -> int:\n        maxi = float(\"-inf\")\n        n = len(nums)\n\n        for i in range(n):\n            for j in range(i, n):\n                cur_sum = 0\n                for k in range(i, j + 1):\n                    cur_sum += nums[k]\n                maxi = max(maxi, cur_sum)\n\n        return int(maxi)"
+    }
+  ],
+  "keyTakeaways": [
+    "A subarray must be contiguous; subsequences allow skipping elements.",
+    "Initialize `maxi = float(\"-inf\")` (not `0`) so all-negative inputs return the largest negative number.",
+    "Always update `maxi` BEFORE resetting `cur_sum = 0` when `cur_sum < 0`.",
+    "Carrying a negative prefix sum forward strictly hurts future sums, so resetting to `0` is always safe."
+  ],
+  "dryRun": "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\ninit: maxi = -inf, cur_sum = 0\nnum=-2 -> cur=-2, maxi=-2, cur<0 reset cur=0\nnum=1  -> cur=1, maxi=1\nnum=-3 -> cur=-2, maxi=1, cur<0 reset cur=0\nnum=4  -> cur=4, maxi=4\nnum=-1 -> cur=3, maxi=4\nnum=2  -> cur=5, maxi=5\nnum=1  -> cur=6, maxi=6\nnum=-5 -> cur=1, maxi=6\nnum=4  -> cur=5, maxi=6 -> return 6",
+  "edgeCases": [
+    "All-negative array like `[-5, -2, -8]` -> returns `-2` (breaks if `maxi` starts at `0`).",
+    "Single-element array like `[1]` or `[-4]` -> returns that single element.",
+    "All-positive array -> never resets `cur_sum`, returning total sum of the array."
+  ],
+  "pythonTips": [
+    "Use `float(\"-inf\")` as the initial minimum sentinel and convert with `int(maxi)` (or `nums[0]`) to ensure an `int` return type.",
+    "Iterating `for num in nums:` avoids index lookups and is cleaner and faster than `range(len(nums))`."
+  ]
+}

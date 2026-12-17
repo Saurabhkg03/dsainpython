@@ -1,0 +1,44 @@
+{
+  "id": "41q73CppGnc",
+  "part": 69,
+  "difficulty": "Easy",
+  "pattern": "Doubly Linked List Pointer Manipulation",
+  "quickSummary": "Walk `p` steps to `curr`, link `new_node` to `curr.next` and `curr`, update `curr.next.prev` if non-null, then point `curr.next = new_node`.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given `head` of a Doubly Linked List, a 0-based position `p`, and integer `x`, insert a new node with value `x` **just after the `p`-th node** and return `head`.\nExample: Input: `2 <-> 4 <-> 5`, `p = 2, x = 6` -> Output: `2 <-> 4 <-> 5 <-> 6`\nConstraints: `0 <= p < length of DLL`, O(n) time and O(1) auxiliary space.",
+  "approaches": [
+    {
+      "label": "Optimal — In-Place Insertion After p-th Node",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Advance `curr` exactly `p` times to land on the `p`-th node. Wire `new_node`'s `next` and `prev` first, update the following node's `prev` (if it exists), and finally update `curr.next`.",
+      "code": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n        self.prev = None\n\n\nclass Solution:\n    def addNode(self, head: Node | None, p: int, x: int) -> Node | None:\n        new_node = Node(x)\n        if head is None:\n            return new_node\n\n        curr = head\n        for _ in range(p):  # Move to the p-th node (0-based)\n            if curr.next is None:\n                break\n            curr = curr.next\n\n        new_node.next = curr.next\n        new_node.prev = curr\n        if curr.next is not None:       # Update next node's prev BEFORE\n            curr.next.prev = new_node   # overwriting curr.next\n        curr.next = new_node\n\n        return head"
+    },
+    {
+      "label": "Full DoublyLinkedList Class (Insert Head / Tail / Position & Traverse)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Provides the complete `DoublyLinkedList` wrapper from the lecture/article supporting `insert_at_head` (O(1)), `append` (O(n)), `insert_at(val, pos)` (0-based before position), and bidirectional traversal.",
+      "code": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n        self.prev = None\n\n\nclass DoublyLinkedList:\n    def __init__(self):\n        self.head = None\n\n    def insert_at_head(self, val) -> None:\n        new_node = Node(val)\n        if not self.head:\n            self.head = new_node\n            return\n        new_node.next = self.head\n        self.head.prev = new_node\n        self.head = new_node\n\n    def append(self, val) -> None:\n        new_node = Node(val)\n        if not self.head:\n            self.head = new_node\n            return\n        curr = self.head\n        while curr.next:\n            curr = curr.next\n        curr.next = new_node\n        new_node.prev = curr\n\n    def insert_at(self, val, position: int) -> None:\n        if position == 0:\n            self.insert_at_head(val)\n            return\n        curr, count = self.head, 0\n        while curr and count < position - 1:\n            curr = curr.next\n            count += 1\n        if curr is None:\n            return  # Position out of bounds\n        new_node = Node(val)\n        new_node.next = curr.next\n        new_node.prev = curr\n        if curr.next:\n            curr.next.prev = new_node\n        curr.next = new_node\n\n    def traverse_forward(self) -> list:\n        res, curr = [], self.head\n        while curr:\n            res.append(curr.val)\n            curr = curr.next\n        return res\n\n    def traverse_backward(self) -> list:\n        if not self.head:\n            return []\n        curr = self.head\n        while curr.next:\n            curr = curr.next\n        res = []\n        while curr:\n            res.append(curr.val)\n            curr = curr.prev\n        return res"
+    }
+  ],
+  "keyTakeaways": [
+    "Insertion between two DLL nodes requires updating 4 pointers: `new_node.next`, `new_node.prev`, `curr.next.prev` (if not tail), and `curr.next`.",
+    "Always update `curr.next.prev = new_node` BEFORE setting `curr.next = new_node`, otherwise you lose the reference to the old next node.",
+    "Notice GFG's `addNode(head, p, x)` inserts *after* the `p`-th node (`p = 0` inserts at index 1), whereas general `insert_at(val, pos)` inserts *at* index `pos`.",
+    "Checking `if curr.next is not None` prevents `AttributeError: 'NoneType' object has no attribute 'prev'` when inserting at the tail."
+  ],
+  "dryRun": "List: 1 <-> 2 <-> 3 <-> 4, p = 0, x = 44\n-> curr = Node(1), loop range(0) runs 0 times\n-> new_node = Node(44)\n-> new_node.next = Node(2), new_node.prev = Node(1)\n-> curr.next (Node(2)) is not None -> Node(2).prev = Node(44)\n-> Node(1).next = Node(44)\n-> Result: 1 <-> 44 <-> 2 <-> 3 <-> 4",
+  "edgeCases": [
+    "Inserting after the last node (`p = n - 1`): `curr.next` is `None`, so `if curr.next is not None` skips updating `prev` and appends cleanly.",
+    "Inserting after `p = 0` in a 1-node list: works identically to appending after the tail.",
+    "Empty list (`head is None`): return `Node(x)` directly."
+  ],
+  "pythonTips": [
+    "Guard `if not self.head: return []` in `traverse_backward()` so `while curr.next:` does not crash on an empty DLL.",
+    "Double-check whether a problem defines position `p` as 'insert after p-th node' (GFG) or 'insert at index p' before writing the loop bound (`p` vs `p - 1`)."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "Ocd_uHpsQyg",
+  "part": 17,
+  "difficulty": "Concept",
+  "pattern": "Hashing (Frequency Map)",
+  "quickSummary": "Count element frequencies in O(n) time using a Python dict, preferring hash_map.get(num, 0) + 1 for concise, KeyError-free updates.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a list of elements nums, build a frequency map storing how many times each value appears so any query can be answered in O(1) average time.\nExample: Input: nums = [5, 6, 7, 7, 1, 9, 1, 1, 5, 1, 1], query = 1 -> Output: 5\nConstraints: Keys must be hashable (ints, strings, tuples).",
+  "approaches": [
+    {
+      "label": "Optimal — Using dict.get() (Recommended Video Pattern)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Use dict.get(key, 0) to fetch the current count (defaulting to 0 if absent) and increment it by 1 in a single line.",
+      "code": "def build_freq_map(nums: list[int]) -> dict[int, int]:\n    hash_map: dict[int, int] = {}\n    for num in nums:\n        # .get(num, 0) safely returns 0 on first sight, avoiding KeyError\n        hash_map[num] = hash_map.get(num, 0) + 1\n    return hash_map\n\n\nnums = [5, 6, 7, 7, 1, 9, 1, 1, 5, 1, 1]\nfreq = build_freq_map(nums)\nprint(freq)           # {5: 2, 6: 1, 7: 2, 1: 5, 9: 1}\nprint(freq.get(1, 0))   # 5\nprint(freq.get(99, 0))  # 0"
+    },
+    {
+      "label": "Alternative — Manual Membership Check (if/else)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Explicitly check whether each element already exists in the dictionary; increment if present, otherwise initialize its count to 1.",
+      "code": "def build_freq_map_manual(nums: list[int]) -> dict[int, int]:\n    freq_map: dict[int, int] = {}\n    for i in range(len(nums)):\n        if nums[i] in freq_map:\n            freq_map[nums[i]] += 1\n        else:\n            # First occurrence: create key with count 1\n            freq_map[nums[i]] = 1\n    return freq_map\n\n\nnums = [5, 6, 7, 7, 1, 9, 1, 1, 5, 1, 1]\nfreq = build_freq_map_manual(nums)\nprint(freq[1] if 1 in freq else 0)  # 5"
+    },
+    {
+      "label": "Pythonic Shorthand — collections.Counter / defaultdict",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Use Python's built-in Counter or defaultdict(int) when standard-library helpers are allowed to avoid boilerplate.",
+      "code": "from collections import Counter, defaultdict\n\nnums = [5, 6, 7, 7, 1, 9, 1, 1, 5, 1, 1]\n\n# Counter builds the frequency dictionary directly\nfreq_counter = Counter(nums)\nprint(freq_counter[1], freq_counter[99])  # 5 0\n\n# defaultdict(int) defaults missing keys to 0 on +=\nfreq_dd: dict[int, int] = defaultdict(int)\nfor num in nums:\n    freq_dd[num] += 1\nprint(dict(freq_dd))"
+    }
+  ],
+  "keyTakeaways": [
+    "Membership checks (x in d), reads, inserts, updates, and deletes on a Python dict all run in O(1) average time.",
+    "hash_map[x] = hash_map.get(x, 0) + 1 condenses the 4-line if/else frequency update into one clean statement.",
+    "Worst-case dict lookup is O(n) under rare hash collisions, so specify O(1) average time in interviews.",
+    "Space complexity is O(k) <= O(n), where k is the number of unique elements."
+  ],
+  "dryRun": "nums = [5, 6, 7, 7, 1], hash_map = {}\nnum=5 -> get(5,0)=0 -> {5: 1}\nnum=6 -> get(6,0)=0 -> {5: 1, 6: 1}\nnum=7 -> get(7,0)=0 -> {5: 1, 6: 1, 7: 1}\nnum=7 -> get(7,0)=1 -> {5: 1, 6: 1, 7: 2}\nnum=1 -> get(1,0)=0 -> {5: 1, 6: 1, 7: 2, 1: 1}",
+  "edgeCases": [
+    "An empty input list [] returns an empty dictionary {}.",
+    "Accessing freq[missing_key] directly raises KeyError; always query with freq.get(key, 0).",
+    "When all elements are distinct, the dictionary takes the full O(n) space."
+  ],
+  "pythonTips": [
+    "Prefer {} over dict() for empty dictionaries; it is faster because it avoids a global name lookup.",
+    "Unlike dict[missing], Counter[missing] returns 0 without raising KeyError or mutating the map.",
+    "Only hashable (immutable) objects like int, str, and tuple can be dict keys; lists raise TypeError."
+  ]
+}

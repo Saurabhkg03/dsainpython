@@ -1,0 +1,53 @@
+{
+  "id": "RPXY-k9DSnE",
+  "part": 82,
+  "difficulty": "Easy",
+  "pattern": "Bitmasking Primitives",
+  "quickSummary": "Check, set, clear, and toggle the i-th bit in O(1), remove the rightmost set bit via n & (n - 1), and test powers of 2.",
+  "optimalTime": "O(1)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Bit Manipulation Basics (Part 65) & GFG Check K-th Bit: given integer n and 0-based bit index k (from LSB), return True if the k-th bit is set (1) and False otherwise; also covers swapping via XOR, setting/clearing/toggling bits, removing the last set bit, and checking powers of 2.\nExample: Input: n = 13 (1101), k = 2 -> Output: True; Input: n = 13, k = 1 -> Output: False.\nConstraints: 1 <= n <= 10^9, 0 <= k <= 31.",
+  "approaches": [
+    {
+      "label": "Optimal — Left Shift Bitmask (Check K-th Bit)",
+      "isOptimal": true,
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Create a single-bit mask (1 << k) and bitwise-AND it with n; if the k-th bit of n is 1, the result is 2^k (non-zero), otherwise 0.",
+      "code": "class Solution:\n    def checkKthBit(self, n: int, k: int) -> bool:\n        # Mask isolates bit k; non-zero means bit k is 1\n        return (n & (1 << k)) != 0"
+    },
+    {
+      "label": "Optimal Alternative — Right Shift Extraction (Check K-th Bit)",
+      "isOptimal": false,
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Shift n right by k places so the k-th bit moves to position 0, then extract that bit with & 1.",
+      "code": "class Solution:\n    def checkKthBit(self, n: int, k: int) -> bool:\n        # Shift target bit to LSB and check if it equals 1\n        return ((n >> k) & 1) == 1"
+    },
+    {
+      "label": "Reference — Core Bit Tricks Taught in Lecture (Set, Clear, Toggle, Power of 2)",
+      "isOptimal": false,
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "intuition": "All single-bit edits use a shifted mask (1 << i), while n & (n - 1) clears the rightmost set bit because subtracting 1 flips that bit to 0 and all trailing zeros to 1.",
+      "code": "def set_ith_bit(n: int, i: int) -> int:\n    # Force bit i to 1 using OR\n    return n | (1 << i)\n\n\ndef clear_ith_bit(n: int, i: int) -> int:\n    # Force bit i to 0 using AND with inverted mask\n    return n & ~(1 << i)\n\n\ndef toggle_ith_bit(n: int, i: int) -> int:\n    # Flip bit i (0->1, 1->0) using XOR\n    return n ^ (1 << i)\n\n\ndef remove_last_set_bit(n: int) -> int:\n    # Clears the rightmost 1-bit in O(1)\n    return n & (n - 1)\n\n\ndef is_power_of_two(n: int) -> bool:\n    # Powers of 2 have strictly one set bit, so n & (n - 1) == 0\n    return n > 0 and (n & (n - 1)) == 0\n\n\ndef xor_swap(a: int, b: int) -> tuple[int, int]:\n    a = a ^ b\n    b = a ^ b\n    a = a ^ b\n    return a, b"
+    }
+  ],
+  "keyTakeaways": [
+    "Check bit: `(n & (1 << i)) != 0` or `((n >> i) & 1) == 1`.",
+    "Modify bit: Set with `n | (1 << i)`, Clear with `n & ~(1 << i)`, Toggle with `n ^ (1 << i)`.",
+    "`n & (n - 1)` always clears the rightmost set bit—essential for Kernighan's bit count and power-of-2 checks.",
+    "A positive integer is a power of 2 iff it has exactly one set bit: `n > 0 and (n & (n - 1)) == 0`."
+  ],
+  "dryRun": "1) Check bit: n = 13 (1101), k = 2 -> 1 << 2 = 0100 -> 1101 & 0100 = 0100 != 0 -> True\n2) Clear rightmost set bit: n = 40 (101000), n - 1 = 39 (100111) -> 40 & 39 = 32 (100000)\n3) Power of 2: n = 16 (10000), n - 1 = 15 (01111) -> 16 & 15 = 0 -> True",
+  "edgeCases": [
+    "For `is_power_of_two(0)`, `0 & -1 == 0`, so the `n > 0` guard is mandatory to return False.",
+    "In XOR swap, if `a` and `b` reference the same memory slot in C/arrays, XORing zeroes it; in Python variables are distinct bindings so `a == b` works safely.",
+    "Checking `k = 0` inspects the parity bit (LSB): 1 for odd numbers, 0 for even."
+  ],
+  "pythonTips": [
+    "`~(1 << i)` works seamlessly in Python for clearing bits even on arbitrarily large integers due to two's complement representation.",
+    "Bitwise operators (`&`, `|`, `^`) have lower precedence than `==` and `!=`, so always parenthesize `(n & (1 << k)) != 0`.",
+    "In Python, `a, b = b, a` is the idiomatic O(1) swap, while XOR swap is primarily an interview bit-trick."
+  ]
+}

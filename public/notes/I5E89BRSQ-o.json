@@ -1,0 +1,37 @@
+{
+  "id": "I5E89BRSQ-o",
+  "part": 172,
+  "difficulty": "Medium",
+  "pattern": "Topological Sort (Kahn's BFS)",
+  "quickSummary": "Find a DAG topological order via BFS (Kahn's Algorithm) by repeatedly peeling indegree-0 vertices with a deque in O(V + E) time.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given a Directed Acyclic Graph (DAG) with V vertices (0 to V - 1) and directed edges, return any topological ordering using BFS (Kahn's Algorithm) where u comes before v for each edge u -> v.\nExample: V = 6, edges = [(5,0), (5,2), (4,0), (4,1), (2,3), (3,1)] -> [4, 5, 0, 2, 3, 1].\nConstraints: Directed Acyclic Graph, 1 <= V <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Kahn's Algorithm (BFS + Indegree)",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Vertices with indegree 0 have no remaining prerequisites and can be placed next. Enqueue all indegree-0 vertices, pop one by one into the answer, and decrement neighbors' indegrees—pushing any neighbor whose indegree drops to 0.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def topoSort(self, V: int, edges: list[list[int]]) -> list[int]:\n        adj_list = [[] for _ in range(V)]\n        indegrees = [0] * V\n\n        for u, v in edges:  # directed edge u -> v\n            adj_list[u].append(v)\n            indegrees[v] += 1\n\n        queue = deque(i for i in range(V) if indegrees[i] == 0)\n        result = []\n\n        while queue:\n            node = queue.popleft()\n            result.append(node)\n            for neighbor in adj_list[node]:\n                indegrees[neighbor] -= 1\n                if indegrees[neighbor] == 0:  # all dependencies resolved\n                    queue.append(neighbor)\n\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "Kahn's Algorithm is an iterative BFS topological sort using an indegree array and a FIFO queue.",
+    "Every vertex with indegree 0 has zero unresolved prerequisites, so it is safe to emit immediately.",
+    "In a DAG, every vertex enters and leaves the queue once, and every directed edge is relaxed once -> O(V + E).",
+    "Unlike DFS, Kahn's BFS uses no recursion stack, avoiding RecursionError on deep chains."
+  ],
+  "dryRun": "V = 6, edges = [(5,0), (5,2), (4,0), (4,1), (2,3), (3,1)]\nindegrees = [2, 2, 1, 1, 0, 0] -> initial queue = [4, 5]\nPop 4 -> result=[4], dec indeg[0]=1, indeg[1]=1 -> queue=[5]\nPop 5 -> result=[4, 5], dec indeg[0]=0 (push 0), indeg[2]=0 (push 2) -> queue=[0, 2]\nPop 0 -> result=[4, 5, 0] -> queue=[2]\nPop 2 -> result=[4, 5, 0, 2], dec indeg[3]=0 (push 3) -> queue=[3]\nPop 3 -> result=[4, 5, 0, 2, 3], dec indeg[1]=0 (push 1) -> queue=[1]\nPop 1 -> result=[4, 5, 0, 2, 3, 1] -> queue=[] -> done",
+  "edgeCases": [
+    "Disconnected components: all components' indegree-0 roots are seeded into the initial queue.",
+    "Graph with no edges: every vertex has indegree 0, so result is [0, 1, ..., V - 1].",
+    "Multiple valid orders exist; if lexicographically smallest order is ever needed, swap deque for heapq (min-heap)."
+  ],
+  "pythonTips": [
+    "Always use collections.deque and queue.popleft() for O(1) pops; list.pop(0) degrades to O(V) per pop.",
+    "You can initialize deque directly from a generator: deque(i for i in range(V) if indegrees[i] == 0).",
+    "In directed graphs each edge appears once in adj_list (E total entries, not 2E as in undirected graphs)."
+  ]
+}

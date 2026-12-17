@@ -1,0 +1,43 @@
+{
+  "id": "7YEZjO03JwA",
+  "part": 71,
+  "difficulty": "Easy",
+  "pattern": "Two Pointers (Slow & Fast)",
+  "quickSummary": "Use slow (1 step) and fast (2 steps) pointers; when fast reaches the end, slow sits at the middle node in one O(n) pass.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a singly linked list, return its middle node (not its value). If the list has an even number of nodes, return the second middle node.\nExample: head = [1, 2, 3, 4, 5] -> node 3 ([3, 4, 5]); head = [1, 2, 3, 4, 5, 6] -> node 4 ([4, 5, 6]).\nConstraints: 1 <= number of nodes <= 100, 1 <= Node.val <= 100.",
+  "approaches": [
+    {
+      "label": "Optimal — Tortoise & Hare (Slow & Fast Pointers)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because fast moves twice as fast as slow, by the time fast reaches the last node (odd length) or None (even length), slow has covered half the distance and lands on the exact middle (or second middle).",
+      "code": "class Solution:\n    def middleNode(self, head: ListNode | None) -> ListNode | None:\n        slow = head\n        fast = head\n\n        # Check both fast and fast.next before jumping 2 steps\n        while fast is not None and fast.next is not None:\n            slow = slow.next       # Move 1 step\n            fast = fast.next.next  # Move 2 steps\n\n        return slow"
+    },
+    {
+      "label": "Brute Force — Two-Pass Count & Traverse",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Count the total number of nodes n in a first pass, then reset a pointer to head and advance n // 2 steps in a second pass to land on the middle (second middle for even n).",
+      "code": "class Solution:\n    def middleNode(self, head: ListNode | None) -> ListNode | None:\n        n = 0\n        temp = head\n\n        # Pass 1: count total nodes\n        while temp is not None:\n            n += 1\n            temp = temp.next\n\n        # Pass 2: walk n // 2 steps from head\n        temp = head\n        for _ in range(n // 2):\n            temp = temp.next\n\n        return temp"
+    }
+  ],
+  "keyTakeaways": [
+    "Return the middle ListNode object itself, not node.val (node values can be any type).",
+    "The loop guard `while fast and fast.next` works for both odd and even lengths and automatically lands slow on the second middle for even lengths.",
+    "Fast takes n // 2 iterations total, so optimal traversal visits only half the steps of a two-pass count."
+  ],
+  "dryRun": "Even length [1 -> 2 -> 3 -> 4 -> 5 -> 6 -> None]:\nStart: slow=1, fast=1\nStep 1: slow=2, fast=3\nStep 2: slow=3, fast=5\nStep 3: slow=4, fast=None -> loop ends (fast is None) -> return node 4.\n\nOdd length [1 -> 2 -> 3 -> 4 -> 5 -> None]:\nStart: slow=1, fast=1 -> Step 1: slow=2, fast=3 -> Step 2: slow=3, fast=5 (fast.next is None) -> return node 3.",
+  "edgeCases": [
+    "Single-node list [1]: loop condition `fast.next is not None` fails immediately -> returns head.",
+    "Two-node list [1, 2]: runs 1 iteration (`slow=2, fast=None`) -> returns node 2 (second middle).",
+    "Empty list `head = None`: loop does not run -> returns None safely."
+  ],
+  "pythonTips": [
+    "Always check `fast is not None` BEFORE `fast.next is not None`; reversing them raises `AttributeError: 'NoneType' object has no attribute 'next'` when fast lands on None.",
+    "Avoid overwriting `head` directly if you need to preserve the list start across multiple passes; use a `temp` cursor instead."
+  ]
+}

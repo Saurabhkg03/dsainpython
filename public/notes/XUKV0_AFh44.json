@@ -1,0 +1,44 @@
+{
+  "id": "XUKV0_AFh44",
+  "part": 161,
+  "difficulty": "Medium",
+  "pattern": "Graph DFS + Parent Tracking",
+  "quickSummary": "Run DFS from each unvisited vertex while passing the parent node; hitting an already-visited neighbor that is not the parent confirms a cycle.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given an undirected graph with V vertices (0 to V - 1) and an edge list (or adjacency list), return True if the graph contains at least one cycle, otherwise False. The graph may have multiple disconnected components.\nExample: V = 4, edges = [[0, 1], [1, 2], [2, 0], [2, 3]] -> True (cycle 0 -> 1 -> 2 -> 0).\nConstraints: 1 <= V <= 10^5, 0 <= E <= 10^5; graph may be disconnected.",
+  "approaches": [
+    {
+      "label": "Optimal — Recursive DFS with Parent Check",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Because every undirected edge u-v appears in both adj_list[u] and adj_list[v], simply stepping back to your immediate parent is not a cycle. Passing the parent into DFS lets us distinguish the trivial back-edge to parent from a genuine cycle back-edge to another visited vertex.",
+      "code": "import sys\nsys.setrecursionlimit(200000)\n\nclass Solution:\n    def dfs(self, node: int, parent: int, visited: list[int], adj_list: list[list[int]]) -> bool:\n        visited[node] = 1\n\n        for adj_node in adj_list[node]:\n            if visited[adj_node] == 0:\n                if self.dfs(adj_node, node, visited, adj_list):\n                    return True\n            # Visited neighbor other than direct parent means a cycle exists\n            elif adj_node != parent:\n                return True\n\n        return False\n\n    def isCycle(self, V: int, edges: list[list[int]]) -> bool:\n        adj_list = [[] for _ in range(V)]\n        for u, v in edges:\n            adj_list[u].append(v)\n            adj_list[v].append(u)\n\n        visited = [0] * V\n\n        # Loop over all vertices to handle disconnected components\n        for i in range(V):\n            if visited[i] == 0:\n                if self.dfs(i, -1, visited, adj_list):\n                    return True\n\n        return False"
+    },
+    {
+      "label": "Alternative — Iterative DFS (Stack with Parent)",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Replaces the call stack with an explicit stack storing (node, parent) pairs, avoiding Python recursion depth limits on deep linear graphs.",
+      "code": "class Solution:\n    def isCycle(self, V: int, edges: list[list[int]]) -> bool:\n        adj_list = [[] for _ in range(V)]\n        for u, v in edges:\n            adj_list[u].append(v)\n            adj_list[v].append(u)\n\n        visited = [0] * V\n\n        for start in range(V):\n            if visited[start] == 1:\n                continue\n            stack = [(start, -1)]\n            visited[start] = 1\n\n            while stack:\n                node, parent = stack.pop()\n                for adj_node in adj_list[node]:\n                    if visited[adj_node] == 0:\n                        visited[adj_node] = 1\n                        stack.append((adj_node, node))\n                    elif adj_node != parent:\n                        return True\n\n        return False"
+    }
+  ],
+  "keyTakeaways": [
+    "Every undirected edge is stored twice (u -> v and v -> u), so ignoring adj_node == parent prevents false cycle detection.",
+    "Always iterate over all vertices 0..V-1 to start DFS from every unvisited connected component.",
+    "Return True immediately as soon as any recursive DFS call detects a cycle; do not wait for other components.",
+    "Visiting each vertex once and inspecting each edge twice yields linear O(V + 2E) = O(V + E) time."
+  ],
+  "dryRun": "V = 4, edges = [[0,1],[1,2],[2,0],[2,3]] -> adj = {0:[1,2], 1:[0,2], 2:[1,0,3], 3:[2]}\ndfs(0, parent=-1): visited[0]=1 -> explore 1\ndfs(1, parent=0): visited[1]=1 -> neighbor 0 == parent (skip) -> explore 2\ndfs(2, parent=1): visited[2]=1 -> neighbor 1 == parent (skip) -> neighbor 0 has visited[0]==1 and 0 != 1 -> cycle found -> return True.",
+  "edgeCases": [
+    "Disconnected graph where component 0 has no cycle, but a later component contains a cycle.",
+    "Self-loop [u, u]: u != parent (when parent != u) or duplicate parallel edges [u, v], [u, v] forming a 2-cycle.",
+    "Empty edge list (E = 0) or single vertex (V = 1): no cycles exist, must return False."
+  ],
+  "pythonTips": [
+    "Python's default recursion limit is 1000; for V up to 10^5 on GFG, call sys.setrecursionlimit(200000) or use an iterative stack.",
+    "If a GFG driver passes an adjacency list `adj` directly instead of `(V, edges)`, skip building `adj_list` and iterate `for adj_node in adj[node]:`."
+  ]
+}

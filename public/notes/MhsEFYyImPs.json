@@ -1,0 +1,43 @@
+{
+  "id": "MhsEFYyImPs",
+  "part": 49,
+  "difficulty": "Easy",
+  "pattern": "Binary Search (Lower Bound)",
+  "quickSummary": "Search Insert Position is identical to Lower Bound: binary search for the smallest index where nums[i] >= target (default n) in O(log n).",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted array `nums` of distinct integers and a `target`, return `target`'s index if present, or the index where it would be inserted in sorted order.\nExample: `nums = [1, 3, 5, 6], target = 2` -> `1`; `target = 7` -> `4`.\nConstraints: `1 <= len(nums) <= 10^4`, `-10^4 <= nums[i], target <= 10^4`.",
+  "approaches": [
+    {
+      "label": "Optimal — Binary Search (Lower Bound)",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Whether `target` exists or not, its position is the first index `i` with `nums[i] >= target` (Lower Bound). Initialize `ans = n` and update `ans = mid` whenever `nums[mid] >= target`, then search left.",
+      "code": "class Solution:\n    def searchInsert(self, nums: list[int], target: int) -> int:\n        n = len(nums)\n        low, high = 0, n - 1\n        ans = n  # Default insert position is after the last element\n\n        while low <= high:\n            mid = (low + high) // 2\n            if nums[mid] >= target:\n                ans = mid       # Valid match or insert slot; check left for earlier one\n                high = mid - 1\n            else:\n                low = mid + 1\n\n        return ans\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Scan from left to right and return the first index `i` where `nums[i] >= target`; if every element is smaller, return `len(nums)`.",
+      "code": "class Solution:\n    def searchInsert(self, nums: list[int], target: int) -> int:\n        for i, val in enumerate(nums):\n            if val >= target:\n                return i\n        return len(nums)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "LeetCode 35 is a direct, unmodified application of Lower Bound (`first index with nums[i] >= target`).",
+    "If `target` is in `nums`, `nums[mid] == target` satisfies `>=`, and because values are distinct, `ans` locks onto that exact index.",
+    "Initializing `ans = len(nums)` automatically handles inserting after the end when `target > nums[-1]`."
+  ],
+  "dryRun": "nums = [1, 3, 5, 6], target = 2\nInit: n=4, low=0, high=3, ans=4\nStep 1: mid=(0+3)//2=1 -> nums[1]=3 >= 2 -> ans=1, high=0\nStep 2: mid=(0+0)//2=0 -> nums[0]=1 < 2 -> low=1\nNow low(1) > high(0) -> loop ends -> return ans = 1",
+  "edgeCases": [
+    "`target < nums[0]` -> returns `0` (insert at front).",
+    "`target > nums[-1]` -> `ans` stays at default `n` (insert at end).",
+    "Single-element array `nums = [5]` with `target = 5`, `2`, or `8` -> returns `0`, `0`, `1` respectively."
+  ],
+  "pythonTips": [
+    "`ans` isn't strictly required if you return `low` after the loop ends, because `low` always converges to the Lower Bound—keeping `ans` makes the invariant explicit.",
+    "Built-in one-liner: `bisect.bisect_left(nums, target)`."
+  ]
+}

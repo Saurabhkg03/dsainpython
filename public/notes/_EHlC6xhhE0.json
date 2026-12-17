@@ -1,0 +1,44 @@
+{
+  "id": "_EHlC6xhhE0",
+  "part": 28,
+  "difficulty": "Concept",
+  "pattern": "Array Rotation",
+  "quickSummary": "Right-rotate an array by 1 place in-place by saving the last element, shifting elements right from the back, and placing it at index 0.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Concept lesson: Right-rotate a list `nums` by 1 position in-place so the last element wraps around to index `0` and every other element shifts one step right.\nExample: `nums = [5, -2, 3, 9, 0, 6, 10, 7]` -> `[7, 5, -2, 3, 9, 0, 6, 10]`.\nKey distinction: mutating `nums` in-place (`O(1)` space via loop) vs slice reassignment (`nums[:] = ...`, `O(n)` temporary slice space).",
+  "approaches": [
+    {
+      "label": "Optimal — In-Place Backward Shift",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Save `nums[-1]` in a temporary variable so it is not overwritten, then shift elements one slot right from index `n - 2` down to `0` so no value gets clobbered before it moves, and finally place `temp` at `nums[0]`.",
+      "code": "def right_rotate_by_one(nums: list[int]) -> list[int]:\n    n = len(nums)\n    if n <= 1:\n        return nums\n\n    temp = nums[n - 1]  # Save last element before shifting\n    # Iterate backwards (n-2 down to 0) so we never overwrite unread values\n    for i in range(n - 2, -1, -1):\n        nums[i + 1] = nums[i]\n    nums[0] = temp\n    return nums\n\n\nif __name__ == \"__main__\":\n    arr = [5, -2, 3, 9, 0, 6, 10, 7]\n    print(right_rotate_by_one(arr))  # [7, 5, -2, 3, 9, 0, 6, 10]\n"
+    },
+    {
+      "label": "Pythonic Alternative — In-Place Slice Assignment",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Concatenate the last element `[nums[-1]]` with the prefix `nums[:-1]` and assign into `nums[:]` so the original list object is mutated in-place instead of creating a new reference.",
+      "code": "def right_rotate_by_one_slice(nums: list[int]) -> list[int]:\n    if len(nums) <= 1:\n        return nums\n\n    # nums[:] mutates the existing list in-place (keeps the same id(nums))\n    # Using `nums = ...` without [:] would only rebind the local variable!\n    nums[:] = [nums[-1]] + nums[:-1]\n    return nums\n\n\nif __name__ == \"__main__\":\n    arr = [5, -2, 3, 9, 0, 6, 10, 7]\n    before_id = id(arr)\n    right_rotate_by_one_slice(arr)\n    assert id(arr) == before_id\n    print(arr)  # [7, 5, -2, 3, 9, 0, 6, 10]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always shift from right to left (`n - 2` down to `0`); shifting left to right would overwrite every element with `nums[0]`.",
+    "Slicing `nums[:-1]` allocates an `O(n)` slice copy, whereas the backward-shift loop achieves true `O(1)` auxiliary space and works in any language.",
+    "`nums[:] = ...` updates the original list's memory in-place, whereas `nums = ...` creates a brand-new list object and leaves the caller's list unchanged.",
+    "This single-step rotation is the conceptual building block before rotating by `k` places."
+  ],
+  "dryRun": "nums = [5, -2, 3, 7] (n = 4)\ntemp = nums[3] = 7\ni = 2: nums[3] = nums[2] -> [5, -2, 3, 3]\ni = 1: nums[2] = nums[1] -> [5, -2, -2, 3]\ni = 0: nums[1] = nums[0] -> [5, 5, -2, 3]\nnums[0] = temp -> [7, 5, -2, 3]",
+  "edgeCases": [
+    "Empty list `[]` or single-element list `[42]`: `if n <= 1` guard prevents `IndexError` on `nums[-1]`.",
+    "All identical elements (`[3, 3, 3]`): remains `[3, 3, 3]`."
+  ],
+  "pythonTips": [
+    "Use `nums[:] = ...` (slice assignment) whenever you must mutate the caller's list in-place.",
+    "To concatenate with `+`, wrap `nums[-1]` as `[nums[-1]]` (or slice `nums[-1:]`) because `int + list` raises a `TypeError`.",
+    "Reverse loops in Python use `range(start, -1, -1)` since the stop bound `-1` is exclusive, stopping at index `0`."
+  ]
+}

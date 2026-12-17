@@ -1,0 +1,43 @@
+{
+  "id": "-mMmf3BAfLc",
+  "part": 168,
+  "difficulty": "Medium",
+  "pattern": "Grid DFS + Shape Hashing",
+  "quickSummary": "Count unique island shapes by normalizing each DFS/BFS cell coordinate relative to its starting cell and storing shape tuples in a set.",
+  "optimalTime": "O(R * C)",
+  "optimalSpace": "O(R * C)",
+  "problemSummary": "Given an n x m grid of land (1 or 'L') and water (0 or 'W'), count the number of distinct island shapes. Two islands have the same shape if one can be translated (shifted) to match the other without rotation or reflection.\nExample: [[1,1,0,0],[1,1,0,0],[0,0,0,1],[0,0,0,1]] -> 2 (one 2x2 square, one 2x1 vertical bar).\nExpected Complexity: Time O(n * m * log(n * m)), Space O(n * m).",
+  "approaches": [
+    {
+      "label": "Optimal — DFS with Relative Coordinate Hashing",
+      "isOptimal": true,
+      "timeComplexity": "O(R * C)",
+      "spaceComplexity": "O(R * C)",
+      "intuition": "Because DFS visits neighbors in a fixed direction order, recording each cell's offset (r - base_r, c - base_c) from the island's starting cell produces an identical tuple for any translated copy of the same shape. Storing these tuples in a set automatically deduplicates shapes.",
+      "code": "class Solution:\n    def dfs(\n        self,\n        r: int,\n        c: int,\n        base_r: int,\n        base_c: int,\n        shape: list[tuple[int, int]],\n        visited: list[list[int]],\n        rows: int,\n        cols: int,\n        grid: list[list],\n    ) -> None:\n        visited[r][c] = 1\n        # Normalize coordinates relative to the island's entry cell\n        shape.append((r - base_r, c - base_c))\n\n        # Fixed traversal order ensures identical shapes yield identical tuples\n        for dx, dy in [(-1, 0), (0, -1), (1, 0), (0, 1)]:\n            nr, nc = r + dx, c + dy\n            if nr < 0 or nc < 0 or nr >= rows or nc >= cols:\n                continue\n            if grid[nr][nc] not in (1, \"1\", \"L\") or visited[nr][nc] == 1:\n                continue\n            self.dfs(nr, nc, base_r, base_c, shape, visited, rows, cols, grid)\n\n    def countDistinctIslands(self, grid: list[list]) -> int:\n        if not grid or not grid[0]:\n            return 0\n\n        rows, cols = len(grid), len(grid[0])\n        visited = [[0] * cols for _ in range(rows)]\n        unique_islands: set[tuple[tuple[int, int], ...]] = set()\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] in (1, \"1\", \"L\") and visited[r][c] == 0:\n                    shape: list[tuple[int, int]] = []\n                    self.dfs(r, c, r, c, shape, visited, rows, cols, grid)\n                    unique_islands.add(tuple(shape))\n\n        return len(unique_islands)"
+    },
+    {
+      "label": "Alternative — BFS with Relative Coordinate Hashing",
+      "isOptimal": false,
+      "timeComplexity": "O(R * C)",
+      "spaceComplexity": "O(R * C)",
+      "intuition": "Same relative-coordinate shape normalization using an iterative BFS queue instead of recursion. Using a consistent 4-direction order guarantees identical shapes generate identical offset sequences while avoiding recursion-limit errors.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def countDistinctIslands(self, grid: list[list]) -> int:\n        if not grid or not grid[0]:\n            return 0\n\n        rows, cols = len(grid), len(grid[0])\n        visited = [[0] * cols for _ in range(rows)]\n        unique_islands: set[tuple[tuple[int, int], ...]] = set()\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] in (1, \"1\", \"L\") and visited[r][c] == 0:\n                    shape: list[tuple[int, int]] = []\n                    queue = deque([(r, c)])\n                    visited[r][c] = 1\n\n                    while queue:\n                        cr, cc = queue.popleft()\n                        shape.append((cr - r, cc - c))\n                        for dx, dy in [(-1, 0), (0, -1), (1, 0), (0, 1)]:\n                            nr, nc = cr + dx, cc + dy\n                            if (0 <= nr < rows and 0 <= nc < cols\n                                    and visited[nr][nc] == 0\n                                    and grid[nr][nc] in (1, \"1\", \"L\")):\n                                visited[nr][nc] = 1\n                                queue.append((nr, nc))\n\n                    unique_islands.add(tuple(shape))\n\n        return len(unique_islands)"
+    }
+  ],
+  "keyTakeaways": [
+    "Subtracting (base_r, base_c) from every cell in an island makes the coordinate list translation-invariant.",
+    "Always traverse neighbors in the exact same order across all islands so identical shapes hash to the same tuple.",
+    "Convert shape from a list (unhashable) to a tuple before inserting into the Python set."
+  ],
+  "dryRun": "grid = [[1,1,0,0],[1,1,0,0],[0,0,0,1],[0,0,0,1]]\nStart (0,0) -> base=(0,0): DFS visits (0,0),(1,0),(1,1),(0,1) -> offsets ((0,0),(1,0),(1,1),(0,1)) -> added to set.\nStart (2,3) -> base=(2,3): DFS visits (2,3),(3,3) -> offsets ((0,0),(1,0)) -> added to set.\nlen(unique_islands) = 2.",
+  "edgeCases": [
+    "Rotated or mirrored islands (e.g. L-shape rotated 90 degrees) must be counted as distinct — relative coordinates handle this naturally.",
+    "Grid representation differences: older test cases use 1/0 integers while newer GFG test cases use 'L'/'W' characters.",
+    "Large grids with a single huge island can hit Python's default recursion limit with DFS; increase sys.setrecursionlimit or use BFS."
+  ],
+  "pythonTips": [
+    "Lists are mutable and unhashable in Python, so unique_islands.add(shape) raises TypeError; always wrap with tuple(shape).",
+    "Python's set uses O(1) average hash lookup, making this O(R * C) average time vs O(R * C log(R * C)) for C++ std::set."
+  ]
+}

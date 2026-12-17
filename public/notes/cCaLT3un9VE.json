@@ -1,0 +1,43 @@
+{
+  "id": "cCaLT3un9VE",
+  "part": 75,
+  "difficulty": "Medium",
+  "pattern": "Floyd's Cycle Detection + Counting",
+  "quickSummary": "Use Floyd's slow/fast pointers to meet inside the loop, then freeze fast and walk slow one full lap counting nodes in O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a singly linked list, return the number of nodes in the loop if a cycle exists, or 0 if there is no loop.\nExample: 1 -> 2 -> 3 -> 4 -> 2 (tail connects back to node 2) -> 3; 0 -> 1 -> 2 -> 3 (no loop) -> 0.\nConstraints: 1 <= number of nodes <= 10^6, 0 <= node.data <= 10^6.",
+  "approaches": [
+    {
+      "label": "Optimal — Floyd's Detection + Single-Lap Count",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Once slow and fast collide at some node inside the loop, keep fast fixed at that meeting node and step slow around the loop with `count = 1` until `slow == fast` again; the step count equals the loop length.",
+      "code": "class Solution:\n    def countNodesInLoop(self, head):\n        slow = head\n        fast = head\n\n        # Phase 1: detect whether a loop exists\n        while fast is not None and fast.next is not None:\n            slow = slow.next\n            fast = fast.next.next\n\n            if slow == fast:\n                # Phase 2: hold fast fixed and walk slow one full cycle\n                slow = slow.next\n                count = 1\n                while slow != fast:\n                    count += 1\n                    slow = slow.next\n                return count\n\n        return 0"
+    },
+    {
+      "label": "Brute Force — Node-to-Index Dictionary",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Record each visited node's traversal index in a dictionary; when a node is seen again, `current_index - first_seen_index` gives the exact loop length.",
+      "code": "class Solution:\n    def countNodesInLoop(self, head):\n        pos_by_node = {}\n        temp = head\n        step = 0\n\n        while temp is not None:\n            if temp in pos_by_node:\n                return step - pos_by_node[temp]\n            pos_by_node[temp] = step\n            step += 1\n            temp = temp.next\n\n        return 0"
+    }
+  ],
+  "keyTakeaways": [
+    "Advance `slow = slow.next` and initialize `count = 1` before starting the counting loop, otherwise `slow == fast` is already true and the loop wouldn't execute.",
+    "You don't need to find the cycle's starting node first—any meeting point inside the loop yields the exact cycle length after one lap.",
+    "Return `0` (not `None`) when there is no loop."
+  ],
+  "dryRun": "Input: 1 -> 2 -> 3 -> 4 -> 2 (4 points back to 2)\nPhase 1: start slow=1, fast=1 -> Step 1: slow=2, fast=3 -> Step 2: slow=3, fast=2 -> Step 3: slow=4, fast=4 (meet at node 4).\nPhase 2: slow = 4.next = 2, count = 1 (fast stays at 4)\n-> slow=3, count=2\n-> slow=4, count=3\n-> slow == fast (4 == 4), loop ends -> return 3.",
+  "edgeCases": [
+    "No loop (e.g. `1 -> 2 -> 3 -> None`): `fast` reaches end -> returns `0`.",
+    "Single-node self-loop (`1 -> 1`): Phase 1 meets at node 1; `slow = slow.next` stays at node 1, `count = 1`, `while slow != fast` skips -> returns `1`.",
+    "Entire list is a loop (tail points to `head`): works identically and returns total node count `n`."
+  ],
+  "pythonTips": [
+    "With up to 10^6 nodes, the O(1)-space Floyd's approach avoids storing a million-entry dictionary and prevents high memory overhead.",
+    "Use `slow != fast` (consistent with `slow == fast`) rather than `slow is not fast` for clean readability."
+  ]
+}

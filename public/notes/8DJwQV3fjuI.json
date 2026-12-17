@@ -1,0 +1,51 @@
+{
+  "id": "8DJwQV3fjuI",
+  "part": 72,
+  "difficulty": "Easy",
+  "pattern": "Linked List (In-Place Pointer Reversal)",
+  "quickSummary": "Flip each node's next pointer to point backward using three pointers (prev, temp, front) to reverse the list in O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a singly linked list, reverse the list in-place and return the new head.\nExample: head = [1, 2, 3, 4, 5] -> [5, 4, 3, 2, 1]; head = [] -> [].\nConstraints: 0 <= number of nodes <= 5000, -5000 <= Node.val <= 5000.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Three-Pointer Reversal",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Save the next node (`front`) before breaking the forward link, point `temp.next` backward to `prev`, then advance `prev` and `temp` one step forward until `temp` becomes None.",
+      "code": "class Solution:\n    def reverseList(self, head: ListNode | None) -> ListNode | None:\n        temp = head\n        prev = None\n\n        while temp is not None:\n            front = temp.next  # Save rest of list before overwriting link\n            temp.next = prev   # Reverse current node's pointer\n            prev = temp        # Advance prev to current node\n            temp = front       # Advance temp to saved next node\n\n        return prev"
+    },
+    {
+      "label": "Recursive — Post-Order Link Reversal",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Recursively reverse the sublist starting at `head.next` to obtain `new_head`, then make `head.next` point back to `head` and clear `head.next = None`.",
+      "code": "class Solution:\n    def reverseList(self, head: ListNode | None) -> ListNode | None:\n        # Base case: empty list or single node is already reversed\n        if head is None or head.next is None:\n            return head\n\n        new_head = self.reverseList(head.next)\n\n        # Reverse the link between head and head.next\n        front = head.next\n        front.next = head\n        head.next = None  # Prevents a 2-node cycle on the original head\n\n        return new_head"
+    },
+    {
+      "label": "Brute Force — Stack Value Replacement",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Push all node values onto a stack in a first traversal, then traverse again popping from the stack (LIFO) to overwrite each node's `.val` in reverse order.",
+      "code": "class Solution:\n    def reverseList(self, head: ListNode | None) -> ListNode | None:\n        stack = []\n        temp = head\n\n        # Pass 1: push all values onto stack\n        while temp is not None:\n            stack.append(temp.val)\n            temp = temp.next\n\n        # Pass 2: pop in LIFO order to overwrite node values\n        temp = head\n        while temp is not None:\n            temp.val = stack.pop()\n            temp = temp.next\n\n        return head"
+    }
+  ],
+  "keyTakeaways": [
+    "Always store `front = temp.next` BEFORE reassigning `temp.next = prev`, otherwise the rest of the list is lost.",
+    "When the iterative loop finishes (`temp is None`), `prev` holds the new head (the old tail).",
+    "In the recursive solution, forgetting `head.next = None` creates a cycle between the first two nodes."
+  ],
+  "dryRun": "Input: 1 -> 2 -> 3 -> None\nStart: prev=None, temp=1\nStep 1: front=2, 1.next=None, prev=1, temp=2  (None <- 1   2 -> 3 -> None)\nStep 2: front=3, 2.next=1,    prev=2, temp=3  (None <- 1 <- 2   3 -> None)\nStep 3: front=None, 3.next=2, prev=3, temp=None (None <- 1 <- 2 <- 3)\nLoop ends -> return prev (node 3).",
+  "edgeCases": [
+    "Empty list (`head = None`): `while temp is not None` does not run -> returns `prev = None`.",
+    "Single-node list (`[1]`): sets `1.next = None`, `prev = 1`, `temp = None` -> returns node 1.",
+    "Two-node list (`[1, 2]`): swaps direction cleanly and ensures old head points to None."
+  ],
+  "pythonTips": [
+    "Python's default recursion limit is 1000, while constraints allow up to 5000 nodes; the iterative O(1)-space solution avoids `RecursionError` completely.",
+    "Interviewers prefer pointer rewiring over the stack value-overwrite trick because mutating `.val` fails if nodes hold immutable data or external references expect node identities to move."
+  ]
+}

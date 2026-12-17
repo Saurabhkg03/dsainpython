@@ -1,0 +1,43 @@
+{
+  "id": "2MlUoKhIjA0",
+  "part": 73,
+  "difficulty": "Easy",
+  "pattern": "Floyd's Cycle Detection (Slow & Fast)",
+  "quickSummary": "Move slow by 1 and fast by 2; if a cycle exists, fast laps slow inside the loop so slow == fast in O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a linked list, determine whether it contains a cycle (some node can be reached again by following next pointers). Return True if a cycle exists, otherwise False.\nExample: head = [3, 2, 0, -4] with tail pointing to index 1 -> True; head = [1] with no cycle -> False.\nConstraints: 0 <= number of nodes <= 10^4, -10^5 <= Node.val <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Floyd's Cycle Detection (Tortoise & Hare)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "If there is no cycle, fast reaches None first. If there is a cycle, both pointers get trapped inside it, and because fast closes the gap by 1 node per step, fast must eventually collide with slow.",
+      "code": "from typing import Optional\n\n\nclass Solution:\n    def hasCycle(self, head: Optional[ListNode]) -> bool:\n        slow = head\n        fast = head\n\n        while fast is not None and fast.next is not None:\n            slow = slow.next       # Tortoise: 1 step\n            fast = fast.next.next  # Hare: 2 steps\n\n            if slow == fast:       # Pointers collided inside cycle\n                return True\n\n        return False"
+    },
+    {
+      "label": "Brute Force — Visited Nodes Hash Set",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Traverse the list storing each visited node reference in a hash set; the first node already present in the set proves a cycle exists.",
+      "code": "from typing import Optional\n\n\nclass Solution:\n    def hasCycle(self, head: Optional[ListNode]) -> bool:\n        visited = set()\n        temp = head\n\n        while temp is not None:\n            if temp in visited:\n                return True\n            visited.add(temp)\n            temp = temp.next\n\n        return False"
+    }
+  ],
+  "keyTakeaways": [
+    "Always check `if slow == fast` AFTER moving both pointers (never before, since both start at `head`).",
+    "Check `fast is not None and fast.next is not None` so `fast.next.next` never dereferences `None`.",
+    "In the hash set approach, store the `ListNode` object itself, NOT `node.val` (duplicate values are allowed even without a cycle)."
+  ],
+  "dryRun": "Cycle list: 1 -> 2 -> 3 -> 4 -> 2 (4 points back to 2)\nStart: slow=1, fast=1\nStep 1: slow=2, fast=3 (slow != fast)\nStep 2: slow=3, fast=2 (slow != fast)\nStep 3: slow=4, fast=4 (slow == fast) -> return True.",
+  "edgeCases": [
+    "Empty list (`head = None`): loop never executes -> returns False.",
+    "Single node without cycle (`1 -> None`): `fast.next` is None -> returns False.",
+    "Single-node self-loop (`1 -> 1`): Step 1 moves `slow=1, fast=1`, `slow == fast` -> returns True."
+  ],
+  "pythonTips": [
+    "User-defined `ListNode` instances in Python are hashable by object identity (`id`) by default, so `node in visited_set` tracks node references rather than node values.",
+    "Use `is not None` rather than truthiness if you want explicit null-pointer intent, though both `while fast and fast.next:` and `while fast is not None and fast.next is not None:` work identically for `ListNode`."
+  ]
+}

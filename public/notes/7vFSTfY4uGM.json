@@ -1,0 +1,36 @@
+{
+  "id": "7vFSTfY4uGM",
+  "part": 189,
+  "difficulty": "Medium",
+  "pattern": "Dijkstra + Path Counting DP",
+  "quickSummary": "Run Dijkstra from node 0 while maintaining a ways[] array: reset ways on a strictly shorter path, add ways modulo 10^9+7 on an equal shortest path.",
+  "optimalTime": "O((V + E) log V)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given `n` intersections (0 to n - 1) and bidirectional weighted `roads = [u, v, time]`, return the number of distinct shortest-time paths from intersection 0 to n - 1 modulo 10^9 + 7.\nExample: n = 7, roads = [[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]] -> 4\nConstraints: 1 <= n <= 200; 1 <= time_i <= 10^9; graph is connected with no duplicate edges.",
+  "approaches": [
+    {
+      "label": "Optimal — Dijkstra with Shortest-Path Counting",
+      "isOptimal": true,
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Because edge weights are positive, Dijkstra visits nodes in non-decreasing shortest-distance order. Carrying `ways[node]` alongside `distance[node]` lets us count shortest paths in a single pass: a strictly shorter distance resets `ways[adj] = ways[node]`, while an equal distance accumulates `ways[adj] += ways[node]`.",
+      "code": "import heapq\n\n\nclass Solution:\n    def countPaths(self, n: int, roads: list[list[int]]) -> int:\n        MOD = 10**9 + 7\n\n        # Undirected weighted adjacency list\n        adj_list = [[] for _ in range(n)]\n        for u, v, w in roads:\n            adj_list[u].append((v, w))\n            adj_list[v].append((u, w))\n\n        distance = [float(\"inf\")] * n\n        ways = [0] * n\n        distance[0] = 0\n        ways[0] = 1\n\n        # Min-heap entries: (dist_so_far, node)\n        pq = [(0, 0)]\n\n        while pq:\n            dist, node = heapq.heappop(pq)\n            # Skip stale heap entries so ways[node] isn't re-propagated\n            if dist > distance[node]:\n                continue\n\n            for adj_node, weight in adj_list[node]:\n                new_dist = dist + weight\n                if new_dist < distance[adj_node]:\n                    distance[adj_node] = new_dist\n                    ways[adj_node] = ways[node]\n                    heapq.heappush(pq, (new_dist, adj_node))\n                elif new_dist == distance[adj_node]:\n                    ways[adj_node] = (ways[adj_node] + ways[node]) % MOD\n\n        return ways[n - 1] % MOD\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Initialize ways[0] = 1 and distance[0] = 0; every other node starts at ways = 0 and distance = inf.",
+    "Do NOT push adj_node onto the heap again on `new_dist == distance[adj_node]` — it is already queued at that distance, and pushing again would double-count.",
+    "Always skip stale heap entries (`if dist > distance[node]: continue`), otherwise an old distance could match or pollute counts.",
+    "Use `float('inf')` rather than `10**9` or `sys.maxsize` on 32-bit systems because path sums can reach ~200 * 10^9 = 2 * 10^11."
+  ],
+  "dryRun": "Edges: 0-1 (1), 0-2 (1), 1-3 (1), 2-3 (1), n = 4\nInit: dist=[0,inf,inf,inf], ways=[1,0,0,0], pq=[(0,0)]\nPop (0,0):\n  ->1: new_dist=1 < inf -> dist[1]=1, ways[1]=1, push (1,1)\n  ->2: new_dist=1 < inf -> dist[2]=1, ways[2]=1, push (1,2)\nPop (1,1):\n  ->3: new_dist=2 < inf -> dist[3]=2, ways[3]=1, push (2,3)\nPop (1,2):\n  ->3: new_dist=2 == dist[3] -> ways[3] = (1 + 1) % MOD = 2 (do not push)\nPop (2,3): no shorter neighbors -> loop ends -> return ways[3] = 2.",
+  "edgeCases": [
+    "Single intersection (n = 1, roads = []): loop pops (0, 0), returns ways[0] = 1.",
+    "Large edge weights up to 10^9: total path time can exceed 2^31 - 1, so `float('inf')` is safer than `10**9`.",
+    "Many equal shortest paths: apply `% (10**9 + 7)` during addition to keep integers small and fast."
+  ],
+  "pythonTips": [
+    "Take `% MOD` on every `elif` accumulation `(ways[adj_node] + ways[node]) % MOD` as well as at the final return.",
+    "Prefer `float('inf')` for distance initialization in weighted graphs where edge weights reach 10^9."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "cX9vCdjWyBo",
+  "part": 60,
+  "difficulty": "Easy",
+  "pattern": "Hash Map / Bijection",
+  "quickSummary": "Maintain two hash maps (s->t and t->s) in a single pass to enforce a strict one-to-one character bijection in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(K)",
+  "problemSummary": "Given two equal-length strings s and t, determine if they are isomorphic: every character in s can be consistently replaced to form t, with no two characters mapping to the same target character.\nExample: s = \"egg\", t = \"add\" -> True; s = \"foo\", t = \"bar\" -> False.\nConstraints: 1 <= len(s) <= 5 * 10^4, len(t) == len(s), valid ASCII characters.",
+  "approaches": [
+    {
+      "label": "Optimal — Bidirectional Hash Maps",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(K) where K <= 256 (ASCII alphabet)",
+      "intuition": "A single map s->t catches one character mapping to two targets (e.g., 'o'->'a' and 'o'->'r'), while a reverse map t->s catches two source characters colliding onto the same target (e.g., 'a'->'x' and 'b'->'x'). Checking both guarantees a bijection.",
+      "code": "class Solution:\n    def isIsomorphic(self, s: str, t: str) -> bool:\n        if len(s) != len(t):\n            return False\n\n        s_to_t = {}\n        t_to_s = {}\n\n        for char_s, char_t in zip(s, t):\n            # Verify forward mapping s -> t\n            if char_s in s_to_t:\n                if s_to_t[char_s] != char_t:\n                    return False\n            else:\n                s_to_t[char_s] = char_t\n\n            # Verify reverse mapping t -> s (prevents many-to-one collisions)\n            if char_t in t_to_s:\n                if t_to_s[char_t] != char_s:\n                    return False\n            else:\n                t_to_s[char_t] = char_s\n\n        return True\n"
+    },
+    {
+      "label": "Alternative — Set Bijection Check",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(K)",
+      "intuition": "If s and t form a strict 1-to-1 bijection, the number of unique characters in s, unique characters in t, and unique paired tuples (s[i], t[i]) must all be equal.",
+      "code": "class Solution:\n    def isIsomorphic(self, s: str, t: str) -> bool:\n        if len(s) != len(t):\n            return False\n        # Bijection holds iff unique(s) == unique(t) == unique(zip(s, t))\n        return len(set(s)) == len(set(t)) == len(set(zip(s, t)))\n"
+    }
+  ],
+  "keyTakeaways": [
+    "One hash map alone is insufficient: s=\"badc\", t=\"baba\" passes s->t if you forget to check t->s ('b' and 'd' both map to 'b').",
+    "A character is allowed to map to itself (e.g., 'a' -> 'a').",
+    "Space is bounded by the ASCII character set size (at most 128/256 keys), which is effectively O(1)."
+  ],
+  "dryRun": "s = \"paper\", t = \"title\"\ni=0: ('p','t') -> s_to_t={'p':'t'}, t_to_s={'t':'p'}\ni=1: ('a','i') -> s_to_t={'p':'t','a':'i'}, t_to_s={'t':'p','i':'a'}\ni=2: ('p','t') -> s_to_t['p']=='t' & t_to_s['t']=='p' (consistent)\ni=3: ('e','l') -> added both ways\ni=4: ('r','e') -> added both ways -> returns True",
+  "edgeCases": [
+    "Many-to-one collision: s = \"ab\", t = \"aa\" -> returns False on second character via t_to_s.",
+    "One-to-many conflict: s = \"foo\", t = \"bar\" -> returns False at index 2 via s_to_t.",
+    "Self-mapping and non-letter ASCII: s = \"13\", t = \"42\" -> returns True."
+  ],
+  "pythonTips": [
+    "zip(s, t) iterates character pairs cleanly without manual indexing i.",
+    "dict.setdefault(k, v) can shorten the lookup: if s_to_t.setdefault(cs, ct) != ct or t_to_s.setdefault(ct, cs) != cs: return False."
+  ]
+}

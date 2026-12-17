@@ -1,0 +1,43 @@
+{
+  "id": "_B2JakopXLc",
+  "part": 55,
+  "difficulty": "Medium",
+  "pattern": "Modified Binary Search",
+  "quickSummary": "Find the minimum in a rotated sorted array in O(log n) by taking the leftmost element of whichever half is sorted and discarding it.",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted array `nums` of unique elements rotated between `1` and `n` times, return the minimum element in `O(log n)` time.\nExample: `nums = [4, 5, 6, 7, 0, 1, 2]` -> `0`; `nums = [11, 13, 15, 17]` -> `11`.\nConstraints: `1 <= len(nums) <= 5000`, `-5000 <= nums[i] <= 5000`, all elements unique.",
+  "approaches": [
+    {
+      "label": "Optimal — Binary Search on Sorted Half",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "In any subarray `[low..high]`, identify the sorted half. If `[low..mid]` is sorted (`nums[low] <= nums[mid]`), its smallest value is `nums[low]`, so update `ans` with `nums[low]` and discard the left half (`low = mid + 1`). Otherwise `[mid..high]` is sorted with smallest value `nums[mid]`, so update `ans` with `nums[mid]` and search left (`high = mid - 1`).",
+      "code": "class Solution:\n    def findMin(self, nums: list[int]) -> int:\n        low, high = 0, len(nums) - 1\n        ans = float(\"inf\")\n\n        while low <= high:\n            # Optimization: if current window is already sorted, nums[low] is its min\n            if nums[low] <= nums[high]:\n                ans = min(ans, nums[low])\n                break\n\n            mid = (low + high) // 2\n            if nums[low] <= nums[mid]:   # Left half [low..mid] is sorted\n                ans = min(ans, nums[low])\n                low = mid + 1            # Pivot (minimum) must be in right half\n            else:                        # Right half [mid..high] is sorted\n                ans = min(ans, nums[mid])\n                high = mid - 1           # Minimum could be in left half\n\n        return int(ans)\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Walk through the entire array keeping track of the smallest element seen so far.",
+      "code": "class Solution:\n    def findMin(self, nums: list[int]) -> int:\n        minimum = nums[0]\n        for val in nums:\n            if val < minimum:\n                minimum = val\n        return minimum\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The sorted half's minimum is always its leftmost element (`nums[low]` for the left half, `nums[mid]` for the right half), so once recorded you can safely discard that entire half.",
+    "Once `nums[low] <= nums[high]`, the remaining window is completely sorted without a pivot, so `nums[low]` is guaranteed to be the window's minimum and you can `break` early.",
+    "Remember the problem asks for the minimum *value*, not its index (index of minimum = number of right rotations)."
+  ],
+  "dryRun": "nums = [4, 5, 6, 7, 0, 1, 2]\nStep 1: low=0, high=6 (4 > 2, rotated). mid=3 (7). Left [4..7] sorted -> ans = min(inf, 4) = 4, low = 4.\nStep 2: low=4, high=6 -> nums[4]=0 <= nums[6]=2 (window fully sorted!) -> ans = min(4, 0) = 0, break.\nOutput -> 0.",
+  "edgeCases": [
+    "Unrotated / `n`-times rotated array (e.g. `[11, 13, 15, 17]`): `nums[low] <= nums[high]` triggers on iteration 1 and immediately returns `11`.",
+    "Single-element array `[1]`: `nums[0] <= nums[0]` is True, sets `ans = 1` and breaks.",
+    "Two-element rotated array `[2, 1]`: `mid = 0`, left half `[2]` is sorted -> `ans = 2`, `low = 1`; next step `nums[1] <= nums[1]` -> `ans = min(2, 1) = 1`."
+  ],
+  "pythonTips": [
+    "If initializing `ans = float('inf')`, convert with `int(ans)` on return (or initialize `ans = nums[0]` directly) so the return value is strictly `int` instead of `float` when type-checked.",
+    "Avoid `min(nums)` in interviews since it runs in `O(n)` instead of the required `O(log n)`."
+  ]
+}

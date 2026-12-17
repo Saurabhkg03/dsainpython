@@ -1,0 +1,35 @@
+{
+  "id": "nnjpFriAgao",
+  "part": 79,
+  "difficulty": "Easy",
+  "pattern": "Doubly Linked List Two Pointers",
+  "quickSummary": "Place left at head and right at the tail of the sorted DLL, then converge them inward based on whether left.data + right.data matches target.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted doubly linked list of distinct positive integers and an integer target, return all pairs [a, b] (with a < b) whose values sum to target.\nExample: DLL = 1 <-> 2 <-> 4 <-> 5 <-> 6 <-> 8 <-> 9, target = 7 -> [[1, 6], [2, 5]]\nConstraints: Sorted distinct positive integers; O(n) time and O(1) auxiliary space expected.",
+  "approaches": [
+    {
+      "label": "Optimal — Two Pointers (Head & Tail)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because the DLL is sorted and has `prev` links, first walk `right` to the tail. Then compare `left.data + right.data` against `target`: if equal, record the pair and move both inward; if smaller, advance `left`; if larger, retreat `right`.",
+      "code": "from typing import List, Optional\n\nclass Solution:\n    def findPairsWithGivenSum(self, target: int, head: Optional[\"Node\"]) -> List[List[int]]:\n        if head is None:\n            return []\n\n        left = head\n        right = head\n\n        # Walk right pointer to the tail (largest element)\n        while right.next is not None:\n            right = right.next\n\n        pairs = []\n        # Stop as soon as pointers meet or cross (distinct sorted values)\n        while left is not None and right is not None and left.data < right.data:\n            current_sum = left.data + right.data\n\n            if current_sum == target:\n                pairs.append([left.data, right.data])\n                left = left.next\n                right = right.prev\n            elif current_sum < target:\n                left = left.next    # Need a larger sum\n            else:\n                right = right.prev  # Need a smaller sum\n\n        return pairs\n"
+    }
+  ],
+  "keyTakeaways": [
+    "A DLL allows O(1) backward movement via `.prev`, making the classic sorted Two-Sum two-pointer pattern work without extra memory.",
+    "Loop condition `left.data < right.data` cleanly stops both when pointers meet AND when they cross in one step.",
+    "On a match, move BOTH `left = left.next` and `right = right.prev` since values are distinct."
+  ],
+  "dryRun": "DLL = 1 <-> 2 <-> 4 <-> 5 <-> 6, target = 7\nInit: left=1, right=6 -> sum=7 == 7 -> add [1,6], left=2, right=5\nNext: left=2, right=5 -> sum=7 == 7 -> add [2,5], left=4, right=4\nStop since left.data (4) < right.data (4) is False.\nResult: [[1, 6], [2, 5]]",
+  "edgeCases": [
+    "Empty or single-node DLL: `left.data < right.data` is immediately False, returns `[]`.",
+    "No pair sums to `target`: returns `[]`.",
+    "All elements greater than `target`: `right` walks all the way back to `head` and stops cleanly."
+  ],
+  "pythonTips": [
+    "Finding the tail takes one O(n) pass; the two-pointer scan takes another O(n) pass, so total time is O(2n) = O(n).",
+    "In interviews, confirm whether node values are distinct; if duplicates were allowed, `left != right` and `left.prev != right` would be needed instead of `left.data < right.data`."
+  ]
+}

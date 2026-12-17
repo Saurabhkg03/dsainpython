@@ -1,0 +1,36 @@
+{
+  "id": "FHnZAvZN-Co",
+  "part": 43,
+  "difficulty": "Medium",
+  "pattern": "Matrix Boundary Simulation",
+  "quickSummary": "Peel the matrix layer by layer using four shrinking boundaries (top, bottom, left, right) with guard checks for 1D leftovers.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an m x n matrix, return all elements of the matrix in clockwise spiral order.\nExample: [[1,2,3],[4,5,6],[7,8,9]] -> [1,2,3,6,9,8,7,4,5].\nConstraints: 1 <= m, n <= 10; -100 <= matrix[i][j] <= 100.",
+  "approaches": [
+    {
+      "label": "Optimal — Four Shrinking Boundaries",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Maintain four pointers (top, bottom, left, right) framing the unvisited rectangle. Walk right, down, left, and up along the perimeter while shrinking each completed boundary and guarding the final two passes against double-counting single-row or single-column remnants.",
+      "code": "class Solution:\n    def spiralOrder(self, matrix: list[list[int]]) -> list[int]:\n        if not matrix or not matrix[0]:\n            return []\n\n        result = []\n        top, left = 0, 0\n        bottom, right = len(matrix) - 1, len(matrix[0]) - 1\n\n        while top <= bottom and left <= right:\n            # 1. Left -> Right along top row\n            for col in range(left, right + 1):\n                result.append(matrix[top][col])\n            top += 1\n\n            # 2. Top -> Bottom along right column\n            for row in range(top, bottom + 1):\n                result.append(matrix[row][right])\n            right -= 1\n\n            # 3. Right -> Left along bottom row (guard if top already crossed bottom)\n            if top <= bottom:\n                for col in range(right, left - 1, -1):\n                    result.append(matrix[bottom][col])\n                bottom -= 1\n\n            # 4. Bottom -> Top along left column (guard if left already crossed right)\n            if left <= right:\n                for row in range(bottom, top - 1, -1):\n                    result.append(matrix[row][left])\n                left += 1\n\n        return result\n"
+    }
+  ],
+  "keyTakeaways": [
+    "There is only one standard approach (boundary simulation); interviewers use it to test clean index handling and edge-case awareness.",
+    "Always check `if top <= bottom:` before traversing the bottom row and `if left <= right:` before traversing the left column.",
+    "Without those two inner guards, a 1 x n row or m x 1 column remnant gets traversed twice in reverse.",
+    "Auxiliary space is O(1) if the required output list `result` is excluded (or O(m * n) including output)."
+  ],
+  "dryRun": "Input: [[1,2,3],[4,5,6],[7,8,9]], top=0, bottom=2, left=0, right=2\n-> Ring 1 Top (top=0, col 0..2): append 1,2,3 -> top=1\n-> Ring 1 Right (right=2, row 1..2): append 6,9 -> right=1\n-> Ring 1 Bottom (top<=bottom, bottom=2, col 1..0): append 8,7 -> bottom=1\n-> Ring 1 Left (left<=right, left=0, row 1..1): append 4 -> left=1\n-> Ring 2 Top (top=1, col 1..1): append 5 -> top=2\n-> Loop ends (top=2 > bottom=1); Output: [1,2,3,6,9,8,7,4,5]",
+  "edgeCases": [
+    "Single row matrix (1 x n, e.g., [[1,2,3,4]]) — `if top <= bottom` prevents re-reading the same row backwards.",
+    "Single column matrix (m x 1, e.g., [[1],[2],[3]]) — `if left <= right` prevents re-reading the same column upwards.",
+    "Rectangular non-square matrix (m != n, e.g., 3 x 4) where the inner core reduces to a 1D horizontal or vertical line."
+  ],
+  "pythonTips": [
+    "Backward `range(end, start - 1, -1)` is inclusive of `start`; if `end < start`, Python returns an empty range safely without errors.",
+    "Writing `top <= bottom` and `left <= right` explicitly keeps boundary termination crystal clear compared to tracking a total element counter."
+  ]
+}

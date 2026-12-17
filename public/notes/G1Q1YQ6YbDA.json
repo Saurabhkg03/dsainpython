@@ -1,0 +1,44 @@
+{
+  "id": "G1Q1YQ6YbDA",
+  "part": 70,
+  "difficulty": "Easy",
+  "pattern": "In-Place Pointer Swap (DLL)",
+  "quickSummary": "Traverse once and swap each node's `prev` and `next` pointers in-place, then advance via `curr = curr.prev` (the old `next`) and return the last visited node.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the `head` of a Doubly Linked List, reverse the list in-place so both forward and backward traversals are reversed, and return the new `head`.\nExample: Input: `3 <-> 4 <-> 5` -> Output: `5 <-> 4 <-> 3`\nConstraints: `1 <= number of nodes <= 10^6`, `0 <= node->data <= 10^4`.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass In-Place Pointer Swap",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Reversing a DLL only flips the direction of every node's `prev` and `next` pointers. After swapping `curr.prev` and `curr.next`, the original next node now lives in `curr.prev`, so we advance using `curr = curr.prev` and keep track of the last processed node as `new_head`.",
+      "code": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n        self.prev = None\n\n\nclass Solution:\n    def reverseDLL(self, head: Node | None) -> Node | None:\n        if not head or not head.next:\n            return head\n\n        curr = head\n        new_head = None\n\n        while curr is not None:\n            # Swap prev and next pointers in-place\n            curr.prev, curr.next = curr.next, curr.prev\n            new_head = curr      # Last non-null node becomes the new head\n            curr = curr.prev     # Advance to original next (now stored in prev)\n\n        return new_head"
+    },
+    {
+      "label": "Brute Force — Two-Pass Stack Value Replacement",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Push every node's data onto a stack during the first pass, then walk from `head` again and overwrite each node's `data` with `stack.pop()`. Avoids pointer manipulation at the cost of O(n) extra space and mutating node data instead of structure.",
+      "code": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n        self.prev = None\n\n\nclass Solution:\n    def reverseDLL(self, head: Node | None) -> Node | None:\n        if not head or not head.next:\n            return head\n\n        stack = []\n        curr = head\n        while curr is not None:\n            stack.append(curr.data)\n            curr = curr.next\n\n        curr = head\n        while curr is not None:\n            curr.data = stack.pop()\n            curr = curr.next\n\n        return head"
+    }
+  ],
+  "keyTakeaways": [
+    "Unlike a Singly Linked List (which needs 3 pointers `prev, curr, front` to reverse links), a DLL node already knows both neighbors, so swapping `curr.prev` and `curr.next` reverses it directly.",
+    "After swapping pointers on `curr`, move forward with `curr = curr.prev` — moving with `curr.next` would step backward into already-reversed nodes.",
+    "Tracking `new_head = curr` before advancing guarantees `new_head` holds the original tail when `curr` becomes `None`.",
+    "Pointer swapping outperforms data swapping in real systems when nodes carry large objects or external references point to specific nodes."
+  ],
+  "dryRun": "DLL: 3 <-> 4 <-> 5 (None <- 3 <-> 4 <-> 5 -> None)\n-> curr = 3: swap -> 3.prev = 4, 3.next = None; new_head = 3; curr = 3.prev = 4\n-> curr = 4: swap -> 4.prev = 5, 4.next = 3; new_head = 4; curr = 4.prev = 5\n-> curr = 5: swap -> 5.prev = None, 5.next = 4; new_head = 5; curr = 5.prev = None\n-> Loop ends; return new_head (5) -> None <- 5 <-> 4 <-> 3 -> None",
+  "edgeCases": [
+    "Empty list (`head is None`): early return `head` (`None`) prevents returning an uninitialized `new_head`.",
+    "Single-node list (`head.next is None`): early return `head` immediately without redundant work.",
+    "Large input (`n = 10^6`): iterative O(1)-space pointer swap handles 10^6 nodes cleanly, whereas recursion would hit Python's recursion limit."
+  ],
+  "pythonTips": [
+    "Python tuple unpacking `curr.prev, curr.next = curr.next, curr.prev` swaps both pointers cleanly in one line without needing a temporary variable.",
+    "Remember that `curr = curr.prev` must happen *after* the swap; if you use a 3-variable approach (`front = curr.next` before swapping), then you advance with `curr = front`."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "q2mquGGPmwI_p2",
+  "part": 175,
+  "difficulty": "Medium",
+  "pattern": "Topological Sort (Kahn's BFS)",
+  "quickSummary": "Return a valid course completion order using Kahn's BFS with edges b -> a (b before a), or [] if a prerequisite cycle exists.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given numCourses (0 to numCourses - 1) and prerequisites where [a, b] means course b must be taken before course a, return any valid ordering to finish all courses, or [] if impossible.\nExample: numCourses = 4, prerequisites = [[1,0], [2,0], [3,1], [3,2]] -> [0, 1, 2, 3] (or [0, 2, 1, 3]).\nConstraints: 1 <= numCourses <= 2000, 0 <= prerequisites.length <= numCourses * (numCourses - 1), pairs are distinct and a_i != b_i.",
+  "approaches": [
+    {
+      "label": "Optimal — Kahn's Algorithm (BFS Topological Sort)",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Because [a, b] requires b before a, direct edges as b -> a and count indegrees on a. Kahn's BFS emits courses as their prerequisites finish; return the order if all numCourses were scheduled, else [] for a cycle.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:\n        adj_list = [[] for _ in range(numCourses)]\n        indegrees = [0] * numCourses\n\n        # [course, prereq] means prereq -> course (must finish prereq first)\n        for course, prereq in prerequisites:\n            adj_list[prereq].append(course)\n            indegrees[course] += 1\n\n        queue = deque(i for i in range(numCourses) if indegrees[i] == 0)\n        order = []\n\n        while queue:\n            curr = queue.popleft()\n            order.append(curr)\n            for nxt in adj_list[curr]:\n                indegrees[nxt] -= 1\n                if indegrees[nxt] == 0:\n                    queue.append(nxt)\n\n        return order if len(order) == numCourses else []"
+    },
+    {
+      "label": "Alternative — DFS Post-Order + Cycle Detection",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Run 3-state DFS on edges prereq -> course: if a state-1 node is revisited, abort and return [] due to a cycle; otherwise append finished nodes in post-order and reverse at the end.",
+      "code": "class Solution:\n    def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:\n        adj_list = [[] for _ in range(numCourses)]\n        for course, prereq in prerequisites:\n            adj_list[prereq].append(course)\n\n        # 0 = unvisited, 1 = visiting (active path), 2 = done\n        state = [0] * numCourses\n        post_order = []\n\n        def dfs(node: int) -> bool:\n            state[node] = 1\n            for nxt in adj_list[node]:\n                if state[nxt] == 1:  # cycle detected\n                    return False\n                if state[nxt] == 0 and not dfs(nxt):\n                    return False\n            state[node] = 2\n            post_order.append(node)\n            return True\n\n        for i in range(numCourses):\n            if state[i] == 0 and not dfs(i):\n                return []\n\n        return post_order[::-1]  # reverse post-order = valid course order"
+    }
+  ],
+  "keyTakeaways": [
+    "Edge direction is critical here (unlike Course Schedule I): [a, b] requires edge b -> a (adj[b].append(a) and indegrees[a] += 1).",
+    "Reversing edges (a -> b) would produce the reverse completion order and fail validation.",
+    "Returning `order if len(order) == numCourses else []` handles both valid schedules and cyclic deadlocks in one check.",
+    "Time and space complexity are O(V + E) where V = numCourses and E = len(prerequisites)."
+  ],
+  "dryRun": "numCourses = 4, prerequisites = [[1,0], [2,0], [3,1], [3,2]]\nEdges (prereq -> course): 0->1, 0->2, 1->3, 2->3 | indegrees = [0, 1, 1, 2]\nInit queue = [0], order = []\nPop 0 -> order=[0], dec indeg[1]=0 (push 1), indeg[2]=0 (push 2) -> queue=[1, 2]\nPop 1 -> order=[0, 1], dec indeg[3]=1 -> queue=[2]\nPop 2 -> order=[0, 1, 2], dec indeg[3]=0 (push 3) -> queue=[3]\nPop 3 -> order=[0, 1, 2, 3] -> queue=[]\nlen(order) == 4 -> returns [0, 1, 2, 3]",
+  "edgeCases": [
+    "Single course with no prerequisites (numCourses = 1, prerequisites = []) -> returns [0].",
+    "Cycle present (e.g. [[1,0], [0,1]]) -> len(order) < numCourses -> returns [].",
+    "Independent courses with 0 prerequisites are still included in the output order."
+  ],
+  "pythonTips": [
+    "Double-check the pair semantics in LeetCode 210: [a, b] means b -> a, opposite of GFG's (u, v) meaning u -> v.",
+    "Using a conditional expression `return order if len(order) == numCourses else []` keeps the exit clean.",
+    "In the DFS variant, building edges as a -> b instead would skip the final `[::-1]` reversal, though b -> a + `[::-1]` keeps both approaches consistent."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "KsADe9oiK1A",
+  "part": 129,
+  "difficulty": "Easy",
+  "pattern": "DFS (Tree DP / Height Tracking)",
+  "quickSummary": "Compute the tree diameter in O(n) time by updating a global max of (left_height + right_height) while returning subtree height.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(h)",
+  "problemSummary": "Given the root of a binary tree, return the length (in edges) of the longest path between any two nodes, whether or not it passes through the root.\nExample: root = [1,2,3,4,5] -> 3 (path 4->2->1->3)\nConstraints: 1 <= nodes <= 10^4; -100 <= Node.val <= 100.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Postorder DFS",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(h)",
+      "intuition": "For every node, the longest path peaking at that node has left_height + right_height edges. Track the maximum across all nodes in one postorder pass while returning 1 + max(left_height, right_height) upward.",
+      "code": "class Solution:\n    def diameterOfBinaryTree(self, root: TreeNode | None) -> int:\n        diameter = 0\n\n        def height(node: TreeNode | None) -> int:\n            nonlocal diameter\n            if not node:\n                return 0\n\n            left_h = height(node.left)\n            right_h = height(node.right)\n\n            # Longest path passing through `node` uses left_h + right_h edges\n            diameter = max(diameter, left_h + right_h)\n            return 1 + max(left_h, right_h)\n\n        height(root)\n        return diameter"
+    },
+    {
+      "label": "Brute Force — Compute Heights at Every Node",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(h)",
+      "intuition": "At each node, separately compute the heights of its left and right subtrees, then recurse into left and right children to take the maximum.",
+      "code": "class Solution:\n    def diameterOfBinaryTree(self, root: TreeNode | None) -> int:\n        def get_height(node: TreeNode | None) -> int:\n            if not node:\n                return 0\n            return 1 + max(get_height(node.left), get_height(node.right))\n\n        if not root:\n            return 0\n\n        through_root = get_height(root.left) + get_height(root.right)\n        left_diam = self.diameterOfBinaryTree(root.left)\n        right_diam = self.diameterOfBinaryTree(root.right)\n        return max(through_root, left_diam, right_diam)"
+    }
+  ],
+  "keyTakeaways": [
+    "Diameter counts edges, not nodes: a path with left_h nodes on the left and right_h nodes on the right has left_h + right_h edges.",
+    "The longest path does not have to pass through the root; checking every node handles paths wholly inside a subtree.",
+    "Combining height calculation and diameter update eliminates the repeated subtree traversals of the O(n^2) brute force."
+  ],
+  "dryRun": "Tree: [1, 2, 3, 4, 5]\nheight(4) -> lh=0, rh=0 -> diameter=0 -> returns 1\nheight(5) -> lh=0, rh=0 -> diameter=0 -> returns 1\nheight(2) -> lh=1, rh=1 -> diameter=max(0, 1+1)=2 -> returns 1+max(1,1)=2\nheight(3) -> lh=0, rh=0 -> diameter=2 -> returns 1\nheight(1) -> lh=2, rh=1 -> diameter=max(2, 2+1)=3 -> returns 3\nFinal return: 3",
+  "edgeCases": [
+    "Single-node tree [1] -> lh=0, rh=0 -> diameter is 0 edges.",
+    "Longest path lies completely inside one subtree (does not pass through root) -> global max captures it at the subtree's LCA.",
+    "Skewed tree [1, 2, null, 3] -> diameter equals n - 1 edges."
+  ],
+  "pythonTips": [
+    "Prefer `nonlocal diameter` inside `diameterOfBinaryTree` (or reset `self.diameter = 0` inside the method) rather than a bare class attribute, so multiple calls on the same `Solution` instance never leak state.",
+    "Remember the return value of `height(node)` is in nodes (for parent edge counting), while `diameter` is updated in edges (`left_h + right_h`)."
+  ]
+}

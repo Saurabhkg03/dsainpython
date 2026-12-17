@@ -1,0 +1,43 @@
+{
+  "id": "yjso9jkYPbs",
+  "part": 56,
+  "difficulty": "Easy",
+  "pattern": "Depth Counter / Greedy Parsing",
+  "quickSummary": "Track nesting depth with a counter; skip '(' when depth becomes 1 and ')' when depth drops to 0 to strip outermost parentheses in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a valid parentheses string s, decompose it into primitive valid substrings (non-empty parts that cannot be split further) and remove the outermost '(' and ')' of every primitive.\nExample: s = \"(()())(())\" -> \"()()()\" (primitives: \"(()())\" + \"(())\").\nConstraints: 1 <= len(s) <= 10^5, s[i] in {'(', ')'}, s is guaranteed valid.",
+  "approaches": [
+    {
+      "label": "Optimal — Nesting Depth Counter",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n) for output (O(1) auxiliary)",
+      "intuition": "A primitive substring starts when nesting depth goes from 0 -> 1 and ends when depth returns from 1 -> 0. Only append characters when they sit at inner depth (> 1 after incrementing '(' or > 0 after decrementing ')').",
+      "code": "class Solution:\n    def removeOuterParentheses(self, s: str) -> str:\n        res = []  # Use a list to avoid O(n^2) string concatenation\n        depth = 0\n\n        for ch in s:\n            if ch == \"(\":\n                depth += 1\n                # Skip the outermost '(' that opens a primitive (depth == 1)\n                if depth > 1:\n                    res.append(ch)\n            else:\n                depth -= 1\n                # Skip the outermost ')' that closes a primitive (depth == 0)\n                if depth > 0:\n                    res.append(ch)\n\n        return \"\".join(res)\n"
+    },
+    {
+      "label": "Alternative — Explicit Stack",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Maintain a stack of active '(' brackets. Append '(' only if the stack was already non-empty before pushing, and append ')' only if the stack remains non-empty after popping.",
+      "code": "class Solution:\n    def removeOuterParentheses(self, s: str) -> str:\n        res = []\n        stack = []\n\n        for ch in s:\n            if ch == \"(\":\n                if stack:  # Not the outermost '(' of a primitive\n                    res.append(ch)\n                stack.append(ch)\n            else:\n                stack.pop()\n                if stack:  # Not the outermost ')' of a primitive\n                    res.append(ch)\n\n        return \"\".join(res)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Every primitive valid parentheses string opens at depth 0 -> 1 and closes at depth 1 -> 0.",
+    "Using an integer counter replaces an explicit stack and uses O(1) auxiliary space.",
+    "Build the result with a list and \"\".join(res) instead of repeated += for true O(n) runtime."
+  ],
+  "dryRun": "s = \"(()())(())\"\n'(' -> depth=1 (skip) -> '(' -> depth=2 (add '(') -> ')' -> depth=1 (add ')') -> '(' -> depth=2 (add '(') -> ')' -> depth=1 (add ')') -> ')' -> depth=0 (skip)\nNext primitive \"(())\": '(' -> depth=1 (skip) -> '(' -> depth=2 (add '(') -> ')' -> depth=1 (add ')') -> ')' -> depth=0 (skip)\nOutput: \"()()()\"",
+  "edgeCases": [
+    "Single minimal primitive s = \"()\" -> returns \"\".",
+    "Multiple consecutive minimal primitives s = \"()()\" -> returns \"\".",
+    "Deeply nested single primitive s = \"((()))\" -> returns \"(())\"."
+  ],
+  "pythonTips": [
+    "Prefer res.append(ch) + \"\".join(res) over result += ch inside a loop for guaranteed O(n) performance.",
+    "Because s is guaranteed valid, you never need to check if depth goes negative or if stack is empty before pop()."
+  ]
+}

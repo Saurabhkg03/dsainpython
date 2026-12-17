@@ -1,0 +1,44 @@
+{
+  "id": "IqCe1e6l6Jo",
+  "part": 101,
+  "difficulty": "Concept",
+  "pattern": "Python Collections / Deque",
+  "quickSummary": "Use collections.deque for O(1) append and pop at both ends instead of list.insert(0) or list.pop(0) which take O(n) due to shifting.",
+  "optimalTime": "O(1) per end op",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Understand Python's double-ended queue (`collections.deque`), backed internally by a doubly linked list of blocks so insertions and deletions at both head and tail run in O(1) time.\nExample: `dq = deque([10, 20]); dq.appendleft(5); dq.pop()` -> `20` popped, `dq` becomes `deque([5, 10])`.\nKey operations: `append(x)`, `appendleft(x)`, `pop()`, `popleft()`, plus `O(n)` `reverse()` and random indexing.",
+  "approaches": [
+    {
+      "label": "Core Operations — collections.deque (O(1) Both Ends)",
+      "isOptimal": true,
+      "timeComplexity": "O(1) for append/appendleft/pop/popleft",
+      "spaceComplexity": "O(n)",
+      "intuition": "Because deque tracks both head and tail pointers over a doubly linked structure, adding or removing from either end avoids element shifting completely.",
+      "code": "from collections import deque\n\n\ndef demo_deque_operations() -> list[int]:\n    dq = deque()  # Empty double-ended queue\n\n    # O(1) insertions at the right end (tail)\n    dq.append(100)\n    dq.append(200)\n    dq.append(300)  # deque([100, 200, 300])\n\n    # O(1) insertions at the left end (head)\n    dq.appendleft(1)   # deque([1, 100, 200, 300])\n    dq.appendleft(9)   # deque([9, 1, 100, 200, 300])\n\n    # O(1) removals from either end\n    right_val = dq.pop()      # Removes 300\n    left_val = dq.popleft()   # Removes 9\n\n    # Peek ends in O(1) without removing\n    front, back = dq[0], dq[-1]  # 1, 200\n    return [left_val, right_val, front, back, len(dq)]\n\n\nif __name__ == \"__main__\":\n    print(demo_deque_operations())  # [9, 300, 1, 200, 3]\n"
+    },
+    {
+      "label": "Queue & Bounded Window Patterns — deque vs list",
+      "isOptimal": false,
+      "timeComplexity": "O(n) total for n FIFO ops (vs O(n^2) with list.pop(0))",
+      "spaceComplexity": "O(n)",
+      "intuition": "Using `list.pop(0)` or `list.insert(0, x)` shifts every remaining item in O(n), degrading BFS or sliding-window loops to O(n^2); `deque` keeps each step O(1).",
+      "code": "from collections import deque\n\n\ndef bfs_level_order_template(adj: dict[int, list[int]], start: int) -> list[int]:\n    \"\"\"Standard FIFO queue usage with deque.popleft() in O(1).\"\"\"\n    visited = {start}\n    q = deque([start])\n    order = []\n\n    while q:\n        node = q.popleft()  # O(1) dequeue from front\n        order.append(node)\n        for nxt in adj.get(node, []):\n            if nxt not in visited:\n                visited.add(nxt)\n                q.append(nxt)  # O(1) enqueue at back\n    return order\n\n\ndef bounded_history_demo() -> list[int]:\n    # maxlen automatically evicts the opposite end in O(1) when full\n    recent = deque(maxlen=3)\n    for x in (10, 20, 30, 40):\n        recent.append(x)\n    return list(recent)  # [20, 30, 40]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "deque supports O(1) append, appendleft, pop, and popleft from both ends.",
+    "Python list is O(1) only at the right end; insert(0, x) and pop(0) are O(n) due to shifting.",
+    "Use deque for Queues (FIFO), BFS, Sliding Window Maximum (monotonic deque), and Stack/Queue simulations.",
+    "Methods like reverse(), remove(val), and middle indexing dq[i] still take O(n) time."
+  ],
+  "dryRun": "dq = deque() -> append(100), append(200), append(300) -> [100, 200, 300] -> appendleft(1) -> [1, 100, 200, 300] -> appendleft(9) -> [9, 1, 100, 200, 300] -> pop() returns 300 -> popleft() returns 9 -> remaining: [1, 100, 200].",
+  "edgeCases": [
+    "Calling pop() or popleft() on an empty deque raises IndexError — always check `if dq:` first.",
+    "Indexing ends `dq[0]` and `dq[-1]` is O(1), but indexing deep in the middle `dq[len(dq)//2]` is O(n).",
+    "In-place `dq.reverse()` or `dq.rotate(k)` mutates the deque and returns None."
+  ],
+  "pythonTips": [
+    "Always import via `from collections import deque` — avoid `queue.Queue` in DSA since it adds thread-locking overhead and lacks O(1) indexing.",
+    "Pass `maxlen=k` to `deque(maxlen=k)` when you need a fixed-size sliding buffer that auto-discards oldest elements."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "X8pZMsEIvJk",
+  "part": 19,
+  "difficulty": "Easy",
+  "pattern": "Sorting (In-Place Selection)",
+  "quickSummary": "Repeatedly find the minimum element in the unsorted suffix arr[i..n-1] and swap it into index i in O(n^2) time and O(1) space.",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an unsorted array arr of size n, sort arr in-place in increasing order using Selection Sort.\nExample: Input: arr = [4, 1, 3, 9, 7] -> Output: [1, 3, 4, 7, 9]\nConstraints: 1 <= n <= 10^3, Expected Time: O(n^2), Expected Space: O(1)",
+  "approaches": [
+    {
+      "label": "Optimal — In-Place Selection Sort (Ascending)",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Partition the array into a sorted prefix and unsorted suffix; scan the unsorted suffix to find the minimum index and swap it into position i.",
+      "code": "class Solution:\n    def selectionSort(self, arr: list[int]) -> list[int]:\n        n = len(arr)\n        for i in range(n - 1):\n            min_index = i\n            # Scan unsorted suffix [i + 1 .. n - 1] for the smallest element\n            for j in range(i + 1, n):\n                if arr[j] < arr[min_index]:\n                    min_index = j\n            # Swap minimum into the next sorted position\n            if min_index != i:\n                arr[i], arr[min_index] = arr[min_index], arr[i]\n        return arr"
+    },
+    {
+      "label": "Variant — Descending Order Selection Sort",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Flip the comparison to select the maximum element from the unsorted suffix at each step to sort in descending order.",
+      "code": "class Solution:\n    def selectionSortDescending(self, arr: list[int]) -> list[int]:\n        n = len(arr)\n        for i in range(n - 1):\n            max_index = i\n            # Pick the largest element in [i + 1 .. n - 1]\n            for j in range(i + 1, n):\n                if arr[j] > arr[max_index]:\n                    max_index = j\n            if max_index != i:\n                arr[i], arr[max_index] = arr[max_index], arr[i]\n        return arr"
+    }
+  ],
+  "keyTakeaways": [
+    "Maintains a sorted prefix [0..i-1] and unsorted suffix [i..n-1]; each outer iteration finalizes one element.",
+    "Total comparisons equal (n - 1) + (n - 2) + ... + 1 = n*(n - 1)/2, giving O(n^2) in best, average, and worst cases.",
+    "Performs at most n - 1 swaps total, making it preferable when memory writes are costly.",
+    "Sorts in-place with O(1) extra space, but is not stable because swapping across gaps can reorder equal elements."
+  ],
+  "dryRun": "arr = [4, 1, 3, 9, 7]\ni=0: min in [4,1,3,9,7] is 1 (idx 1) -> swap(0,1) -> [1, 4, 3, 9, 7]\ni=1: min in [4,3,9,7] is 3 (idx 2) -> swap(1,2) -> [1, 3, 4, 9, 7]\ni=2: min in [4,9,7] is 4 (idx 2) -> no swap -> [1, 3, 4, 9, 7]\ni=3: min in [9,7] is 7 (idx 4) -> swap(3,4) -> [1, 3, 4, 7, 9]",
+  "edgeCases": [
+    "Empty or single-element arrays ([], [5]) skip the outer loop cleanly and remain unchanged.",
+    "Already-sorted arrays still perform O(n^2) comparisons because Selection Sort has no early-exit check.",
+    "Duplicate elements (e.g., [3, 1, 3, 2]) sort to the correct values, though relative order of equals is not guaranteed."
+  ],
+  "pythonTips": [
+    "Use Python tuple unpacking (arr[i], arr[min_index] = arr[min_index], arr[i]) for a clean in-place swap.",
+    "Stopping the outer loop at range(n - 1) saves one redundant iteration since the last element is already in place."
+  ]
+}

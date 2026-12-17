@@ -1,0 +1,44 @@
+{
+  "id": "scW82V_e1FY",
+  "part": 186,
+  "difficulty": "Medium",
+  "pattern": "Dijkstra on Grid",
+  "quickSummary": "Use Dijkstra's min-heap tracking the max absolute height difference along the path to reach (m-1, n-1) with minimum effort.",
+  "optimalTime": "O(m * n * log(m * n))",
+  "optimalSpace": "O(m * n)",
+  "problemSummary": "Given an m x n grid `heights`, move 4-directionally from top-left (0, 0) to bottom-right (m - 1, n - 1). A path's effort is the maximum absolute height difference between any two consecutive cells along it; return the minimum possible effort.\nExample: heights = [[1,2,2],[3,8,2],[5,3,5]] -> 2 (via 1->2->2->2->5, max diff = 2)\nConstraints: 1 <= rows, cols <= 100; 1 <= heights[i][j] <= 10^6.",
+  "approaches": [
+    {
+      "label": "Optimal — Dijkstra's Algorithm on Grid",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n * log(m * n))",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Standard BFS counts steps and sum-Dijkstra minimizes total weight, whereas here path cost is max(edge_weights). Replacing addition with max(current_effort, abs_diff) preserves non-decreasing path costs, so the first time Dijkstra pops (m - 1, n - 1) its effort is guaranteed optimal.",
+      "code": "import heapq\n\n\nclass Solution:\n    def minimumEffortPath(self, heights: list[list[int]]) -> int:\n        rows, cols = len(heights), len(heights[0])\n        # Best known minimum-maximum effort to reach each cell\n        effort = [[float(\"inf\")] * cols for _ in range(rows)]\n        effort[0][0] = 0\n\n        # Min-heap entries: (effort_so_far, row, col)\n        pq = [(0, 0, 0)]\n        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))\n\n        while pq:\n            eff, r, c = heapq.heappop(pq)\n            # Early exit: Dijkstra pops destination at its true minimum effort\n            if r == rows - 1 and c == cols - 1:\n                return eff\n            # Skip outdated heap entries\n            if eff > effort[r][c]:\n                continue\n\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols:\n                    step_gap = abs(heights[nr][nc] - heights[r][c])\n                    new_eff = max(eff, step_gap)\n                    if new_eff < effort[nr][nc]:\n                        effort[nr][nc] = new_eff\n                        heapq.heappush(pq, (new_eff, nr, nc))\n\n        return 0\n"
+    },
+    {
+      "label": "Alternative — Binary Search on Effort + BFS",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n * log(maxHeight))",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Reachability is monotonic in allowed effort: if a path exists with max step <= mid, any larger threshold also works. Binary search the answer in [0, max_h - min_h] and verify reachability with BFS.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def minimumEffortPath(self, heights: list[list[int]]) -> int:\n        rows, cols = len(heights), len(heights[0])\n\n        def can_reach(limit: int) -> bool:\n            visited = [[False] * cols for _ in range(rows)]\n            visited[0][0] = True\n            q = deque([(0, 0)])\n            while q:\n                r, c = q.popleft()\n                if r == rows - 1 and c == cols - 1:\n                    return True\n                for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):\n                    nr, nc = r + dr, c + dc\n                    if (\n                        0 <= nr < rows\n                        and 0 <= nc < cols\n                        and not visited[nr][nc]\n                        and abs(heights[nr][nc] - heights[r][c]) <= limit\n                    ):\n                        visited[nr][nc] = True\n                        q.append((nr, nc))\n            return False\n\n        flat_min = min(min(row) for row in heights)\n        flat_max = max(max(row) for row in heights)\n        lo, hi = 0, flat_max - flat_min\n        ans = hi\n\n        while lo <= hi:\n            mid = (lo + hi) // 2\n            if can_reach(mid):\n                ans = mid\n                hi = mid - 1\n            else:\n                lo = mid + 1\n        return ans\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Whenever a problem asks to 'minimize the maximum edge weight along a path', adapt Dijkstra with new_cost = max(curr_cost, edge_cost).",
+    "Dijkstra's greedy property holds because max(eff, step_gap) >= eff is monotonically non-decreasing (since step_gap >= 0).",
+    "You can return immediately as soon as (rows - 1, cols - 1) is popped from the min-heap.",
+    "Standard unweighted BFS fails because fewer steps can have huge height jumps, and sum-Dijkstra minimizes total difference instead of peak difference."
+  ],
+  "dryRun": "heights = [[1,2,2],[3,8,2],[5,3,5]]\nInit: effort[0][0] = 0, pq = [(0,0,0)]\nPop (0,0,0) -> neighbors: (0,1) gap=|2-1|=1, (1,0) gap=|3-1|=2 -> push (1,0,1), (2,1,0)\nPop (1,0,1) -> neighbors: (0,2) max(1,|2-2|)=1, (1,1) max(1,|8-2|)=6 -> push (1,0,2), (6,1,1)\nPop (1,0,2) -> neighbor (1,2) max(1,|2-2|)=1 -> push (1,1,2)\nPop (1,1,2) -> neighbors: (2,2) max(1,|5-2|)=3, (1,1) max(1,|8-2|)=6 -> push (3,2,2)\nPop (2,1,0) -> neighbor (2,0) max(2,|5-3|)=2 -> push (2,2,0)\nPop (2,2,0) -> neighbor (2,1) max(2,|3-5|)=2 -> push (2,2,1)\nPop (2,2,1) -> neighbor (2,2) max(2,|5-3|)=2 < 3 -> update effort[2][2]=2, push (2,2,2)\nPop (2,2,2) -> destination reached -> return 2.",
+  "edgeCases": [
+    "1x1 grid (rows = 1, cols = 1): start equals destination, pops (0, 0, 0) and returns 0 immediately.",
+    "All cells have identical height: every step_gap is 0, answer is 0.",
+    "Grid with 1 row or 1 column: only one straight path exists, effort is the max adjacent difference."
+  ],
+  "pythonTips": [
+    "Store tuples (effort, r, c) in heapq rather than lists; tuples are slightly faster and use less memory.",
+    "Guard pops with `if eff > effort[r][c]: continue` to skip stale entries pushed before a cell's effort improved."
+  ]
+}

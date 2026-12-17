@@ -1,0 +1,45 @@
+{
+  "id": "Vy_6A0ZSunU",
+  "part": 87,
+  "difficulty": "Medium",
+  "pattern": "Recursion & Backtracking",
+  "quickSummary": "Find all subsequences summing to K using pick/not-pick backtracking, pruning branches when running sum exceeds K (for positives).",
+  "optimalTime": "O(n * 2^n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an integer array `arr` and target `k`, find all subsequences whose elements sum to `k` while preserving original relative order.\nExample: Input: `arr = [1, 2, 3], k = 3` -> Output: `[[1, 2], [3]]`.\nConstraints: `arr` contains positive integers (in the standard variant); empty subsequence sums to 0.",
+  "approaches": [
+    {
+      "label": "Optimal — Backtracking with Sum Pruning (Positive Integers)",
+      "isOptimal": true,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Track `total` alongside the current `subset`. When `total == k`, record `subset.copy()` and stop; if `total > k` (valid when all elements are positive), prune immediately before recursing deeper.",
+      "code": "from typing import List\n\n\nclass Solution:\n    def subsequencesSumK(self, arr: List[int], k: int) -> List[List[int]]:\n        result: List[List[int]] = []\n        subset: List[int] = []\n\n        def backtrack(index: int, total: int) -> None:\n            if total == k:\n                result.append(subset.copy())\n                return\n            if total > k or index >= len(arr):\n                return\n\n            # Choice 1: Include arr[index]\n            subset.append(arr[index])\n            backtrack(index + 1, total + arr[index])\n            subset.pop()  # Backtrack\n\n            # Choice 2: Exclude arr[index]\n            backtrack(index + 1, total)\n\n        backtrack(0, 0)\n        return result\n"
+    },
+    {
+      "label": "General Backtracking (Handles Zeros & Negatives)",
+      "isOptimal": false,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "When `arr` can contain `0` or negative integers, `total > k` cannot be pruned and `total == k` must only be recorded at `index == len(arr)` so trailing zeros or cancelling negatives are not missed.",
+      "code": "from typing import List\n\n\nclass Solution:\n    def subsequencesSumK(self, arr: List[int], k: int) -> List[List[int]]:\n        result: List[List[int]] = []\n        subset: List[int] = []\n\n        def backtrack(index: int, total: int) -> None:\n            if index == len(arr):\n                if total == k:\n                    result.append(subset.copy())\n                return\n\n            # Choice 1: Include arr[index]\n            subset.append(arr[index])\n            backtrack(index + 1, total + arr[index])\n            subset.pop()\n\n            # Choice 2: Exclude arr[index]\n            backtrack(index + 1, total)\n\n        backtrack(0, 0)\n        return result\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Pass `total + arr[index]` as a parameter rather than mutating a shared sum variable—Python integers are immutable so no manual subtraction is needed on backtrack.",
+    "Pruning with `total > k` and returning early at `total == k` only holds when all elements are strictly positive (`arr[i] > 0`).",
+    "If zeros or negative numbers exist in `arr`, delay the `total == k` check until `index == len(arr)`.",
+    "Worst-case time remains O(n * 2^n) (e.g., when `k` is larger than the sum of all elements), with O(n) call-stack space."
+  ],
+  "dryRun": "arr = [1, 2, 3], k = 3\nbacktrack(0, 0): subset=[]\n  -> pick 1: subset=[1], backtrack(1, 1)\n    -> pick 2: subset=[1,2], backtrack(2, 3) -> total==3 -> append [1,2], return\n    -> pop 2, skip 2: subset=[1], backtrack(2, 1)\n      -> pick 3: subset=[1,3], backtrack(3, 4) -> total>3 -> prune\n      -> pop 3, skip 3: subset=[1], backtrack(3, 1) -> index==3 -> return\n  -> pop 1, skip 1: subset=[], backtrack(1, 0)\n    -> pick 2 -> [2, 3] pruned (5>3), [2] fails\n    -> skip 2 -> pick 3 -> total==3 -> append [3], skip 3 -> fails\nResult: [[1, 2], [3]]",
+  "edgeCases": [
+    "No valid subsequence (e.g., `arr = [1, 2, 3], k = 7`) -> returns `[]` after exploring all branches.",
+    "Target `k = 0` with positive numbers -> early `if total == k` returns `[[]]` immediately (the empty subsequence).",
+    "Array containing `0`s (e.g., `[1, 2, 0], k = 3`) -> early `total == k` return misses `[1, 2, 0]`; use the general variant without early return."
+  ],
+  "pythonTips": [
+    "Avoid module-level globals (`nums`, `k`, `result`) like in rough scripts; wrap `backtrack` inside a `Solution` method so multiple test cases stay isolated.",
+    "Passing `total + arr[index]` by value eliminates `Sum -= arr[index]` bookkeeping on the exclude branch.",
+    "Always copy `subset.copy()` before appending to `result`."
+  ]
+}

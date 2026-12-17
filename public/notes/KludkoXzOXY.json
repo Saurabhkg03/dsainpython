@@ -1,0 +1,42 @@
+{
+  "id": "KludkoXzOXY",
+  "part": 192,
+  "difficulty": "Medium",
+  "pattern": "All-Pairs Shortest Path (Floyd-Warshall)",
+  "quickSummary": "Compute all-pairs shortest paths via Floyd-Warshall, then count cities within distanceThreshold for each city and pick the smallest count (tie-breaking by largest index).",
+  "optimalTime": "O(n^3)",
+  "optimalSpace": "O(n^2)",
+  "problemSummary": "Given n cities, bidirectional weighted edges `[u, v, w]`, and `distanceThreshold`, return the city with the fewest reachable cities at distance <= `distanceThreshold`. Break ties by returning the city with the greatest index.\nExample: n = 4, edges = [[0,1,3],[1,2,1],[1,3,4],[2,3,1]], threshold = 4 -> 3\nConstraints: 2 <= n <= 100, 1 <= weight, threshold <= 10^4.",
+  "approaches": [
+    {
+      "label": "Optimal — Floyd-Warshall + Tie-Breaking Scan",
+      "isOptimal": true,
+      "timeComplexity": "O(n^3)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Since `n <= 100`, O(n^3) (~10^6 ops) is super fast and clean. Build the symmetric distance matrix, run Floyd-Warshall, then scan `city` from `0` to `n - 1` using `<=` so larger city indices automatically win ties.",
+      "code": "from typing import List\n\nclass Solution:\n    def findTheCity(self, n: int, edges: List[List[int]], distanceThreshold: int) -> int:\n        INF = float(\"inf\")\n        dist = [[INF] * n for _ in range(n)]\n\n        for i in range(n):\n            dist[i][i] = 0\n\n        # Undirected graph: populate both directions\n        for u, v, w in edges:\n            dist[u][v] = w\n            dist[v][u] = w\n\n        # All-pairs shortest paths\n        for via in range(n):\n            for i in range(n):\n                if dist[i][via] == INF:\n                    continue\n                for j in range(n):\n                    if dist[i][via] + dist[via][j] < dist[i][j]:\n                        dist[i][j] = dist[i][via] + dist[via][j]\n\n        min_reachable = n + 1\n        best_city = -1\n\n        for i in range(n):\n            reachable = sum(1 for j in range(n) if dist[i][j] <= distanceThreshold)\n            # Use '<=' so a tie picks the city with the greater index\n            if reachable <= min_reachable:\n                min_reachable = reachable\n                best_city = i\n\n        return best_city\n"
+    },
+    {
+      "label": "Alternative — Dijkstra from Every City",
+      "isOptimal": false,
+      "timeComplexity": "O(n * (n + E) log n)",
+      "spaceComplexity": "O(n + E)",
+      "intuition": "Since all edge weights are positive, you can also run Dijkstra starting from each city `0..n-1` and count how many distances are `<= distanceThreshold`.",
+      "code": "import heapq\nfrom typing import List\n\nclass Solution:\n    def findTheCity(self, n: int, edges: List[List[int]], distanceThreshold: int) -> int:\n        adj = [[] for _ in range(n)]\n        for u, v, w in edges:\n            adj[u].append((v, w))\n            adj[v].append((u, w))\n\n        INF = float(\"inf\")\n        min_reachable = n + 1\n        best_city = -1\n\n        for src in range(n):\n            dist = [INF] * n\n            dist[src] = 0\n            pq = [(0, src)]\n            while pq:\n                d, u = heapq.heappop(pq)\n                if d > dist[u]:\n                    continue\n                for v, w in adj[u]:\n                    if d + w < dist[v]:\n                        dist[v] = d + w\n                        heapq.heappush(pq, (dist[v], v))\n\n            reachable = sum(1 for d in dist if d <= distanceThreshold)\n            if reachable <= min_reachable:\n                min_reachable = reachable\n                best_city = src\n\n        return best_city\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Using `<=` instead of `<` when updating `min_reachable` handles the 'greatest city number on ties' rule automatically.",
+    "Counting `dist[i][i] = 0 <= distanceThreshold` adds 1 equally to every city, so relative comparison is unchanged (or you can filter `i != j`).",
+    "`n <= 100` is the classic hint that O(n^3) Floyd-Warshall is intended."
+  ],
+  "dryRun": "n=4, threshold=4:\ndist[0] = [0, 3, 4, 5] -> reachable within 4: {0, 1, 2} (count 3)\ndist[1] = [3, 0, 1, 2] -> count 4\ndist[2] = [4, 1, 0, 1] -> count 4\ndist[3] = [5, 2, 1, 0] -> {1, 2, 3} (count 3)\nTie between city 0 (3) and city 3 (3) -> '<=' picks city 3.",
+  "edgeCases": [
+    "Disconnected cities: `dist[i][j] = inf`, excluded by `<= distanceThreshold`.",
+    "Tie between multiple cities: loop runs `0 -> n-1` with `<=`, so highest index wins.",
+    "All edges exceed `distanceThreshold`: every city reaches only itself -> returns `n - 1`."
+  ],
+  "pythonTips": [
+    "`float('inf')` avoids choosing an arbitrary large constant that might accidentally be smaller than a multi-hop sum."
+  ]
+}

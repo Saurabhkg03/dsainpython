@@ -1,0 +1,52 @@
+{
+  "id": "Z6TwNJJ9OoQ",
+  "part": 25,
+  "difficulty": "Easy",
+  "pattern": "Array Traversal",
+  "quickSummary": "Track first and second extrema in one pass: when a new extremum appears, demote the old one to second before updating.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an array 'a' of 'n' distinct non-negative integers (n >= 2), return [second_largest, second_smallest] without sorting.\nInput: n = 5, a = [1, 2, 3, 4, 5] -> Output: [4, 2]\nConstraints: 2 <= n <= 10^5, 0 <= a[i] <= 10^9.",
+  "approaches": [
+    {
+      "label": "Optimal — Single Pass Extrema Tracking",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Maintain four sentinels (small, second_small, large, second_large). When an element beats the primary extremum, shift the old primary into second before updating primary; otherwise check if it strictly improves the second extremum while staying distinct from the primary.",
+      "code": "from typing import List\n\n\ndef getSecondOrderElements(n: int, a: List[int]) -> List[int]:\n    small = float(\"inf\")\n    second_small = float(\"inf\")\n    large = float(\"-inf\")\n    second_large = float(\"-inf\")\n\n    for x in a:\n        # Update smallest and second smallest\n        if x < small:\n            second_small = small\n            small = x\n        elif x < second_small and x != small:\n            second_small = x\n\n        # Update largest and second largest\n        if x > large:\n            second_large = large\n            large = x\n        elif x > second_large and x != large:\n            second_large = x\n\n    return [int(second_large), int(second_small)]\n"
+    },
+    {
+      "label": "Better — Two Passes",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Pass 1 finds the absolute minimum and maximum; Pass 2 finds the closest candidates to them that are not equal to small or large.",
+      "code": "from typing import List\n\n\ndef getSecondOrderElements(n: int, a: List[int]) -> List[int]:\n    small = float(\"inf\")\n    second_small = float(\"inf\")\n    large = float(\"-inf\")\n    second_large = float(\"-inf\")\n\n    # Pass 1: find absolute min and max\n    for x in a:\n        small = min(small, x)\n        large = max(large, x)\n\n    # Pass 2: find best distinct runner-ups\n    for x in a:\n        if x < second_small and x != small:\n            second_small = x\n        if x > second_large and x != large:\n            second_large = x\n\n    return [int(second_large), int(second_small)]\n"
+    },
+    {
+      "label": "Brute Force — Sorting (Disallowed by 'Without Sorting' Constraint)",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Sort a copy of the array in ascending order; for distinct elements, the second largest is at index -2 and second smallest is at index 1.",
+      "code": "from typing import List\n\n\ndef getSecondOrderElements(n: int, a: List[int]) -> List[int]:\n    # Sorting violates the 'without sorting' constraint and costs O(n log n)\n    arr = sorted(a)\n    second_small = arr[1]\n    second_large = arr[-2]\n\n    # Guard for arrays that might contain duplicates\n    for i in range(n - 2, -1, -1):\n        if arr[i] != arr[-1]:\n            second_large = arr[i]\n            break\n    for i in range(1, n):\n        if arr[i] != arr[0]:\n            second_small = arr[i]\n            break\n\n    return [second_large, second_small]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always demote the old extremum first (second_large = large) BEFORE overwriting large = x, otherwise the previous maximum is lost.",
+    "The `and x != large` (and `x != small`) guard prevents duplicates of the max/min from polluting the second-order answer.",
+    "Two-pass O(2n) is conceptually simpler, while one-pass O(n) reads the array only once using the exact same O(1) space."
+  ],
+  "dryRun": "a = [9, 7] (n = 2)\nx=9: small=9, second_small=inf | large=9, second_large=-inf\nx=7: 7 < small(9) -> second_small=9, small=7\n     7 > large(9) False; 7 > second_large(-inf) and 7 != 9 -> second_large=7\nReturn [7, 9]",
+  "edgeCases": [
+    "Array of size 2 like [9, 7]: the smaller element becomes both small and second_large, so both if-blocks must run independently.",
+    "Duplicate maximums like [5, 5, 3] (in general second-largest variants): `x != large` ensures second_large becomes 3 rather than 5.",
+    "All elements identical [4, 4, 4]: second_large remains -inf (often handled by returning -1 on GFG variants when no distinct second largest exists)."
+  ],
+  "pythonTips": [
+    "Initialize sentinels with float('inf') and float('-inf') instead of arbitrary constants like -1 or 10**9 so negative inputs work too.",
+    "Notice the two if/elif blocks (one for min, one for max) are separate — do NOT chain them with elif, or a single element in a 2-element array won't update both sides.",
+    "Cast or ensure integer return when needed, though x updates replace float('inf') with actual int elements from the array."
+  ]
+}

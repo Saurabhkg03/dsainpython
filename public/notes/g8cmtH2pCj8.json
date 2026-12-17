@@ -1,0 +1,52 @@
+{
+  "id": "g8cmtH2pCj8",
+  "part": 131,
+  "difficulty": "Medium",
+  "pattern": "BFS + Horizontal Distance",
+  "quickSummary": "Run level-order BFS tracking each node's horizontal distance (HD), keeping the first node seen per HD and reading from min_hd to max_hd.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given the root of a binary tree, return its top view: the nodes visible when looking from above, ordered from leftmost to rightmost.\nIf multiple nodes share the same horizontal distance (HD), only the topmost (closest to root) node is included.\nExample: root = [1, 2, 3, null, 4, null, null, null, 5] -> [2, 1, 3] (or [10, 20, 30, 40, 60, 90, 100] -> [40, 20, 10, 30, 100]).\nConstraints: 1 <= N <= 10^5, 1 <= node.data <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — BFS + Min/Max HD Bounds",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "BFS guarantees nodes are visited top-to-bottom level by level, so the first node encountered at any horizontal distance (HD) is always the topmost one. Tracking min_hd and max_hd avoids sorting the keys at the end, achieving true O(n) time.",
+      "code": "from collections import deque\n\n\n# class Node:\n#     def __init__(self, val):\n#         self.data = val\n#         self.left = None\n#         self.right = None\nclass Solution:\n    def topView(self, root):\n        if not root:\n            return []\n\n        hd_map = {}\n        min_hd = max_hd = 0\n        q = deque([(root, 0)])  # (node, horizontal_distance)\n\n        while q:\n            node, hd = q.popleft()\n\n            # Only record the first (topmost) node seen at this HD\n            if hd not in hd_map:\n                hd_map[hd] = node.data\n                min_hd = min(min_hd, hd)\n                max_hd = max(max_hd, hd)\n\n            if node.left:\n                q.append((node.left, hd - 1))\n            if node.right:\n                q.append((node.right, hd + 1))\n\n        return [hd_map[hd] for hd in range(min_hd, max_hd + 1)]"
+    },
+    {
+      "label": "Video Approach — BFS + Sorted HD Keys",
+      "isOptimal": false,
+      "timeComplexity": "O(n log k)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Identical level-order BFS with a dictionary mapping HD to the first visited node, then sorting the k unique HD keys to collect the answer left-to-right.",
+      "code": "from collections import deque\n\n\n# class Node:\n#     def __init__(self, val):\n#         self.data = val\n#         self.left = None\n#         self.right = None\nclass Solution:\n    def topView(self, root):\n        if not root:\n            return []\n\n        hd_map = {}\n        q = deque([(root, 0)])\n\n        while q:\n            node, hd = q.popleft()\n\n            # Store only the first occurrence for each vertical line\n            if hd not in hd_map:\n                hd_map[hd] = node.data\n\n            if node.left:\n                q.append((node.left, hd - 1))\n            if node.right:\n                q.append((node.right, hd + 1))\n\n        # Sort vertical lines from leftmost (smallest HD) to rightmost\n        return [hd_map[key] for key in sorted(hd_map.keys())]"
+    },
+    {
+      "label": "Alternative — DFS with Depth Tracking",
+      "isOptimal": false,
+      "timeComplexity": "O(n log k)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Plain DFS can hit a deeper node before a shallower one on the same HD, so you must also store depth and overwrite only when a strictly smaller depth is found.",
+      "code": "# class Node:\n#     def __init__(self, val):\n#         self.data = val\n#         self.left = None\n#         self.right = None\nclass Solution:\n    def topView(self, root):\n        if not root:\n            return []\n\n        # hd -> (depth, node_data)\n        hd_map = {}\n\n        def dfs(node, hd, depth):\n            if not node:\n                return\n            if hd not in hd_map or depth < hd_map[hd][0]:\n                hd_map[hd] = (depth, node.data)\n            dfs(node.left, hd - 1, depth + 1)\n            dfs(node.right, hd + 1, depth + 1)\n\n        dfs(root, 0, 0)\n        return [hd_map[hd][1] for hd in sorted(hd_map)]"
+    }
+  ],
+  "keyTakeaways": [
+    "Assign root HD = 0; left child gets HD - 1 and right child gets HD + 1.",
+    "BFS visits shallower levels before deeper ones, so the first node seen per HD is guaranteed to be topmost.",
+    "Tracking min_hd and max_hd lets you iterate range(min_hd, max_hd + 1) in O(n) instead of sorting keys in O(k log k).",
+    "DFS requires tracking (depth, val) because a deep branch on the left can reach an HD before a shallower right-branch node."
+  ],
+  "dryRun": "Tree: 1 (root) -> left 2 (right 4 -> right 5 -> right 6), right 3\nStart: q = [(1, 0)], hd_map = {}, min_hd = 0, max_hd = 0\nPop (1, 0) -> hd_map[0] = 1, push (2, -1), (3, 1)\nPop (2, -1) -> hd_map[-1] = 2, min_hd = -1, push (4, 0)\nPop (3, 1) -> hd_map[1] = 3, max_hd = 1\nPop (4, 0) -> 0 already in hd_map (skip), push (5, 1)\nPop (5, 1) -> 1 already in hd_map (skip), push (6, 2)\nPop (6, 2) -> hd_map[2] = 6, max_hd = 2\nRange -1..2 -> [hd_map[-1], hd_map[0], hd_map[1], hd_map[2]] = [2, 1, 3, 6]",
+  "edgeCases": [
+    "Empty tree (root is None) -> return [].",
+    "Single-node tree -> return [root.data].",
+    "Deep right-leaning chain from left subtree wrapping back into positive HDs (e.g., node 6 at HD +2) must still appear if no shallower node sits at that HD."
+  ],
+  "pythonTips": [
+    "Always use collections.deque with popleft() for O(1) BFS queue pops; list.pop(0) is O(n).",
+    "GFG tree nodes store their value in node.data, whereas LeetCode uses node.val."
+  ]
+}

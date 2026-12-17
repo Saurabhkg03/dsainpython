@@ -1,0 +1,45 @@
+{
+  "id": "8BqjZR-1jdg",
+  "part": 91,
+  "difficulty": "Medium",
+  "pattern": "Backtracking",
+  "quickSummary": "Generate all valid combinations of n parenthesis pairs via backtracking, adding '(' while open < n and ')' only while close < open.",
+  "optimalTime": "O(4^n / sqrt(n))",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given n pairs of parentheses, return all combinations of well-formed (balanced) parentheses of length 2n.\nExample: Input: n = 3 -> Output: [\"((()))\", \"(()())\", \"(())()\", \"()(())\", \"()()()\"]\nConstraints: 1 <= n <= 8",
+  "approaches": [
+    {
+      "label": "Optimal — Backtracking (Open & Close Counts)",
+      "isOptimal": true,
+      "timeComplexity": "O(4^n / sqrt(n))",
+      "spaceComplexity": "O(n)",
+      "intuition": "Track counts of placed '(' and ')': we can always place '(' if open_cnt < n, and we can only place ')' if close_cnt < open_cnt so prefixes stay balanced.",
+      "code": "class Solution:\n    def generateParenthesis(self, n: int) -> list[str]:\n        result: list[str] = []\n        path: list[str] = []\n\n        def backtrack(open_cnt: int, close_cnt: int) -> None:\n            # Every path reaching length 2n is guaranteed valid\n            if len(path) == 2 * n:\n                result.append(\"\".join(path))\n                return\n\n            if open_cnt < n:\n                path.append(\"(\")\n                backtrack(open_cnt + 1, close_cnt)\n                path.pop()\n\n            # Only close when an unmatched '(' exists\n            if close_cnt < open_cnt:\n                path.append(\")\")\n                backtrack(open_cnt, close_cnt + 1)\n                path.pop()\n\n        backtrack(0, 0)\n        return result"
+    },
+    {
+      "label": "Alternative — Balance Counter Array (Video Approach)",
+      "isOptimal": false,
+      "timeComplexity": "O(4^n / sqrt(n))",
+      "spaceComplexity": "O(n)",
+      "intuition": "Fill a fixed-size 2n character array index by index while tracking unmatched opening brackets (total); prune immediately if total < 0 or total > n.",
+      "code": "class Solution:\n    def solve(self, index: int, total: int, brackets: list[str], result: list[str]) -> None:\n        if index >= len(brackets):\n            if total == 0:  # All opening brackets matched\n                result.append(\"\".join(brackets))\n            return\n\n        # Prune invalid states: too many unmatched '(' or extra ')'\n        if total > len(brackets) // 2 or total < 0:\n            return\n\n        brackets[index] = \"(\"\n        self.solve(index + 1, total + 1, brackets, result)\n\n        brackets[index] = \")\"\n        self.solve(index + 1, total - 1, brackets, result)\n\n    def generateParenthesis(self, n: int) -> list[str]:\n        brackets = [\"\"] * (2 * n)\n        result: list[str] = []\n        self.solve(0, 0, brackets, result)\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "A parenthesis string is valid iff every prefix has open_cnt >= close_cnt and the final string has open_cnt == close_cnt == n.",
+    "The number of valid outputs is the n-th Catalan number C_n = (1 / (n + 1)) * C(2n, n), which grows as O(4^n / n^(3/2)) and O(4^n / sqrt(n)) including string join.",
+    "Tracking open_cnt and close_cnt avoids exploring dead-end prefixes like '(((' when n = 2 (where balance <= n still allows uncloseable leaves).",
+    "Auxiliary recursion stack + buffer space is O(2n) = O(n), excluding the output list."
+  ],
+  "dryRun": "n = 2 -> backtrack(0, 0), path=[] -> +'(' -> (1, 0) ['('] -> +'(' -> (2, 0) ['(','('] -> +')' -> (2, 1) ['(','(',')'] -> +')' -> (2, 2) len=4 -> save \"(())\" -> pop to ['('] -> +')' -> (1, 1) ['(',')'] -> +'(' -> (2, 1) ['(',')','('] -> +')' -> (2, 2) len=4 -> save \"()()\" -> Result: [\"(())\", \"()()\"]",
+  "edgeCases": [
+    "n = 1: returns [\"()\"] (smallest valid input under constraints).",
+    "Prefix starting with ')': blocked immediately because close_cnt (0) is not < open_cnt (0), or total becomes -1.",
+    "All-open prefix of length > n: blocked by open_cnt < n (or total > n) so invalid strings are never emitted."
+  ],
+  "pythonTips": [
+    "Mutate a shared list `path` with `.append()` / `.pop()` and call `\"\".join(path)` at leaves instead of string concatenation (`s + \"(\"`), avoiding O(n) intermediate string allocations on every recursive step.",
+    "In the fixed-size `brackets` array approach, overwriting `brackets[index]` for choice 2 replaces choice 1 automatically without an explicit `pop()`.",
+    "Use Python 3.9+ built-in `list[str]` type hints instead of `typing.List[str]` to avoid missing-import errors outside LeetCode."
+  ]
+}

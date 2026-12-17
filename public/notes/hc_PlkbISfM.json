@@ -1,0 +1,41 @@
+{
+  "id": "hc_PlkbISfM",
+  "part": 214,
+  "difficulty": "Hard",
+  "pattern": "Subset Sum DP (Last Row Inspection)",
+  "quickSummary": "Run Subset Sum DP up to total_sum // 2; every True entry s1 in the final DP row gives a valid partition difference |total_sum - 2 * s1|.",
+  "optimalTime": "O(n * total_sum)",
+  "optimalSpace": "O(total_sum)",
+  "problemSummary": "Given an array `arr` of non-negative integers, partition it into two subsets S1 and S2 such that `|sum(S1) - sum(S2)|` is minimized, and return that minimum difference.\nExample: arr = [1, 6, 11, 5] -> 1 (|{1, 5, 6} - {11}| = |12 - 11| = 1)\nConstraints: Non-negative integers.",
+  "approaches": [
+    {
+      "label": "Optimal — 1D Rolling Subset Sum DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * total)",
+      "spaceComplexity": "O(total)",
+      "intuition": "The final DP row tells us EVERY achievable subset sum `s1` in `[0..total]`. The other subset automatically has sum `s2 = total - s1`, so the difference is `|s1 - s2| = total - 2 * s1` (checking `s1 <= total // 2`).",
+      "code": "class Solution:\n    def minDifference(self, arr):\n        total = sum(arr)\n        half = total // 2\n\n        # dp[s] = True if some subset sums to s\n        dp = [False] * (half + 1)\n        dp[0] = True\n\n        for num in arr:\n            for s in range(half, num - 1, -1):\n                if dp[s - num]:\n                    dp[s] = True\n\n        # Largest achievable s1 <= total // 2 minimizes (total - 2 * s1)\n        for s1 in range(half, -1, -1):\n            if dp[s1]:\n                return total - 2 * s1\n\n        return total\n"
+    },
+    {
+      "label": "Tabulation — Full 2D Subset Sum Table",
+      "isOptimal": false,
+      "timeComplexity": "O(n * total)",
+      "spaceComplexity": "O(n * total)",
+      "intuition": "Fill `dp[i][t]` for all `t` from `0` to `total`, then sweep the last row `dp[n - 1][s1]` to minimize `|(total - s1) - s1|`.",
+      "code": "class Solution:\n    def minDifference(self, arr):\n        n = len(arr)\n        total = sum(arr)\n        dp = [[False] * (total + 1) for _ in range(n)]\n\n        for i in range(n):\n            dp[i][0] = True\n        if arr[0] <= total:\n            dp[0][arr[0]] = True\n\n        for i in range(1, n):\n            for t in range(1, total + 1):\n                not_pick = dp[i - 1][t]\n                pick = dp[i - 1][t - arr[i]] if arr[i] <= t else False\n                dp[i][t] = pick or not_pick\n\n        min_diff = total\n        for s1 in range(total // 2 + 1):\n            if dp[n - 1][s1]:\n                min_diff = min(min_diff, total - 2 * s1)\n        return min_diff\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The last row of Subset Sum DP is a goldmine: it answers ALL subset sums simultaneously, not just one target.",
+    "We only need to compute DP up to `total // 2` and walk downward from `total // 2` to `0` — the very first `True` index gives the minimum difference!",
+    "If negative numbers exist (like LeetCode 2035), Subset Sum DP doesn't apply directly; Meet-in-the-Middle is needed instead."
+  ],
+  "dryRun": "arr = [1, 6, 11, 5] -> total = 23, half = 11\nAchievable sums <= 11: {0, 1, 5, 6, 7, 11}\nScan downward from 11: dp[11] is True!\nReturn 23 - 2*11 = 1",
+  "edgeCases": [
+    "Single element (`[5]`): `half = 2`, only `dp[0]` is True -> returns `5 - 0 = 5`.",
+    "Equal partition possible (`[1, 5, 11, 5]`): `dp[11]` is True -> returns `22 - 22 = 0`."
+  ],
+  "pythonTips": [
+    "Scanning `range(half, -1, -1)` and returning on the first hit cuts the post-DP scan short."
+  ]
+}

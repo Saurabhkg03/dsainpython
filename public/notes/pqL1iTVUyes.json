@@ -1,0 +1,49 @@
+{
+  "id": "pqL1iTVUyes",
+  "part": 217,
+  "difficulty": "Medium",
+  "pattern": "0/1 Knapsack DP",
+  "quickSummary": "For each item, choose max(val[i] + dp[w - wt[i]], dp[w]); iterate capacity backwards in a single 1D array for O(W) space.",
+  "optimalTime": "O(n * W)",
+  "optimalSpace": "O(W)",
+  "problemSummary": "Given `val[]` and `wt[]` for n items and knapsack capacity `W`, maximize total value without exceeding capacity `W` (each item can be taken 0 or 1 time).\nExample: W = 4, val = [1, 2, 3], wt = [4, 5, 1] -> 3\nConstraints: 1 <= n, W <= 1000.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Array 1D Space-Optimized DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * W)",
+      "spaceComplexity": "O(W)",
+      "intuition": "Because `curr[w]` only reads `prev[w]` and `prev[w - wt[i]]` (strictly to the left), updating `dp[w]` from right-to-left (`W` down to `wt[i]`) ensures we only ever read values from the previous item.",
+      "code": "class Solution:\n    def knapsack(self, W, val, wt):\n        dp = [0] * (W + 1)\n\n        for i in range(len(wt)):\n            weight_i = wt[i]\n            value_i = val[i]\n            # Iterate capacity backwards so each item is used at most once\n            for cap in range(W, weight_i - 1, -1):\n                dp[cap] = max(dp[cap], value_i + dp[cap - weight_i])\n\n        return dp[W]\n"
+    },
+    {
+      "label": "Tabulation — Bottom-Up 2D DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n * W)",
+      "spaceComplexity": "O(n * W)",
+      "intuition": "Use `dp[i][w]` = max value using items `0..i` with capacity `w`, initializing row `0` with `val[0]` wherever `wt[0] <= w`.",
+      "code": "class Solution:\n    def knapsack(self, W, val, wt):\n        n = len(wt)\n        dp = [[0] * (W + 1) for _ in range(n)]\n\n        for w in range(wt[0], W + 1):\n            dp[0][w] = val[0]\n\n        for i in range(1, n):\n            for w in range(W + 1):\n                not_pick = dp[i - 1][w]\n                pick = (val[i] + dp[i - 1][w - wt[i]]) if wt[i] <= w else 0\n                dp[i][w] = max(pick, not_pick)\n\n        return dp[n - 1][W]\n"
+    },
+    {
+      "label": "Memoization — Top-Down Recursion + DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n * W)",
+      "spaceComplexity": "O(n * W)",
+      "intuition": "Recurse `(index, capacity)` from `n - 1` down to `0`, caching states in `dp[index][capacity]`.",
+      "code": "class Solution:\n    def knapsack(self, W, val, wt):\n        n = len(wt)\n        dp = [[-1] * (W + 1) for _ in range(n)]\n\n        def solve(i: int, cap: int) -> int:\n            if i == 0:\n                return val[0] if wt[0] <= cap else 0\n            if dp[i][cap] != -1:\n                return dp[i][cap]\n\n            not_pick = solve(i - 1, cap)\n            pick = (val[i] + solve(i - 1, cap - wt[i])) if wt[i] <= cap else 0\n            dp[i][cap] = max(pick, not_pick)\n            return dp[i][cap]\n\n        return solve(n - 1, W)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Left-to-right capacity loop = Unbounded Knapsack (item can repeat); right-to-left (`W` down to `wt[i]`) = 0/1 Knapsack (item used once).",
+    "Greedy by `val/wt` ratio fails for 0/1 Knapsack because items cannot be split fractionally.",
+    "Initializing `dp = [0] * (W + 1)` automatically covers `cap == 0` and items heavier than `W`."
+  ],
+  "dryRun": "W = 5, val = [10, 40, 30, 50], wt = [5, 4, 2, 3]\nInit: dp = [0, 0, 0, 0, 0, 0]\ni=0 (w=5,v=10): dp[5]=10\ni=1 (w=4,v=40): dp[5]=40, dp[4]=40\ni=2 (w=2,v=30): dp[5]=40, dp[4]=40, dp[3]=30, dp[2]=30\ni=3 (w=3,v=50): dp[5]=max(40, 50+dp[2]=80)=80\nReturn 80",
+  "edgeCases": [
+    "Every item heavier than `W`: `range(W, weight_i - 1, -1)` is empty -> returns `0`.",
+    "Capacity `W == 0`: returns `0`."
+  ],
+  "pythonTips": [
+    "Using `for cap in range(W, wt[i] - 1, -1)` eliminates the `if wt[i] <= cap` check inside the inner loop."
+  ]
+}

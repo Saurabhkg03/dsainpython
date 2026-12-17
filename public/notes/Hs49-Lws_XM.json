@@ -1,0 +1,44 @@
+{
+  "id": "Hs49-Lws_XM",
+  "part": 52,
+  "difficulty": "Medium",
+  "pattern": "Binary Search (Lower & Upper Bound)",
+  "quickSummary": "Count occurrences in a sorted array in O(log n) time using upper_bound(target) - lower_bound(target).",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted array `arr[]` (possibly with duplicates) and `target`, return how many times `target` appears in `arr[]`.\nExample: `arr = [1, 1, 2, 2, 2, 2, 3], target = 2` -> `4`; `target = 4` -> `0`.\nConstraints: `1 <= len(arr) <= 10^6`, `1 <= arr[i], target <= 10^6`, expected `O(log n)` time and `O(1)` space.",
+  "approaches": [
+    {
+      "label": "Optimal — Lower Bound & Upper Bound Binary Search",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Find `lb`, the first index where `arr[i] >= target` (default `-1`), and `ub`, the first index where `arr[i] > target` (default `n`). If `lb == -1` or `arr[lb] != target`, `target` is absent (count `0`); otherwise all indices `[lb, ub - 1]` equal `target`, so return `ub - lb`.",
+      "code": "class Solution:\n    def _lower_bound(self, arr: list[int], target: int) -> int:\n        n = len(arr)\n        low, high = 0, n - 1\n        lb = -1                   # Remains -1 if all elements < target\n        while low <= high:\n            mid = (low + high) // 2\n            if arr[mid] >= target:\n                lb = mid\n                high = mid - 1    # Look for an earlier index >= target\n            else:\n                low = mid + 1\n        return lb\n\n    def _upper_bound(self, arr: list[int], target: int) -> int:\n        n = len(arr)\n        low, high = 0, n - 1\n        ub = n                    # Defaults to n when all elements <= target\n        while low <= high:\n            mid = (low + high) // 2\n            if arr[mid] > target:\n                ub = mid\n                high = mid - 1    # Look for an earlier index > target\n            else:\n                low = mid + 1\n        return ub\n\n    def countFreq(self, arr: list[int], target: int) -> int:\n        lb = self._lower_bound(arr, target)\n        if lb == -1 or arr[lb] != target:\n            return 0              # Target does not exist in arr\n        ub = self._upper_bound(arr, target)\n        return ub - lb\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Iterate through every element in `arr` and increment a counter whenever `val == target`.",
+      "code": "class Solution:\n    def countFreq(self, arr: list[int], target: int) -> int:\n        count = 0\n        for val in arr:\n            if val == target:\n                count += 1\n        return count\n"
+    }
+  ],
+  "keyTakeaways": [
+    "`upper_bound` MUST default to `n` (not `-1`) so that when `target` is the maximum element at the end of the array, `ub - lb` still computes the exact count (e.g., `16 - 13 = 3`).",
+    "Check both `lb == -1` AND `arr[lb] != target` before calling `_upper_bound`, because `_lower_bound` returns the first element `>= target` even when `target` itself is missing.",
+    "This directly generalizes First & Last Occurrence: `last = ub - 1`, `count = (last - first + 1) = ub - lb`."
+  ],
+  "dryRun": "arr = [8, 9, 10, 12, 12, 12], target = 12 (n = 6)\n_lower_bound: mid=2 (10 < 12) -> low=3 | mid=4 (12 >= 12) -> lb=4, high=3 | mid=3 (12 >= 12) -> lb=3, high=2 -> returns lb=3.\narr[3] == 12 (exists).\n_upper_bound: ub starts at 6; mid=2 (10 <= 12) -> low=3 | mid=4 (12 <= 12) -> low=5 | mid=5 (12 <= 12) -> low=6 -> loop ends -> returns ub=6.\nCount = ub - lb = 6 - 3 = 3.",
+  "edgeCases": [
+    "`target` is at the very end of the array (e.g. `[8, 9, 12, 12]`): `ub` stays `n = 4`, giving `4 - 2 = 2`.",
+    "`target` falls between two values (e.g. `[1, 3, 5], target = 2`): `lb` lands on index `1` (`arr[1] = 3 != 2`), early-returns `0`.",
+    "`target` is larger than every element: `lb` stays `-1`, early-returns `0`.",
+    "Single-element array `[5]` with `target = 5`: `lb = 0, ub = 1` -> `1`."
+  ],
+  "pythonTips": [
+    "Avoid `arr.count(target)` in interviews: it performs an `O(n)` linear scan and times out or fails complexity expectations for `n <= 10^6`.",
+    "With `bisect`, `bisect_right(arr, target) - bisect_left(arr, target)` works in one line without separate empty/missing checks (both return the same insertion point when absent)."
+  ]
+}

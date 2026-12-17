@@ -1,0 +1,35 @@
+{
+  "id": "apupPCFcwi4",
+  "part": 78,
+  "difficulty": "Medium",
+  "pattern": "Doubly Linked List Pointer Rewiring",
+  "quickSummary": "Traverse the doubly linked list and unlink every node matching k by stitching its prev and next neighbors together while updating head if needed.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a doubly linked list (DLL) and a key x, delete all nodes whose data equals x and return the updated head.\nExample: 2 <-> 2 <-> 10 <-> 8 <-> 4 <-> 2 <-> 5 <-> 2, x = 2 -> 10 <-> 8 <-> 4 <-> 5\nConstraints: 1 <= Number of Nodes <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Neighbor Stitching",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "For each node matching `x`, directly connect `curr.prev.next = curr.next` (or advance `head` if `curr` is the head) and `curr.next.prev = curr.prev`. Because `curr` still holds `curr.next`, we can move to the next node safely even after unlinking `curr`.",
+      "code": "class Solution:\n    def deleteAllOccurOfX(self, head, x):\n        curr = head\n\n        while curr is not None:\n            next_node = curr.next  # Save next pointer before unlinking curr\n\n            if curr.data == x:\n                # If deleting the head node, shift head forward\n                if curr == head:\n                    head = next_node\n\n                # Stitch previous node to next node\n                if curr.prev is not None:\n                    curr.prev.next = next_node\n\n                # Stitch next node back to previous node\n                if next_node is not None:\n                    next_node.prev = curr.prev\n\n            curr = next_node\n\n        return head\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Save `next_node = curr.next` before modifying any links so traversal never loses the rest of the list.",
+    "Do NOT advance a separate `previous` pointer to a deleted node — using `curr.prev` directly avoids stale `previous` bugs on consecutive matches like `2 <-> 2 <-> 10`.",
+    "Whenever the head node matches `x`, `head` must move to `next_node` AND `next_node.prev` becomes `None` (since `curr.prev` was `None`)."
+  ],
+  "dryRun": "head = 2 <-> 2 <-> 10 <-> 2, x = 2\ncurr=2 (first): curr==head -> head=2nd(2); next_node.prev = None\ncurr=2 (second): curr==head -> head=10; 10.prev = None\ncurr=10: 10 != 2 -> keep\ncurr=2 (last): 10.next = None\nResult: 10",
+  "edgeCases": [
+    "All nodes equal `x` (e.g. `2 <-> 2`, `x = 2`): `head` advances to `None` and returns `None`.",
+    "Consecutive matching nodes at the start or middle: `curr.prev` is already updated to the last kept node.",
+    "Key `x` does not exist in list: no pointers change, returns original `head`."
+  ],
+  "pythonTips": [
+    "In GFG DLL problems, node fields are named `data`, `next`, and `prev` (unlike LeetCode's `val`).",
+    "Using `curr.prev` directly instead of maintaining a separate `prev` variable eliminates a classic bug when multiple consecutive nodes are deleted."
+  ]
+}

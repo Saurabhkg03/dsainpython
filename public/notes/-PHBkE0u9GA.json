@@ -1,0 +1,51 @@
+{
+  "id": "-PHBkE0u9GA",
+  "part": 145,
+  "difficulty": "Medium",
+  "pattern": "BST Binary Search Navigation",
+  "quickSummary": "Find inorder predecessor and successor in a BST in O(h) time and O(1) space via iterative bound tracking.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a BST root and a key, find its inorder successor (smallest node with value > key) and inorder predecessor (largest node with value < key), returning None if none exists.\nExample: BST inorder [1, 2, 4, 5, 6, 7, 8, 9, 10, 11], key = 9 -> Predecessor = 8, Successor = 10.\nConstraints: 1 <= nodes <= 10^4, target O(h) time and O(1) space.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative BST Bound Search (Predecessor & Successor)",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "For successor, whenever curr.val > key, curr is a valid candidate so record it and go left for a tighter value; otherwise go right. Symmetrically for predecessor, record curr whenever curr.val < key and go right.",
+      "code": "from __future__ import annotations\n\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left: TreeNode | None = None, right: TreeNode | None = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\nclass Solution:\n    def inorderSuccessor(self, root: TreeNode | None, p: TreeNode | int) -> TreeNode | None:\n        key = p.val if isinstance(p, TreeNode) else p\n        succ: TreeNode | None = None\n        curr = root\n\n        while curr is not None:\n            if curr.val > key:\n                # curr is a valid successor; try finding a smaller one on the left\n                succ = curr\n                curr = curr.left\n            else:\n                curr = curr.right\n\n        return succ\n\n    def inorderPredecessor(self, root: TreeNode | None, p: TreeNode | int) -> TreeNode | None:\n        key = p.val if isinstance(p, TreeNode) else p\n        pred: TreeNode | None = None\n        curr = root\n\n        while curr is not None:\n            if curr.val < key:\n                # curr is a valid predecessor; try finding a larger one on the right\n                pred = curr\n                curr = curr.right\n            else:\n                curr = curr.left\n\n        return pred\n\n    def findPreSuc(self, root: TreeNode | None, key: int) -> tuple[TreeNode | None, TreeNode | None]:\n        return self.inorderPredecessor(root, key), self.inorderSuccessor(root, key)\n"
+    },
+    {
+      "label": "Better — Morris Inorder Early Exit",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Perform Morris Inorder Traversal in O(1) space: since nodes arrive in sorted order, the last node with val < key is the predecessor and the first node with val > key is the successor.",
+      "code": "from __future__ import annotations\n\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left: TreeNode | None = None, right: TreeNode | None = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\nclass Solution:\n    def findPreSuc(self, root: TreeNode | None, key: int) -> tuple[TreeNode | None, TreeNode | None]:\n        pred: TreeNode | None = None\n        succ: TreeNode | None = None\n        curr = root\n\n        while curr is not None:\n            if curr.left is None:\n                if curr.val < key:\n                    pred = curr\n                elif curr.val > key and succ is None:\n                    succ = curr\n                curr = curr.right\n            else:\n                rm = curr.left\n                while rm.right is not None and rm.right is not curr:\n                    rm = rm.right\n                if rm.right is None:\n                    rm.right = curr\n                    curr = curr.left\n                else:\n                    rm.right = None\n                    if curr.val < key:\n                        pred = curr\n                    elif curr.val > key and succ is None:\n                        succ = curr\n                    curr = curr.right\n\n        return pred, succ\n"
+    },
+    {
+      "label": "Brute Force — Inorder Traversal + List Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Collect all BST nodes into a sorted list via inorder DFS, then scan the list to pick the largest node < key and smallest node > key.",
+      "code": "from __future__ import annotations\n\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left: TreeNode | None = None, right: TreeNode | None = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\nclass Solution:\n    def findPreSuc(self, root: TreeNode | None, key: int) -> tuple[TreeNode | None, TreeNode | None]:\n        nodes: list[TreeNode] = []\n\n        def inorder(node: TreeNode | None) -> None:\n            if node is None:\n                return\n            inorder(node.left)\n            nodes.append(node)\n            inorder(node.right)\n\n        inorder(root)\n        pred: TreeNode | None = None\n        succ: TreeNode | None = None\n        for node in nodes:\n            if node.val < key:\n                pred = node\n            elif node.val > key and succ is None:\n                succ = node\n        return pred, succ\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Successor seeks the tightest upper bound (curr.val > key -> save & go left); predecessor seeks the tightest lower bound (curr.val < key -> save & go right).",
+    "Comparisons must be strict (> and <): when curr.val == key, move right for successor and left for predecessor.",
+    "Iterative bound search works even when key does not exist in the BST and uses strictly O(1) space."
+  ],
+  "dryRun": "BST root=6 (left=3->right=5->left=4, right=8), key=4 for Successor:\n1. curr=6 > 4 -> succ=6, move left to curr=3\n2. curr=3 <= 4 -> move right to curr=5\n3. curr=5 > 4 -> succ=5, move left to curr=4\n4. curr=4 <= 4 -> move right to None -> return succ=5",
+  "edgeCases": [
+    "Key is the maximum node in the BST -> inorderSuccessor returns None.",
+    "Key is the minimum node in the BST -> inorderPredecessor returns None.",
+    "Key is absent from the BST -> still returns the closest smaller and larger nodes around key."
+  ],
+  "pythonTips": [
+    "Normalize `p` via `p.val if isinstance(p, TreeNode) else p` so the same function handles both LeetCode's `TreeNode` parameter and GFG's `int` key.",
+    "Avoid stopping on `curr.val == key` prematurely without stepping right (for successor) or left (for predecessor) unless you separately find the subtree extremum."
+  ]
+}

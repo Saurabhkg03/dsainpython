@@ -1,0 +1,44 @@
+{
+  "id": "H52p90uVUGA",
+  "part": 24,
+  "difficulty": "Easy",
+  "pattern": "Array Traversal",
+  "quickSummary": "Scan the array once while tracking the running maximum (initialized to arr[0] or -inf) for O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array arr[] (may contain positive, zero, or negative numbers), find and return the largest element.\nInput: arr = [1, 8, 7, 56, 90] -> Output: 90\nConstraints: 1 <= len(arr) <= 10^6, 0 <= arr[i] <= 10^6 (solution also handles negatives).",
+  "approaches": [
+    {
+      "label": "Optimal — Single Pass Scan",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Initialize largest with arr[0] (or float('-inf')) and scan each element once; whenever an element exceeds largest, update largest.",
+      "code": "class Solution:\n    def largest(self, arr: list[int]) -> int:\n        # Initialize with the first element (alternatively float(\"-inf\"))\n        max_num = arr[0]\n\n        for num in arr:\n            if num > max_num:\n                max_num = num\n\n        return max_num\n"
+    },
+    {
+      "label": "Brute Force — Sort and Pick Last",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Sorting places elements in non-decreasing order, so the maximum value sits at the final index arr[-1].",
+      "code": "class Solution:\n    def largest(self, arr: list[int]) -> int:\n        # Sorting takes O(n log n) and mutates the input list\n        arr.sort()\n        return arr[-1]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Never initialize max_num = 0 because if all elements are negative (e.g. [-10, -3, -5]), 0 would wrongly be returned as the largest.",
+    "Using arr[0] or float('-inf') as the initial value handles negative, zero, and positive integers uniformly.",
+    "Sorting solves the problem in O(n log n) and mutates the array, whereas a single linear scan achieves the optimal O(n) time and O(1) space."
+  ],
+  "dryRun": "arr = [55, 32, -97, 99, 3, 67]\ninit max_num = 55 (or -inf -> 55 on first item)\nnum=32: 32 > 55 False -> max_num=55\nnum=-97: -97 > 55 False -> max_num=55\nnum=99: 99 > 55 True -> max_num=99\nnum=3: 3 > 99 False -> max_num=99\nnum=67: 67 > 99 False -> max_num=99\nReturn 99",
+  "edgeCases": [
+    "All negative numbers [-5, -1, -99]: initializing to arr[0] or float('-inf') returns -1 instead of 0.",
+    "Single-element array [10]: max_num starts at 10 and returns 10.",
+    "All identical elements [5, 5, 5, 5]: > comparison never triggers updates, returning 5."
+  ],
+  "pythonTips": [
+    "float('-inf') represents negative infinity in Python and is smaller than every finite integer or float.",
+    "In real Python code (outside interviews asking for the loop logic), built-in max(arr) runs in C and is faster than a pure Python for-loop, though both are O(n).",
+    "Iterating directly (`for num in arr`) is cleaner and faster than indexing (`for i in range(len(arr))`) when you don't need the index."
+  ]
+}

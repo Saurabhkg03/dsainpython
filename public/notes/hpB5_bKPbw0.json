@@ -1,0 +1,37 @@
+{
+  "id": "hpB5_bKPbw0",
+  "part": 95,
+  "difficulty": "Medium",
+  "pattern": "Backtracking (Bounded Depth + Pruning)",
+  "quickSummary": "Find k unique digits from 1-9 summing to n using ascending start-index backtracking with early pruning when running sum exceeds n or length hits k.",
+  "optimalTime": "O(C(9, k) * k)",
+  "optimalSpace": "O(k)",
+  "problemSummary": "Find all valid combinations of `k` distinct numbers from `1` through `9` that sum to `n`.\nExample: Input: k = 3, n = 9 -> Output: [[1,2,6], [1,3,5], [2,3,4]]\nConstraints: 2 <= k <= 9, 1 <= n <= 60",
+  "approaches": [
+    {
+      "label": "Optimal — Ascending Backtracking with Early Pruning",
+      "isOptimal": true,
+      "timeComplexity": "O(C(9, k) * k)",
+      "spaceComplexity": "O(k)",
+      "intuition": "Pick digits strictly in ascending order from `last` to `9` so each digit is used once and no duplicate combinations occur; stop immediately when `len(nums) == k` or `curr_sum + i > n`.",
+      "code": "class Solution:\n    def func(self, target: int, curr_sum: int, last: int, nums: list[int], k: int, ans: list[list[int]]) -> None:\n        if len(nums) == k:\n            if curr_sum == target:\n                ans.append(nums.copy())\n            return\n\n        # Try digits from last..9 in ascending order to prevent duplicate combinations\n        for i in range(last, 10):\n            # Since i only increases, larger digits will also exceed target\n            if curr_sum + i > target:\n                break\n            nums.append(i)\n            self.func(target, curr_sum + i, i + 1, nums, k, ans)\n            nums.pop()\n\n    def combinationSum3(self, k: int, n: int) -> list[list[int]]:\n        ans: list[list[int]] = []\n        self.func(n, 0, 1, [], k, ans)\n        return ans"
+    }
+  ],
+  "keyTakeaways": [
+    "Passing `last = i + 1` enforces strictly increasing digits (`1..9`), guaranteeing each digit is used at most once and preventing permutations like `[1,2,4]` vs `[2,1,4]`.",
+    "Checking `len(nums) == k` immediately returns even if `curr_sum != target`, avoiding useless deeper calls of length `k + 1`.",
+    "Breaking on `curr_sum + i > target` inside `range(last, 10)` prunes all remaining larger digits in O(1).",
+    "Since the pool is fixed at 9 digits, the search space is bounded by `C(9, k) <= 126`, making runtime and `O(k)` stack space tiny."
+  ],
+  "dryRun": "k=3, n=7 -> func(7, sum=0, last=1, nums=[]) -> i=1: nums=[1], sum=1 -> i=2: nums=[1,2], sum=3 -> i=3: nums=[1,2,3], sum=6, len=3!=7 (return) -> i=4: nums=[1,2,4], sum=7, len=3 -> save [1,2,4] -> i=5: 3+5=8 > 7 break -> back to [1], i=3: [1,3] sum=4 -> i=4: 4+4=8 > 7 break -> ... -> Result: [[1,2,4]]",
+  "edgeCases": [
+    "Minimum possible sum of k distinct digits `1+2+...+k > n` (e.g., k=4, n=1 -> min sum 10 > 1): returns `[]`.",
+    "Maximum possible sum of k distinct digits `9+8+...+(10-k) < n` (e.g., k=3, n=30 -> max sum 24 < 30): returns `[]`.",
+    "k = 9, n = 45: only one valid combination `[1,2,3,4,5,6,7,8,9]`."
+  ],
+  "pythonTips": [
+    "`range(last, 10)` stops at `9` because Python's `range` upper bound is exclusive—a common off-by-one bug is writing `range(last, 9)` and missing `9`.",
+    "Avoid naming a variable `sum` in Python since it shadows the built-in `sum()` function; use `curr_sum` or `total` instead.",
+    "You can also prune loop upper bounds using remaining slots `need = k - len(nums)`: `range(last, 10 - need + 1)` skips trailing iterations that cannot possibly provide `need` digits."
+  ]
+}

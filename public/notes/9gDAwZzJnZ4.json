@@ -1,0 +1,33 @@
+{
+  "id": "9gDAwZzJnZ4",
+  "part": 228,
+  "difficulty": "Medium",
+  "pattern": "Trie with Frequency Counters",
+  "quickSummary": "Store `end_count` and `prefix_count` on every TrieNode; increment during insert, decrement during erase, and read directly in O(L).",
+  "optimalTime": "O(L) per op",
+  "optimalSpace": "O(total chars)",
+  "problemSummary": "Implement Trie II supporting `insert(word)`, `countWordsEqualTo(word)`, `countWordsStartingWith(prefix)`, and `erase(word)` (deleting one occurrence).\nExample: insert(\"apple\") x2 -> countWordsEqualTo(\"apple\")=2, countWordsStartingWith(\"app\")=2 -> erase(\"apple\") -> both become 1.\nConstraints: `erase(word)` is only called on words currently in the Trie.",
+  "approaches": [
+    {
+      "label": "Optimal — TrieNode with end_count & prefix_count",
+      "isOptimal": true,
+      "timeComplexity": "O(L) per operation",
+      "spaceComplexity": "O(total characters)",
+      "intuition": "Replace boolean `is_end` with integer `end_count` (words ending here) and add `prefix_count` (words passing through here). Every character step in `insert` increments `prefix_count` and marks `end_count += 1` at the end; `erase` does the exact reverse (`-= 1`).",
+      "code": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.prefix_count = 0  # Number of inserted words sharing this prefix\n        self.end_count = 0     # Number of inserted words ending at this node\n\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word: str) -> None:\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n            node.prefix_count += 1\n        node.end_count += 1\n\n    def countWordsEqualTo(self, word: str) -> int:\n        node = self._find_node(word)\n        return node.end_count if node else 0\n\n    def countWordsStartingWith(self, prefix: str) -> int:\n        node = self._find_node(prefix)\n        return node.prefix_count if node else 0\n\n    def erase(self, word: str) -> None:\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                return\n            node = node.children[ch]\n            node.prefix_count -= 1\n        node.end_count -= 1\n\n    def _find_node(self, text: str):\n        node = self.root\n        for ch in text:\n            if ch not in node.children:\n                return None\n            node = node.children[ch]\n        return node\n"
+    }
+  ],
+  "keyTakeaways": [
+    "`prefix_count` lets `countWordsStartingWith` run in O(L) without DFS-summing the whole subtree!",
+    "If `erase` might drop `prefix_count` to 0 and you want to reclaim memory, you can prune child links where `child.prefix_count == 0`.",
+    "Always move `node = node.children[ch]` BEFORE updating `node.prefix_count` so counts live on the child representing `ch`, not on `root`."
+  ],
+  "dryRun": "insert(\"apple\"): a(p=1), p(p=1), p(p=1), l(p=1), e(p=1, end=1)\ninsert(\"apple\"): a(p=2), p(p=2), p(p=2), l(p=2), e(p=2, end=2)\ncountWordsStartingWith(\"app\") -> 2\nerase(\"apple\"): decrements each p to 1 and e.end to 1\ncountWordsEqualTo(\"apple\") -> 1",
+  "edgeCases": [
+    "Querying a word/prefix not in Trie: `_find_node` returns `None`, safely returning `0`.",
+    "Multiple identical insertions then single `erase`: counts decrement by 1, not deleted completely."
+  ],
+  "pythonTips": [
+    "Don't forget exact method camelCase names required by Coding Ninjas / Naukri: `countWordsEqualTo` and `countWordsStartingWith`."
+  ]
+}

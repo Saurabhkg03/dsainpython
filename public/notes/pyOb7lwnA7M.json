@@ -1,0 +1,51 @@
+{
+  "id": "pyOb7lwnA7M",
+  "part": 63,
+  "difficulty": "Medium",
+  "pattern": "Hash Map + Bucket Sort",
+  "quickSummary": "Count character frequencies in a hash map, group characters into frequency buckets, and join from highest bucket to lowest in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a string `s`, sort its characters in decreasing order of frequency (grouping identical characters together; ties may appear in any order).\nExample: `s = \"tree\"` -> `\"eert\"` (or `\"eetr\"`).\nConstraints: `1 <= len(s) <= 5 * 10^5`, `s` contains uppercase/lowercase English letters and digits.",
+  "approaches": [
+    {
+      "label": "Optimal — Hash Map + Bucket Sort",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "A character's frequency is at most `len(s)`. After counting frequencies with a hash map, place each character into `buckets[freq]` and iterate buckets from `len(s)` down to `1` to build the result without any `O(k log k)` sort.",
+      "code": "from collections import Counter\n\n\nclass Solution:\n    def frequencySort(self, s: str) -> str:\n        counts = Counter(s)\n        # Bucket index = frequency (1..len(s))\n        buckets = [[] for _ in range(len(s) + 1)]\n        for ch, freq in counts.items():\n            buckets[freq].append(ch)\n\n        parts = []\n        for freq in range(len(s), 0, -1):\n            for ch in buckets[freq]:\n                parts.append(ch * freq)\n        return \"\".join(parts)"
+    },
+    {
+      "label": "Better — Hash Map + Sorting",
+      "isOptimal": false,
+      "timeComplexity": "O(n + k log k)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Count character frequencies in a dictionary, sort `(ch, freq)` pairs in descending order of frequency (`key=lambda x: x[1], reverse=True`), and join `ch * freq` for each pair.",
+      "code": "class Solution:\n    def frequencySort(self, s: str) -> str:\n        freq_map = {}\n        for ch in s:\n            freq_map[ch] = freq_map.get(ch, 0) + 1\n\n        # Sort unique characters by frequency descending\n        # For ASCII tie-breaking variant, use key=lambda x: (-x[1], x[0])\n        sorted_items = sorted(freq_map.items(), key=lambda x: x[1], reverse=True)\n        return \"\".join(ch * freq for ch, freq in sorted_items)"
+    },
+    {
+      "label": "Alternative — Hash Map + Max-Heap",
+      "isOptimal": false,
+      "timeComplexity": "O(n + k log k)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Count frequencies in a hash map, push `(-freq, ch)` tuples into a min-heap (simulating a max-heap), and pop elements one by one to append `ch * freq`.",
+      "code": "import heapq\nfrom collections import Counter\n\n\nclass Solution:\n    def frequencySort(self, s: str) -> str:\n        counts = Counter(s)\n        # Negate frequency because heapq is a min-heap\n        max_heap = [(-freq, ch) for ch, freq in counts.items()]\n        heapq.heapify(max_heap)\n\n        parts = []\n        while max_heap:\n            neg_freq, ch = heapq.heappop(max_heap)\n            parts.append(ch * (-neg_freq))\n        return \"\".join(parts)"
+    }
+  ],
+  "keyTakeaways": [
+    "Counting frequencies reduces the problem from `n` characters to `k` unique characters (`k <= 62` for alphanumeric ASCII).",
+    "Bucket sort eliminates the `k log k` sorting step by indexing directly by frequency in `1..n`.",
+    "For variants that require breaking frequency ties by ascending ASCII order, sort with `key=lambda x: (-x[1], x[0])`."
+  ],
+  "dryRun": "s = \"tree\"\n-> counts = {'t': 1, 'r': 1, 'e': 2}\n-> buckets: [ [], ['t', 'r'], ['e'], [], [] ]\n-> iterate freq = 4..1:\n   freq=2 -> append 'ee'\n   freq=1 -> append 't', 'r'\n-> \"\".join(parts) -> \"eetr\"",
+  "edgeCases": [
+    "Case sensitivity (`'A'` and `'a'` are distinct characters, e.g. `\"Aabb\"` -> `\"bbAa\"`).",
+    "Digits mixed with letters (e.g. `\"2a554442f544asfasssffffasss\"`).",
+    "All characters unique (frequency 1 for every character) or all characters identical (`\"aaaa\"`)."
+  ],
+  "pythonTips": [
+    "Use `\"\".join(parts)` instead of repeated `result += ch * freq` in a loop—repeated string concatenation can degrade to `O(n^2)` when `k` is large.",
+    "Negating the numeric key (`-x[1]`) inside `lambda x: (-x[1], x[0])` lets you sort descending on frequency and ascending on character in a single pass."
+  ]
+}

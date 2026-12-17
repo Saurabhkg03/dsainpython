@@ -1,0 +1,52 @@
+{
+  "id": "8BZDEeY-yUc",
+  "part": 106,
+  "difficulty": "Medium",
+  "pattern": "Stack Design",
+  "quickSummary": "Augment each stack entry with the running minimum so push, pop, top, and getMin all execute in O(1) time.",
+  "optimalTime": "O(1) per op",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Design a MinStack supporting push(value), pop(), top(), and getMin(), all in O(1) time complexity.\nExample: push(-2) -> push(0) -> push(-3) -> getMin()=-3 -> pop() -> top()=0 -> getMin()=-2.\nConstraints: -2^31 <= val <= 2^31 - 1; up to 3 * 10^4 calls; pop, top, and getMin are called on non-empty stacks.",
+  "approaches": [
+    {
+      "label": "Optimal — Single Stack of (value, min_so_far) Pairs",
+      "isOptimal": true,
+      "timeComplexity": "O(1) per operation",
+      "spaceComplexity": "O(n)",
+      "intuition": "Instead of storing raw integers, store a pair (val, min_so_far) at each stack level so every state remembers the minimum element beneath and including itself.",
+      "code": "class MinStack:\n    def __init__(self):\n        # Each entry stores (value, minimum_at_or_below_this_level)\n        self.stack: list[tuple[int, int]] = []\n\n    def push(self, value: int) -> None:\n        if not self.stack:\n            self.stack.append((value, value))\n        else:\n            curr_min = self.stack[-1][1]\n            self.stack.append((value, min(value, curr_min)))\n\n    def pop(self) -> None:\n        if self.stack:\n            self.stack.pop()\n\n    def top(self) -> int:\n        if not self.stack:\n            return 0\n        return self.stack[-1][0]\n\n    def getMin(self) -> int:\n        if not self.stack:\n            return 0\n        return self.stack[-1][1]\n"
+    },
+    {
+      "label": "Alternative — Two Stacks (Main + Min Stack)",
+      "isOptimal": false,
+      "timeComplexity": "O(1) per operation",
+      "spaceComplexity": "O(n)",
+      "intuition": "Maintain an auxiliary min_stack that only pushes a value when it is less than or equal to the current minimum, and pops when the main stack pops that minimum.",
+      "code": "class MinStack:\n    def __init__(self):\n        self.stack: list[int] = []\n        self.min_stack: list[int] = []\n\n    def push(self, value: int) -> None:\n        self.stack.append(value)\n        # Use <= so duplicate minimums are preserved across pops\n        if not self.min_stack or value <= self.min_stack[-1]:\n            self.min_stack.append(value)\n\n    def pop(self) -> None:\n        if not self.stack:\n            return\n        removed = self.stack.pop()\n        if removed == self.min_stack[-1]:\n            self.min_stack.pop()\n\n    def top(self) -> int:\n        return self.stack[-1] if self.stack else 0\n\n    def getMin(self) -> int:\n        return self.min_stack[-1] if self.min_stack else 0\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan on getMin()",
+      "isOptimal": false,
+      "timeComplexity": "O(1) push/pop/top, O(n) getMin",
+      "spaceComplexity": "O(n)",
+      "intuition": "Use a plain list as a stack and call min(self.stack) whenever getMin() is queried, which violates the O(1) requirement.",
+      "code": "class MinStack:\n    def __init__(self):\n        self.stack: list[int] = []\n\n    def push(self, value: int) -> None:\n        self.stack.append(value)\n\n    def pop(self) -> None:\n        if self.stack:\n            self.stack.pop()\n\n    def top(self) -> int:\n        return self.stack[-1] if self.stack else 0\n\n    def getMin(self) -> int:\n        return min(self.stack) if self.stack else 0\n"
+    }
+  ],
+  "keyTakeaways": [
+    "A single global min_val variable fails on pop() because recovering the previous minimum would require scanning the remaining stack in O(n).",
+    "Storing (val, min_so_far) snapshots the minimum at every push depth, so pop() automatically restores the prior minimum in O(1).",
+    "In the two-stack variant, always push when value <= min_stack[-1] (not <) so popping one copy of a repeated minimum does not erase the other.",
+    "Tuples (val, min_so_far) use less memory and are faster in Python than 2-element lists [val, min_so_far]."
+  ],
+  "dryRun": "push(-2) -> stack=[(-2,-2)]\npush(0)  -> stack=[(-2,-2), (0,-2)]\npush(-3) -> stack=[(-2,-2), (0,-2), (-3,-3)]\ngetMin() -> stack[-1][1] = -3\npop()    -> removes (-3,-3); stack=[(-2,-2), (0,-2)]\ntop()    -> stack[-1][0] = 0\ngetMin() -> stack[-1][1] = -2",
+  "edgeCases": [
+    "Duplicate minimum values pushed consecutively (e.g., push(2), push(2), pop()): two-stack approach must keep both 2s in min_stack.",
+    "Negative numbers and 32-bit integer extremes (-2^31 to 2^31 - 1): Python ints have arbitrary precision so no overflow occurs.",
+    "Calling top(), pop(), or getMin() on an empty stack: guard with `if not self.stack` to avoid IndexError."
+  ],
+  "pythonTips": [
+    "Store `(value, curr_min)` as a tuple rather than `[value, curr_min]` — tuples are immutable and have lower memory overhead in CPython.",
+    "Use `self.stack[-1]` to peek at the top of a Python list stack in O(1) without popping."
+  ]
+}

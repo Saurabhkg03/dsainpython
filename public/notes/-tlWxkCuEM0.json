@@ -1,0 +1,45 @@
+{
+  "id": "-tlWxkCuEM0",
+  "part": 66,
+  "difficulty": "Easy",
+  "pattern": "Singly Linked List Construction",
+  "quickSummary": "Build a Singly Linked List from an array in O(n) time by maintaining a tail pointer so each new Node links in O(1) without re-traversing from head.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an integer array `arr[]`, construct a Singly Linked List preserving the exact element order and return its `head` node.\nExample: Input: `arr = [1, 2, 3, 4, 5]` -> Output: `1 -> 2 -> 3 -> 4 -> 5`\nConstraints: Non-contiguous nodes storing `(data, next)`; empty array returns `None`.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Tail Pointer",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Create the head from `arr[0]` and keep a `tail` reference pointing to the last node. For every subsequent element, attach `tail.next = Node(val)` and advance `tail` in O(1) instead of scanning from `head` each time.",
+      "code": "class Node:\n    def __init__(self, data=0):\n        self.data = data\n        self.next = None\n\n\nclass Solution:\n    def constructLL(self, arr: list[int]) -> Node | None:\n        if not arr:\n            return None\n\n        head = Node(arr[0])\n        tail = head  # Track last node for O(1) appends\n\n        for val in arr[1:]:\n            tail.next = Node(val)\n            tail = tail.next\n\n        return head"
+    },
+    {
+      "label": "Brute Force — Repeated Append from Head",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Mirrors the foundational `SinglyLinkedList.append()` method from the lecture: each append starts at `self.head` and walks until `current.next is None` before linking the new node.",
+      "code": "class Node:\n    def __init__(self, val=None):\n        self.val = val\n        self.next = None\n\n\nclass SinglyLinkedList:\n    def __init__(self):\n        self.head = None\n\n    def append(self, data):\n        new_node = Node(data)\n        if not self.head:\n            self.head = new_node\n            return\n        current = self.head\n        while current.next is not None:  # O(k) scan per append\n            current = current.next\n        current.next = new_node\n\n    def traverse(self) -> list:\n        res, current = [], self.head\n        while current is not None:\n            res.append(current.val)\n            current = current.next\n        return res\n\n\ndef build_from_array(arr: list[int]) -> Node | None:\n    sll = SinglyLinkedList()\n    for val in arr:\n        sll.append(val)\n    return sll.head"
+    }
+  ],
+  "keyTakeaways": [
+    "Linked list nodes live in non-contiguous heap memory; each Node stores data plus a `next` reference (default `None`).",
+    "Arrays give O(1) random access via contiguous memory, whereas linked lists allow O(1) insertion/deletion once you hold the predecessor pointer.",
+    "Tracking a `tail` pointer turns array-to-linked-list construction from O(n^2) repeated traversals into O(n) single-pass construction.",
+    "Always check `if not self.head` (empty list) before accessing `head.next` or `head.data`."
+  ],
+  "dryRun": "arr = [10, 20, 30]\n-> arr is non-empty -> head = Node(10), tail = Node(10)\n-> val = 20: tail.next = Node(20), tail = Node(20)  [10 -> 20]\n-> val = 30: tail.next = Node(30), tail = Node(30)  [10 -> 20 -> 30 -> None]\n-> return head (Node(10))",
+  "edgeCases": [
+    "Empty array `arr = []`: guard with `if not arr: return None` to avoid `IndexError` on `arr[0]`.",
+    "Single-element array `arr = [7]`: loop over `arr[1:]` is skipped and `Node(7)` with `next = None` is returned.",
+    "Printing a `Node` object directly prints its memory address; access `.data` / `.val` to read the stored value."
+  ],
+  "pythonTips": [
+    "In Python, `Node` is a standard class whose variables hold object references (like pointers); `None` represents null at the list end.",
+    "GFG uses `node.data` while LeetCode/Code & Debug often use `node.val` — check the problem's `Node` class attribute name before submitting.",
+    "Iterate `for i in range(1, len(arr))` instead of `arr[1:]` if you want to avoid creating a sliced list copy of size n - 1."
+  ]
+}

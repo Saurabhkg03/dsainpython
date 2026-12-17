@@ -1,0 +1,43 @@
+{
+  "id": "uWYF8nL5E1A",
+  "part": 15,
+  "difficulty": "Easy",
+  "pattern": "Two Pointers",
+  "quickSummary": "Compare outermost characters moving inward with two pointers to verify a palindrome in O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a string s, determine whether it is a palindrome (reads the same forwards and backwards).\nReturn True if s is a palindrome, otherwise False.\nExample: s = \"abba\" -> True; s = \"abc\" -> False; s = \"a\" -> True.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Two Pointers",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Place pointers at index 0 and len(s) - 1, returning False on the first mismatch and returning True once the pointers meet or cross.",
+      "code": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        left, right = 0, len(s) - 1\n        while left < right:\n            if s[left] != s[right]:  # early exit on mismatch\n                return False\n            left += 1\n            right -= 1\n        return True\n"
+    },
+    {
+      "label": "Recursive Two Pointers (Taught in Video)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Check if s[left] == s[right]; if they match, recursively validate the inner substring (left + 1, right - 1) until left >= right.",
+      "code": "class Solution:\n    def solve(self, s: str, left: int, right: int) -> bool:\n        if left >= right:            # all mirrored pairs matched\n            return True\n        if s[left] != s[right]:      # mismatch found\n            return False\n        return self.solve(s, left + 1, right - 1)\n\n    def isPalindrome(self, s: str) -> bool:\n        return self.solve(s, 0, len(s) - 1)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Only n // 2 character comparisons are needed in the worst case, giving O(n/2) = O(n) time.",
+    "Early return on the first s[left] != s[right] mismatch avoids scanning the rest of non-palindromes.",
+    "Iterative two pointers require O(1) space, whereas the recursive version uses O(n/2) = O(n) call-stack space."
+  ],
+  "dryRun": "s = \"nitin\" (len = 5):\n  left = 0, right = 4: s[0]='n' == s[4]='n' -> left=1, right=3\n  left = 1, right = 3: s[1]='i' == s[3]='i' -> left=2, right=2\n  left = 2 == right = 2: loop stops (middle char 't' matches itself) -> Return True",
+  "edgeCases": [
+    "Empty string \"\" or single-character string \"a\": left >= right initially, returns True.",
+    "Even-length palindrome \"abba\" vs odd-length \"nitin\": condition left < right handles both cleanly.",
+    "Early mismatch like \"abcd\": stops at step 0 ('a' != 'd') and returns False."
+  ],
+  "pythonTips": [
+    "`s == s[::-1]` is a clean Pythonic one-liner, but allocates an O(n) reversed copy and checks all characters even on an immediate mismatch.",
+    "Strings are immutable and indexable in O(1), so two-pointer indexing avoids slicing overhead."
+  ]
+}

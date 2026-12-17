@@ -1,0 +1,45 @@
+{
+  "id": "q2mquGGPmwI",
+  "part": 174,
+  "difficulty": "Medium",
+  "pattern": "Topological Sort (Kahn's BFS)",
+  "quickSummary": "Check if all courses can be finished by modeling prerequisites as a directed graph and detecting cycles via Kahn's BFS in O(V + E).",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given numCourses (0 to numCourses - 1) and prerequisites where [a, b] means you must take course b before course a, return True if you can finish all courses, else False.\nExample: numCourses = 2, prerequisites = [[1, 0], [0, 1]] -> False (mutual dependency cycle).\nConstraints: 1 <= numCourses <= 2000, 0 <= prerequisites.length <= 5000, all pairs unique.",
+  "approaches": [
+    {
+      "label": "Optimal — Kahn's Algorithm (BFS)",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Model each prerequisite [a, b] as a directed edge b -> a (b unlocks a). Repeatedly take courses with indegree 0 using Kahn's BFS; all courses can be completed if and only if there is no cycle (finished == numCourses).",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:\n        adj_list = [[] for _ in range(numCourses)]\n        indegrees = [0] * numCourses\n\n        # [course, prereq] means prereq -> course (take prereq first)\n        for course, prereq in prerequisites:\n            adj_list[prereq].append(course)\n            indegrees[course] += 1\n\n        queue = deque(i for i in range(numCourses) if indegrees[i] == 0)\n        finished = 0\n\n        while queue:\n            curr = queue.popleft()\n            finished += 1\n            for nxt in adj_list[curr]:\n                indegrees[nxt] -= 1\n                if indegrees[nxt] == 0:\n                    queue.append(nxt)\n\n        return finished == numCourses"
+    },
+    {
+      "label": "Alternative — DFS Cycle Detection (3-State)",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Use a 3-state array (0 = unvisited, 1 = visiting on current path, 2 = safe/done). If DFS reaches a node in state 1, a prerequisite cycle exists and we return False immediately.",
+      "code": "class Solution:\n    def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:\n        adj_list = [[] for _ in range(numCourses)]\n        for course, prereq in prerequisites:\n            adj_list[prereq].append(course)\n\n        # 0 = unvisited, 1 = visiting (active path), 2 = verified acyclic\n        state = [0] * numCourses\n\n        def has_cycle(node: int) -> bool:\n            state[node] = 1\n            for nxt in adj_list[node]:\n                if state[nxt] == 1:\n                    return True\n                if state[nxt] == 0 and has_cycle(nxt):\n                    return True\n            state[node] = 2\n            return False\n\n        for i in range(numCourses):\n            if state[i] == 0 and has_cycle(i):\n                return False\n        return True"
+    }
+  ],
+  "keyTakeaways": [
+    "Course Schedule I reduces directly to directed graph cycle detection: possible iff the prerequisite graph is a DAG.",
+    "Cycle detection gives the same True/False answer regardless of edge direction (b -> a or a -> b), but b -> a matches real dependency flow.",
+    "V = numCourses and E = len(prerequisites), giving linear O(V + E) time and space.",
+    "Courses with no prerequisites start at indegree 0 and seed the BFS queue."
+  ],
+  "dryRun": "numCourses = 4, prerequisites = [[1,0], [2,0], [3,1], [3,2]]\nEdges (b -> a): 0->1, 0->2, 1->3, 2->3 | indegrees = [0, 1, 1, 2]\nInit queue = [0], finished = 0\nPop 0 -> finished=1, dec indeg[1]=0 (push 1), indeg[2]=0 (push 2) -> queue=[1, 2]\nPop 1 -> finished=2, dec indeg[3]=1 -> queue=[2]\nPop 2 -> finished=3, dec indeg[3]=0 (push 3) -> queue=[3]\nPop 3 -> finished=4 -> queue=[]\nfinished == 4 -> returns True",
+  "edgeCases": [
+    "No prerequisites (prerequisites = []): all courses have indegree 0 -> returns True.",
+    "Self-dependency ([0, 0]): course 0 has indegree 1 and never enters queue -> returns False.",
+    "Disconnected courses where one component has a 2-node cycle [1,0],[0,1] -> finished < numCourses -> returns False."
+  ],
+  "pythonTips": [
+    "Use Python 3.9+ built-in list[list[int]] matching LeetCode's starter signature (avoid unimported List[List[int]]).",
+    "Unpack pairs clearly as `for course, prereq in prerequisites:` so edge direction bugs don't sneak in.",
+    "In the 3-state DFS approach, using a single `state` array (0/1/2) replaces two separate visited and path_visited arrays."
+  ]
+}

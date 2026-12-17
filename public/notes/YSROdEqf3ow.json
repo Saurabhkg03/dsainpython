@@ -1,0 +1,52 @@
+{
+  "id": "YSROdEqf3ow",
+  "part": 155,
+  "difficulty": "Medium",
+  "pattern": "Graph Traversal / Union-Find",
+  "quickSummary": "Loop over all n nodes with a visited array; every unvisited node starts a DFS/BFS that marks its entire cluster and increments the component count.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "LeetCode 323: Given `n` nodes labeled `0` to `n - 1` and an undirected edge list `edges`, return the number of connected components in the graph.\nExample: `n = 5, edges = [[0, 1], [1, 2], [3, 4]]` -> `2` (clusters `{0, 1, 2}` and `{3, 4}`).\nConstraints: `1 <= n <= 2000`, `0 <= len(edges) <= 5000`, no duplicate edges or self-loops.",
+  "approaches": [
+    {
+      "label": "Optimal — DFS with Adjacency List & Visited Array",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Build an adjacency list and maintain a boolean visited array of size n. Iterate through every node 0..n-1; whenever an unvisited node is found, increment the component counter and run DFS to mark every reachable node in that component.",
+      "code": "class Solution:\n    def countComponents(self, n: int, edges: list[list[int]]) -> int:\n        adj = [[] for _ in range(n)]\n        for u, v in edges:\n            adj[u].append(v)\n            adj[v].append(u)\n\n        visited = [False] * n\n\n        def dfs(node: int) -> None:\n            visited[node] = True\n            for neighbor in adj[node]:\n                if not visited[neighbor]:\n                    dfs(neighbor)\n\n        components = 0\n        for i in range(n):\n            if not visited[i]:\n                components += 1\n                dfs(i)  # Marks the entire connected component as visited\n\n        return components\n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    print(sol.countComponents(5, [[0, 1], [1, 2], [3, 4]]))          # 2\n    print(sol.countComponents(5, [[0, 1], [1, 2], [2, 3], [3, 4]]))  # 1"
+    },
+    {
+      "label": "Alternative — Iterative BFS (Queue) with Visited Array",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Uses the same outer visited loop, but explores each component iteratively with a deque instead of recursion, avoiding recursion-limit issues on long chains.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def countComponents(self, n: int, edges: list[list[int]]) -> int:\n        adj = [[] for _ in range(n)]\n        for u, v in edges:\n            adj[u].append(v)\n            adj[v].append(u)\n\n        visited = [False] * n\n        components = 0\n\n        for start in range(n):\n            if visited[start]:\n                continue\n            components += 1\n            visited[start] = True\n            queue = deque([start])\n            while queue:\n                node = queue.popleft()\n                for neighbor in adj[node]:\n                    if not visited[neighbor]:\n                        visited[neighbor] = True\n                        queue.append(neighbor)\n\n        return components\n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    print(sol.countComponents(5, [[0, 1], [1, 2], [3, 4]]))  # 2"
+    },
+    {
+      "label": "Alternative — Union-Find (Disjoint Set Union)",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E * alpha(V))",
+      "spaceComplexity": "O(V)",
+      "intuition": "Start with n separate components and iterate over edges; each successful union of two disjoint sets decreases the component count by 1 without needing an adjacency list.",
+      "code": "class Solution:\n    def countComponents(self, n: int, edges: list[list[int]]) -> int:\n        parent = list(range(n))\n        rank = [1] * n\n\n        def find(x: int) -> int:\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]  # Path halving\n                x = parent[x]\n            return x\n\n        def union(a: int, b: int) -> int:\n            ra, rb = find(a), find(b)\n            if ra == rb:\n                return 0\n            if rank[ra] < rank[rb]:\n                ra, rb = rb, ra\n            parent[rb] = ra\n            rank[ra] += rank[rb]\n            return 1\n\n        components = n\n        for u, v in edges:\n            components -= union(u, v)\n        return components\n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    print(sol.countComponents(5, [[0, 1], [1, 2], [3, 4]]))  # 2"
+    }
+  ],
+  "keyTakeaways": [
+    "Visually separated clusters still belong to a single graph; each cluster is one connected component.",
+    "A single traversal from node 0 misses disconnected clusters — always wrap DFS/BFS in a loop over all nodes using a shared visited array.",
+    "Every node and edge is processed at most once across all components, giving O(V + E) total time.",
+    "Union-Find skips building an adjacency list and solves the problem in O(V) auxiliary space."
+  ],
+  "dryRun": "n = 5, edges = [[0, 1], [1, 2], [3, 4]]\nadj = [[1], [0, 2], [1], [4], [3]], visited = [F, F, F, F, F], components = 0\ni = 0: not visited -> components = 1, dfs(0) visits 0 -> 1 -> 2 -> visited = [T, T, T, F, F]\ni = 1, 2: already visited -> skip\ni = 3: not visited -> components = 2, dfs(3) visits 3 -> 4 -> visited = [T, T, T, T, T]\ni = 4: already visited -> skip\nReturn components = 2",
+  "edgeCases": [
+    "Empty edges list (`edges = []`): every node is isolated, returning `n` components.",
+    "Single fully connected component: one traversal from node 0 marks all nodes, returning `1`.",
+    "1-based graphs (nodes 1..n): allocate `visited = [False] * (n + 1)` and loop `range(1, n + 1)` so index 0 is ignored."
+  ],
+  "pythonTips": [
+    "Python's default recursion limit is 1000 (`sys.getrecursionlimit()`); for deep chain graphs (`n > 1000`), either call `sys.setrecursionlimit(max(2000, n + 50))` or use iterative BFS/Union-Find.",
+    "In BFS, mark `visited[neighbor] = True` right when appending to `deque`, not on `popleft()`, to prevent duplicate queue entries."
+  ]
+}

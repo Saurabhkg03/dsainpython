@@ -1,0 +1,53 @@
+{
+  "id": "PLV0f4RAMvI",
+  "part": 4,
+  "difficulty": "Concept",
+  "pattern": "Python Built-in Complexities",
+  "quickSummary": "Choose O(1) hash lookups and end-of-list operations over O(n) list scans and front shifts using list, set, and dict.",
+  "optimalTime": "O(1) avg",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Breaks down the time complexity of core Python `list`, `set`, and `dict` operations used in every DSA problem.\nExplains why `len()`, `list.append()`, `list.pop()`, `set`/`dict` membership (`in`), and index access are O(1), while `list.pop(0)`, `list.insert(0, x)`, `x in list`, and `copy()` are O(n).\nExample: `x in my_list` -> O(n) scan vs `x in my_set` -> O(1) average hash lookup.\nConstraints: `set` and `dict` lookups are O(1) amortized/average and O(n) only in rare worst-case hash collisions.",
+  "approaches": [
+    {
+      "label": "List vs Set vs Dict — Core Operation Complexities",
+      "isOptimal": true,
+      "timeComplexity": "O(1) avg for hash/index; O(n) for shifts/scans; O(n log n) sort",
+      "spaceComplexity": "O(n)",
+      "intuition": "Python lists are dynamic contiguous arrays (O(1) indexing and end append/pop, O(n) front/middle shifts and linear search), while sets and dicts are hash tables (O(1) average lookup/insert/delete).",
+      "code": "nums = [5, 3, 2, 1, 10, 11]\n\n# --- LIST: O(1) operations ---\n_ = len(nums)         # O(1): length is cached internally\n_ = nums[3]           # O(1): direct index get\nnums[3] = 99          # O(1): direct index set\nnums.append(7)        # O(1) amortized: add at end\nnums.pop()            # O(1): remove from end\n\n# --- LIST: O(k) & O(n) operations ---\nsliced = nums[1:4]    # O(k): k = slice length\ncopied = nums.copy()  # O(n): copies every element\nnums.insert(0, 42)    # O(n): shifts all elements right\nnums.pop(0)           # O(n): shifts all elements left\nfound_in_list = 10 in nums  # O(n): linear scan\n_ = min(nums), max(nums)    # O(n): scans all items\nnums.sort()           # O(n log n): Timsort in-place\n\n# --- SET & DICT: O(1) average (O(n) rare worst case) ---\nmy_set = {5, 3, 2, 1, 10, 11}\nfound_in_set = 10 in my_set  # O(1) avg\nmy_set.add(15)               # O(1) avg\n\nscores = {\"a\": 5, \"b\": 7, \"c\": 10}\nval = scores[\"c\"]            # O(1) avg\nscores[\"c\"] = 17             # O(1) avg\nhas_key = \"a\" in scores      # O(1) avg\n\nprint(\"Sorted list:\", nums)\nprint(\"Membership:\", found_in_list, found_in_set, has_key, val)\n"
+    },
+    {
+      "label": "O(1) Queue Ends with collections.deque (Fixing O(n) pop(0))",
+      "isOptimal": false,
+      "timeComplexity": "O(1) per push/pop",
+      "spaceComplexity": "O(n)",
+      "intuition": "Because `list.pop(0)` shifts every remaining element in O(n), use `collections.deque` whenever you need O(1) removals or insertions at both ends (e.g., BFS or sliding windows).",
+      "code": "from collections import deque\n\n\ndef bfs_queue_demo(items: list[int]) -> list[int]:\n    q = deque(items)        # O(n) build\n    q.append(99)            # O(1) push right\n    q.appendleft(0)         # O(1) push left\n    first = q.popleft()     # O(1) pop left (vs O(n) for list.pop(0))\n    last = q.pop()          # O(1) pop right\n    return [first, last, *q]\n\n\nif __name__ == \"__main__\":\n    print(bfs_queue_demo([10, 20, 30]))  # [0, 99, 10, 20, 30]\n"
+    },
+    {
+      "label": "Dict & Set Iteration, Deletion & Copy Costs",
+      "isOptimal": false,
+      "timeComplexity": "O(1) avg lookup/delete; O(n) copy/iterate",
+      "spaceComplexity": "O(n)",
+      "intuition": "Single-key `dict` and `set` mutations take O(1) average time, while copying or iterating across all keys/entries scales linearly with the number of stored items O(n).",
+      "code": "freq = {\"a\": 1, \"b\": 2, \"c\": 3}\n\n# O(1) average delete and safe lookup\ndel freq[\"b\"]\ncount_a = freq.get(\"a\", 0)\n\n# O(n) copy and iteration\nfreq_copy = freq.copy()\ntotal = sum(freq_copy.values())  # O(n)\n\nunique = {1, 2, 3}\nunique.discard(2)  # O(1) avg, does not raise KeyError if missing\n\nprint(count_a, total, unique)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "`len(x)` in Python is O(1) for `list`, `set`, `dict`, and `str` because containers track size internally.",
+    "`list.append(x)` and `list.pop()` are O(1), but `list.insert(0, x)` and `list.pop(0)` are O(n) due to shifting.",
+    "`x in list` is O(n) linear scan, whereas `x in set` and `k in dict` are O(1) average via hashing.",
+    "`list.sort()` and `sorted(list)` run in O(n log n) using Timsort."
+  ],
+  "dryRun": "Calling nums.pop(0) on nums = [10, 3, 2, 5, 6]:\nRemove index 0 (10) -> shift 3 to idx 0 -> shift 2 to idx 1 -> shift 5 to idx 2 -> shift 6 to idx 3\nResult = [3, 2, 5, 6] -> n - 1 shifts -> O(n) worst-case time.\nCompare with nums.pop(): remove 6 at end -> 0 shifts -> O(1).",
+  "edgeCases": [
+    "Calling `x in list` inside an `O(n)` loop silently degrades the total complexity to `O(n^2)`; convert the list to a `set` first.",
+    "Hash collisions in `set`/`dict` give O(n) theoretical worst-case, though Python's randomized string/int hashing makes this exceedingly rare in interviews.",
+    "List slicing `arr[l:r]` allocates a new list of size `k = r - l` in O(k) time and O(k) space (not an O(1) view)."
+  ],
+  "pythonTips": [
+    "Use `collections.deque` for O(1) `popleft()` / `appendleft()` instead of `list.pop(0)`.",
+    "Prefer `set.discard(x)` over `set.remove(x)` when `x` might not be present to avoid `KeyError`.",
+    "Use `dict.get(key, default)` for O(1) safe lookups without raising `KeyError`."
+  ]
+}

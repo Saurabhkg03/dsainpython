@@ -1,0 +1,44 @@
+{
+  "id": "BxSXlYzXWAk",
+  "part": 97,
+  "difficulty": "Hard",
+  "pattern": "Backtracking",
+  "quickSummary": "Place one queen per column using row and diagonal tracking arrays (row + col, n - 1 + col - row) for O(1) conflict checks.",
+  "optimalTime": "O(n!)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Place `n` queens on an `n x n` chessboard so no two queens attack each other (no shared row, column, or diagonal). Return all distinct board configurations using `'Q'` and `'.'`.\nExample: `n = 4` -> `[[\".Q..\", \"...Q\", \"Q...\", \"..Q.\"], [\"..Q.\", \"Q...\", \"...Q\", \".Q..\"]]`\nConstraints: `1 <= n <= 9`.",
+  "approaches": [
+    {
+      "label": "Optimal — Backtracking with O(1) Row & Diagonal Hashing",
+      "isOptimal": true,
+      "timeComplexity": "O(n!)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Place exactly one queen per column (`0` to `n-1`). Instead of scanning the board in `O(n)` at every cell, track occupied rows, lower-left diagonals (`row + col`), and upper-left diagonals (`n - 1 + col - row`) in boolean/integer arrays for `O(1)` safety checks.",
+      "code": "class Solution:\n    def _solve(\n        self,\n        col: int,\n        board: list[str],\n        ans: list[list[str]],\n        left_row: list[int],\n        upper_diag: list[int],\n        lower_diag: list[int],\n        n: int,\n    ) -> None:\n        # Base case: all n columns have a valid queen placement\n        if col == n:\n            ans.append(board[:])  # Copy snapshot of the board\n            return\n\n        for row in range(n):\n            # O(1) check: row, lower-left diag (row+col), upper-left diag (n-1+col-row)\n            if (\n                left_row[row] == 0\n                and lower_diag[row + col] == 0\n                and upper_diag[n - 1 + col - row] == 0\n            ):\n                board[row] = board[row][:col] + \"Q\" + board[row][col + 1 :]\n                left_row[row] = 1\n                lower_diag[row + col] = 1\n                upper_diag[n - 1 + col - row] = 1\n\n                self._solve(col + 1, board, ans, left_row, upper_diag, lower_diag, n)\n\n                # Backtrack: remove queen and clear tracking markers\n                board[row] = board[row][:col] + \".\" + board[row][col + 1 :]\n                left_row[row] = 0\n                lower_diag[row + col] = 0\n                upper_diag[n - 1 + col - row] = 0\n\n    def solveNQueens(self, n: int) -> list[list[str]]:\n        ans: list[list[str]] = []\n        board = [\".\" * n for _ in range(n)]\n        left_row = [0] * n\n        upper_diag = [0] * (2 * n - 1)\n        lower_diag = [0] * (2 * n - 1)\n\n        self._solve(0, board, ans, left_row, upper_diag, lower_diag, n)\n        return ans\n"
+    },
+    {
+      "label": "Brute Force — Backtracking with O(n) Board Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n! * n)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Place one queen per column, and before placing at `(row, col)`, explicitly scan left along the same row, upper-left diagonal, and lower-left diagonal on the board to ensure no queen already attacks that square.",
+      "code": "class Solution:\n    def _is_safe(self, row: int, col: int, board: list[str], n: int) -> bool:\n        # Check upper-left diagonal\n        r, c = row, col\n        while r >= 0 and c >= 0:\n            if board[r][c] == \"Q\":\n                return False\n            r -= 1\n            c -= 1\n\n        # Check same row to the left\n        c = col\n        while c >= 0:\n            if board[row][c] == \"Q\":\n                return False\n            c -= 1\n\n        # Check lower-left diagonal\n        r, c = row, col\n        while r < n and c >= 0:\n            if board[r][c] == \"Q\":\n                return False\n            r += 1\n            c -= 1\n\n        return True\n\n    def _solve(self, col: int, board: list[str], ans: list[list[str]], n: int) -> None:\n        if col == n:\n            ans.append(list(board))\n            return\n\n        for row in range(n):\n            if self._is_safe(row, col, board, n):\n                board[row] = board[row][:col] + \"Q\" + board[row][col + 1 :]\n                self._solve(col + 1, board, ans, n)\n                board[row] = board[row][:col] + \".\" + board[row][col + 1 :]\n\n    def solveNQueens(self, n: int) -> list[list[str]]:\n        ans: list[list[str]] = []\n        board = [\".\" * n for _ in range(n)]\n        self._solve(0, board, ans, n)\n        return ans\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Filling column by column automatically guarantees no two queens share a column; we only need to check left row and the two left-pointing diagonals.",
+    "Every cell on a `/` (lower-left) diagonal shares constant `row + col` in `[0, 2n - 2]`.",
+    "Every cell on a `\\` (upper-left) diagonal shares constant `row - col`; adding `n - 1` (`n - 1 + col - row`) shifts it into non-negative array indices `[0, 2n - 2]`.",
+    "Always append a copy (`board[:]`) at the base case because `board` is mutated during backtracking."
+  ],
+  "dryRun": "n = 4 (placing column by column)\ncol=0: try row=0 -> Q at (0,0), mark row[0], lower[0], upper[3]\n  col=1: row=0,1 conflict -> try row=2 -> Q at (2,1)\n    col=2: all rows conflict -> backtrack\n  col=1: try row=3 -> Q at (3,1)\n    col=2: try row=1 -> Q at (1,2)\n      col=3: all rows conflict -> backtrack\ncol=0: try row=1 -> Q at (1,0)\n  col=1: try row=3 -> Q at (3,1)\n    col=2: try row=0 -> Q at (0,2)\n      col=3: try row=2 -> Q at (2,3) -> col=4 == n -> record [\".Q..\", \"...Q\", \"Q...\", \"..Q.\"]!",
+  "edgeCases": [
+    "`n = 1` has 1 valid solution: `[[\"Q\"]]`.",
+    "`n = 2` and `n = 3` have 0 valid solutions and must return `[]`.",
+    "Forgetting `board[:]` when appending to `ans` leaves all saved answers mutated back to all dots `'.'`."
+  ],
+  "pythonTips": [
+    "Use `board[:]` (shallow copy of list of immutable strings) when saving a valid board state.",
+    "Using Python `set`s for `rows`, `pos_diag` (`row + col`), and `neg_diag` (`row - col`) avoids the `n - 1` offset math while keeping `O(1)` average lookup."
+  ]
+}

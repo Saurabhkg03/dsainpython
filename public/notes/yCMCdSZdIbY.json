@@ -1,0 +1,44 @@
+{
+  "id": "yCMCdSZdIbY",
+  "part": 5,
+  "difficulty": "Concept",
+  "pattern": "Basic Maths — Digit Extraction",
+  "quickSummary": "Extract integer digits right-to-left in O(log10 n) time using n % 10 for the last digit and n //= 10 to drop it.",
+  "optimalTime": "O(log10(n))",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Extracts every digit of an integer `num` from the units place to the most significant digit using a `while` loop without converting the number to a string.\nThis pattern is the core building block for counting digits, reversing numbers, checking palindromes, and checking Armstrong numbers.\nExample: Input: num = 5873 -> Output digits in reverse order: 3, 7, 8, 5 (printed as 3785)\nConstraints: Preserve the original input `num` by working on a copy `n = abs(num)`; handle `num == 0` explicitly.",
+  "approaches": [
+    {
+      "label": "Optimal — Modulo & Floor Division Loop (Handles 0 & Negatives)",
+      "isOptimal": true,
+      "timeComplexity": "O(log10(n))",
+      "spaceComplexity": "O(1)",
+      "intuition": "Dividing a base-10 integer by 10 gives its last digit as the remainder (`n % 10`) and removes that digit via floor division (`n // 10`). Repeating until `n == 0` visits each digit once.",
+      "code": "def extract_digits_list(num: int) -> list[int]:\n    \"\"\"Return digits of `num` from least-significant to most-significant.\"\"\"\n    if num == 0:\n        return [0]\n\n    n = abs(num)  # preserve original input and handle negatives safely\n    digits: list[int] = []\n    while n > 0:\n        last_digit = n % 10\n        digits.append(last_digit)\n        n //= 10\n    return digits\n\n\nif __name__ == \"__main__\":\n    print(extract_digits_list(5873))   # [3, 7, 8, 5]\n    print(extract_digits_list(0))      # [0]\n    print(extract_digits_list(-1234))  # [4, 3, 2, 1]\n"
+    },
+    {
+      "label": "Direct Print Version (From Video / Article)",
+      "isOptimal": false,
+      "timeComplexity": "O(log10(n))",
+      "spaceComplexity": "O(1)",
+      "intuition": "Prints each extracted digit immediately inside the `while n > 0` loop using O(1) space without storing a list.",
+      "code": "def extract_digits(num: int) -> None:\n    \"\"\"Print digits of positive integer `num` in reverse order.\"\"\"\n    n = num\n    while n > 0:\n        last_digit = n % 10\n        print(last_digit, end=\"\")\n        n = n // 10\n    print()\n\n\nif __name__ == \"__main__\":\n    extract_digits(4356)  # 6534\n    extract_digits(5873)  # 3785\n"
+    }
+  ],
+  "keyTakeaways": [
+    "`n % 10` isolates the last digit; `n //= 10` drops the last digit.",
+    "Looping until `n == 0` runs once per digit, giving O(log10(n)) time complexity and O(1) extra space.",
+    "Always copy the input parameter (`n = num`) before modifying it in the loop.",
+    "This exact loop powers digit counting, reversing integers, palindrome checks, and Armstrong number checks."
+  ],
+  "dryRun": "num = 5873 -> n = 5873\nn = 5873 > 0 -> last_digit = 5873 % 10 = 3 -> n = 5873 // 10 = 587\nn = 587 > 0  -> last_digit = 587 % 10 = 7  -> n = 587 // 10 = 58\nn = 58 > 0   -> last_digit = 58 % 10 = 8   -> n = 58 // 10 = 5\nn = 5 > 0    -> last_digit = 5 % 10 = 5    -> n = 5 // 10 = 0\nn = 0 -> loop terminates. Extracted order: 3, 7, 8, 5.",
+  "edgeCases": [
+    "`num = 0`: `while n > 0` skips the loop entirely, so handle `num == 0` separately if `0` must produce a digit.",
+    "Negative integers (e.g., `num = -1234`): `n > 0` never runs, and in Python `-1234 % 10 == 6`; take `abs(num)` first.",
+    "Single-digit input (e.g., `num = 5`): runs exactly one iteration and outputs `5`."
+  ],
+  "pythonTips": [
+    "In Python, `%` and `//` round toward negative infinity (`-1234 % 10 == 6`, `-1234 // 10 == -124`), unlike C++/Java truncation toward zero — always normalize with `abs(num)` before digit extraction.",
+    "Avoid `n /= 10` (float division); always use `n //= 10` for exact integer truncation."
+  ]
+}

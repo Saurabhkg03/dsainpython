@@ -1,0 +1,45 @@
+{
+  "id": "PEso38E8hKU",
+  "part": 90,
+  "difficulty": "Medium",
+  "pattern": "Recursion & Backtracking",
+  "quickSummary": "Generate valid binary strings of length n in lexicographical order by always trying '0' first and gating '1' behind a boolean flag.",
+  "optimalTime": "O(n * 2^n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an integer `n`, generate all binary strings of length `n` in lexicographical order that do not contain consecutive `1`s (video/article constraint), or all `2^n` binary strings if unrestricted.\nExample (no consecutive 1s): Input: `n = 3` -> Output: `['000', '001', '010', '100', '101']`.\nConstraints: `1 <= n <= 20`.",
+  "approaches": [
+    {
+      "label": "Optimal — Backtracking with Flag (No Consecutive 1s, Video Approach)",
+      "isOptimal": true,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Fill a mutable character list `numbers` of length `n` from left to right. Always try `'0'` first (allowing either `'0'` or `'1'` next via `flag=True`), and only try `'1'` when `flag` is `True` (setting `flag=False` next so two `'1'`s never appear consecutively).",
+      "code": "from typing import List\n\n\nclass Solution:\n    def generateBinaryStrings(self, n: int) -> List[str]:\n        numbers = [\"0\"] * n\n        result: List[str] = []\n\n        def solve(index: int, can_place_one: bool) -> None:\n            if index == n:\n                result.append(\"\".join(numbers))\n                return\n\n            # Choice 1: Always safe to place '0'; next index can place '1'\n            numbers[index] = \"0\"\n            solve(index + 1, True)\n\n            # Choice 2: Place '1' only if previous character was not '1'\n            if can_place_one:\n                numbers[index] = \"1\"\n                solve(index + 1, False)\n                numbers[index] = \"0\"  # Backtrack to keep buffer clean\n\n        solve(0, True)\n        return result\n"
+    },
+    {
+      "label": "Variant — All 2^n Binary Strings (Unrestricted)",
+      "isOptimal": false,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "If consecutive `1`s are allowed (as in the updated GFG statement), unconditionally branch on both `'0'` and `'1'` at every index to generate all `2^n` strings in ascending order.",
+      "code": "from typing import List\n\n\nclass Solution:\n    def binstr(self, n: int) -> List[str]:\n        chars = [\"0\"] * n\n        result: List[str] = []\n\n        def solve(index: int) -> None:\n            if index == n:\n                result.append(\"\".join(chars))\n                return\n\n            chars[index] = \"0\"\n            solve(index + 1)\n\n            chars[index] = \"1\"\n            solve(index + 1)\n            chars[index] = \"0\"\n\n        solve(0)\n        return result\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Exploring `'0'` before `'1'` at each index automatically produces strings in sorted lexicographical order without a final `sort()`.",
+    "Passing a boolean `can_place_one` (`flag`) state cleanly enforces the no-consecutive-1s constraint in O(1) without inspecting `numbers[index - 1]`.",
+    "Actually, the number of valid strings without consecutive 1s follows Fibonacci `F(n + 2)` (~1.618^n), strictly smaller than `2^n`, with `O(n)` string-join work per output.",
+    "Using a preallocated list `[\"0\"] * n` and `\"\".join(numbers)` at leaves avoids O(n^2) string concatenation across recursive calls."
+  ],
+  "dryRun": "n = 3, solve(0, True), numbers=['0','0','0']\n-> idx 0='0', solve(1, True)\n  -> idx 1='0', solve(2, True)\n    -> idx 2='0', solve(3) -> '000'\n    -> idx 2='1', solve(3) -> '001', reset idx 2='0'\n  -> idx 1='1', solve(2, False)\n    -> idx 2='0', solve(3) -> '010' (cannot place '1' since flag=False)\n    -> reset idx 1='0'\n-> idx 0='1', solve(1, False)\n  -> idx 1='0', solve(2, True)\n    -> idx 2='0' -> '100', idx 2='1' -> '101'\nResult: ['000', '001', '010', '100', '101']",
+  "edgeCases": [
+    "`n = 1` -> returns `['0', '1']` for both constrained and unconstrained versions.",
+    "`n = 2` -> returns `['00', '01', '10']` (without consecutive `1`s) vs `['00', '01', '10', '11']` (unrestricted).",
+    "Forgetting to reset `numbers[index] = '0'` on backtrack can leave stale `'1'`s in shared buffer positions if a branch skips overwriting."
+  ],
+  "pythonTips": [
+    "Strings in Python are immutable; mutating a list `numbers = ['0'] * n` and calling `''.join(numbers)` at the base case is cleaner and faster than string slicing/concatenation.",
+    "Write `if can_place_one:` instead of `if flag == True:` for idiomatic Python.",
+    "You can also generate all `2^n` binary strings in one line via `[f'{i:0{n}b}' for i in range(1 << n)]` when no constraints apply."
+  ]
+}

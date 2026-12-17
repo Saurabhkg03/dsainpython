@@ -1,0 +1,49 @@
+{
+  "id": "QE6tM6NXMRw",
+  "part": 224,
+  "difficulty": "Medium",
+  "pattern": "DP on Stocks (State Machine)",
+  "quickSummary": "Model each day with 2 states (can_buy=1 vs can_sell=0) backward from day n-1 using just 2 variables (or sum all positive daily gains).",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given `prices[i]` on day i, you can buy and sell as many times as you like (holding at most 1 share at a time). Return the maximum total profit.\nExample: prices = [7, 1, 5, 3, 6, 4] -> 7 (buy 1->sell 5 = 4, buy 3->sell 6 = 3)\nConstraints: 1 <= len(prices) <= 3 * 10^4.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized State Machine DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "At day `i`, `ahead_buy` is max profit starting at `i+1` if allowed to buy, and `ahead_not_buy` is max profit if holding a stock (must sell). Walking backwards from `n-1` to `0`, at each day pick the better of acting (buy/sell) or skipping.",
+      "code": "from typing import List\n\nclass Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        ahead_buy = 0      # Max profit from day i+1 when free to buy\n        ahead_hold = 0     # Max profit from day i+1 when holding a share\n\n        for price in reversed(prices):\n            # Can buy today (-price + ahead_hold) or skip (ahead_buy)\n            curr_buy = max(-price + ahead_hold, ahead_buy)\n            # Can sell today (+price + ahead_buy) or keep holding (ahead_hold)\n            curr_hold = max(price + ahead_buy, ahead_hold)\n\n            ahead_buy = curr_buy\n            ahead_hold = curr_hold\n\n        return ahead_buy\n"
+    },
+    {
+      "label": "Greedy Shortcut — Sum Positive Price Increases",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "With unlimited transactions and no fees, capturing every upward price step `max(0, prices[i] - prices[i-1])` gives the exact same profit.",
+      "code": "from typing import List\n\nclass Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        profit = 0\n        for i in range(1, len(prices)):\n            if prices[i] > prices[i - 1]:\n                profit += prices[i] - prices[i - 1]\n        return profit\n"
+    },
+    {
+      "label": "Memoization — Top-Down (index, can_buy) DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Recurse from day `0` with `can_buy = 1` and cache `(index, can_buy)` in an `n x 2` DP table.",
+      "code": "from typing import List\n\nclass Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        n = len(prices)\n        dp = [[-1, -1] for _ in range(n)]\n\n        def solve(i: int, can_buy: int) -> int:\n            if i == n:\n                return 0\n            if dp[i][can_buy] != -1:\n                return dp[i][can_buy]\n\n            if can_buy:\n                profit = max(-prices[i] + solve(i + 1, 0), solve(i + 1, 1))\n            else:\n                profit = max(prices[i] + solve(i + 1, 1), solve(i + 1, 0))\n\n            dp[i][can_buy] = profit\n            return profit\n\n        return solve(0, 1)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The `(index, can_buy)` DP template generalizes directly to Stock III (add `cap=2`), Stock IV (add `cap=k`), Cooldown (`i+2`), and Transaction Fee (`-fee`).",
+    "Buying reduces profit by `-prices[i]`; selling adds `+prices[i]`.",
+    "On day `n` (past end), profit is `0` regardless of whether you hold a share."
+  ],
+  "dryRun": "prices = [7, 1, 5, 3, 6, 4]\nGreedy: (5-1) + (6-3) = 4 + 3 = 7\nDP (reverse): at 4 -> buy=0,hold=4; at 6 -> buy=0,hold=6; at 3 -> buy=3,hold=6; at 5 -> buy=3,hold=8; at 1 -> buy=7,hold=8; at 7 -> buy=7 -> Return 7",
+  "edgeCases": [
+    "Strictly decreasing prices (`[7, 6, 4, 3, 1]`): returns `0`.",
+    "Single day (`[5]`): returns `0`."
+  ],
+  "pythonTips": [
+    "`for price in reversed(prices):` reads cleaner than `for index in range(n - 1, -1, -1):`."
+  ]
+}

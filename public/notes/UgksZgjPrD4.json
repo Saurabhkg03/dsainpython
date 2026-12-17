@@ -1,0 +1,44 @@
+{
+  "id": "UgksZgjPrD4",
+  "part": 12,
+  "difficulty": "Concept",
+  "pattern": "Functional Recursion",
+  "quickSummary": "Build recurrence flows where each recursive call returns its subproblem result instead of printing at the base case.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Contrast Parameterized Recursion (carrying an accumulator down and printing at the base case) with Functional Recursion (returning subproblem answers upward).\nDemonstrated using the sum of the first N natural numbers: 1 + 2 + ... + N.\nExample: N = 4 -> 1 + 2 + 3 + 4 = 10; N = 10 -> 55.",
+  "approaches": [
+    {
+      "label": "Functional Recursion (Return Subproblem Result)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Define a recurrence relation f(n) = n + f(n - 1) with base case f(1) = 1 (and f(0) = 0) so each frame computes and returns its partial sum to the caller.",
+      "code": "def sum_functional(n: int) -> int:\n    \"\"\"Functional recursion: return 1 + 2 + ... + n directly.\"\"\"\n    if n <= 0:\n        return 0\n    if n == 1:\n        return 1\n    return n + sum_functional(n - 1)  # combine n with subproblem f(n - 1)\n\n\nif __name__ == \"__main__\":\n    print(sum_functional(4))   # 10\n    print(sum_functional(10))  # 55\n"
+    },
+    {
+      "label": "Parameterized Recursion (Accumulator Parameter)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Carry a running total parameter down the recursion tree from i = 1 to n, and print (or handle) the final total once i > n.",
+      "code": "def sum_parameterized(total: int, i: int, n: int) -> None:\n    \"\"\"Parameterized recursion: accumulate sum in parameter and print at base case.\"\"\"\n    if i > n:\n        print(total)\n        return\n    sum_parameterized(total + i, i + 1, n)\n\n\nif __name__ == \"__main__\":\n    sum_parameterized(0, 1, 4)   # prints 10\n    sum_parameterized(0, 1, 10)  # prints 55\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Parameterized recursion pushes state down via arguments and acts at the base case; functional recursion returns values back up.",
+    "Two-step blueprint for functional recursion: (1) write the recurrence flow f(n) in terms of f(n - 1), (2) identify the smallest known base case.",
+    "Both approaches make O(n) calls and use O(n) call-stack space until frames unwind.",
+    "Functional recursion is the foundation for divide-and-conquer, tree DP, and memoized DP solutions."
+  ],
+  "dryRun": "sum_functional(4):\n  f(4) = 4 + f(3)\n  f(3) = 3 + f(2)\n  f(2) = 2 + f(1)\n  f(1) = 1 (base case)\n  Unwind: f(2) = 2 + 1 = 3 -> f(3) = 3 + 3 = 6 -> f(4) = 4 + 6 = 10",
+  "edgeCases": [
+    "n = 0: must return 0 instead of recursing into negative numbers and missing n == 1.",
+    "n = 1: hits base case immediately and returns 1.",
+    "Very large n (e.g., n >= 1000): recursive calls hit RecursionError; closed-form n * (n + 1) // 2 solves it in O(1)."
+  ],
+  "pythonTips": [
+    "A function without an explicit return statement returns None in Python — never assign the result of a parameterized void-style recursive function.",
+    "Use integer division n * (n + 1) // 2 (not /) in production when you only need the arithmetic sum without recursion."
+  ]
+}

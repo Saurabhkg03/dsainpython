@@ -1,0 +1,36 @@
+{
+  "id": "eqch9gKiWEQ",
+  "part": 157,
+  "difficulty": "Easy",
+  "pattern": "Graph DFS (Recursion + Visited)",
+  "quickSummary": "Explore a graph as deeply as possible along each branch using recursion and a visited array before backtracking.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V)",
+  "problemSummary": "Given a connected undirected graph with V vertices as an adjacency list adj, perform a Depth-First Search (DFS) starting from vertex 0, visiting neighbors in left-to-right order, and return the traversal list.\nExample: adj = [[2, 3, 1], [0], [0, 4], [0], [2]] -> [0, 2, 4, 3, 1]\nConstraints: 1 <= V <= 10^4, 0 <= adj[i][j] <= 10^4",
+  "approaches": [
+    {
+      "label": "Optimal — Recursive DFS + Visited Array",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "intuition": "Record and mark the current node visited on entry, then immediately recurse into its first unvisited neighbor. The call stack automatically remembers the path so execution backtracks once a branch has no unvisited neighbors left.",
+      "code": "class Solution:\n    def dfs_algo(\n        self, node: int, adj: list[list[int]], visited: list[int], result: list[int]\n    ) -> None:\n        # Record and mark visited immediately to avoid infinite cycles\n        result.append(node)\n        visited[node] = 1\n\n        for neighbor in adj[node]:\n            if not visited[neighbor]:\n                self.dfs_algo(neighbor, adj, visited, result)\n\n    def dfs(self, adj: list[list[int]]) -> list[int]:\n        total_nodes = len(adj)\n        visited = [0] * total_nodes  # 0 = unvisited, 1 = visited\n        result = []\n        self.dfs_algo(0, adj, visited, result)\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "Unlike trees, graphs can contain cycles and lack a fixed root, so a visited array is mandatory to prevent infinite recursion.",
+    "Every vertex is visited once and every edge is checked once per endpoint (2E total checks), giving O(V + E) time.",
+    "Space complexity is O(V) for visited and result plus up to O(V) recursion stack depth on a skewed chain graph.",
+    "The traversal order depends directly on the order of neighbors in adj[node]."
+  ],
+  "dryRun": "adj = [[2, 3, 1], [0], [0, 4], [0], [2]], start = 0:\n- dfs(0): result = [0], visited[0] = 1 -> first neighbor 2\n  - dfs(2): result = [0, 2], visited[2] = 1 -> 0 visited, next neighbor 4\n    - dfs(4): result = [0, 2, 4], visited[4] = 1 -> 2 visited -> backtrack to 2\n  - backtrack to 0 -> next neighbor 3\n  - dfs(3): result = [0, 2, 4, 3], visited[3] = 1 -> 0 visited -> backtrack to 0\n- next neighbor of 0 is 1\n  - dfs(1): result = [0, 2, 4, 3, 1], visited[1] = 1 -> 0 visited -> backtrack\n- Return [0, 2, 4, 3, 1]",
+  "edgeCases": [
+    "Single-vertex graph (adj = [[]]): returns [0].",
+    "Long chain of 10^4 nodes: may exceed Python's default recursion limit of 1000 without sys.setrecursionlimit().",
+    "Disconnected components (in general problems): iterate i from 0 to V-1 and call dfs_algo whenever visited[i] == 0."
+  ],
+  "pythonTips": [
+    "Python's default recursion limit is 1000; for graphs up to 10^4+ vertices, call sys.setrecursionlimit(10**5) or use an explicit stack.",
+    "Pass result and visited by reference (mutating the same list) instead of concatenating new lists inside recursion."
+  ]
+}

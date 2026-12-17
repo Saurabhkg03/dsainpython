@@ -1,0 +1,52 @@
+{
+  "id": "HRzQK5TkrZM",
+  "part": 29,
+  "difficulty": "Medium",
+  "pattern": "Array Reversal / Two Pointers",
+  "quickSummary": "Right-rotate an array by k % n places in O(1) space via three in-place reversals: last k, first n - k, then the whole array.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array `nums` and non-negative integer `k`, rotate the array to the right by `k` steps in-place.\nExample: `nums = [1, 2, 3, 4, 5, 6, 7], k = 3` -> `nums = [5, 6, 7, 1, 2, 3, 4]`.\nConstraints: `1 <= len(nums) <= 10^5`, `-2^31 <= nums[i] <= 2^31 - 1`, `0 <= k <= 10^5`; aim for `O(1)` extra space.",
+  "approaches": [
+    {
+      "label": "Optimal — Three In-Place Reversals",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Normalize `k %= n` since rotating `n` times restores the array. Reversing the last `k` elements, then the first `n - k` elements, and finally the entire array places the last `k` elements at the front in their original relative order using `O(1)` space.",
+      "code": "class Solution:\n    def reverse(self, nums: list[int], l: int, r: int) -> None:\n        while l < r:\n            nums[l], nums[r] = nums[r], nums[l]\n            l += 1\n            r -= 1\n\n    def rotate(self, nums: list[int], k: int) -> None:\n        \"\"\"\n        Do not return anything, modify nums in-place instead.\n        \"\"\"\n        n = len(nums)\n        if n <= 1:\n            return\n        k %= n  # Rotating by multiples of n brings the array back to start\n        if k == 0:\n            return\n\n        # 1. Reverse last k elements\n        self.reverse(nums, n - k, n - 1)\n        # 2. Reverse first n - k elements\n        self.reverse(nums, 0, n - k - 1)\n        # 3. Reverse the entire array\n        self.reverse(nums, 0, n - 1)\n"
+    },
+    {
+      "label": "Better — Python Slicing (In-Place Assignment)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "After reducing `k %= n`, slice the last `k` elements `nums[n - k:]` followed by the first `n - k` elements `nums[:n - k]` and assign back into `nums[:]`.",
+      "code": "class Solution:\n    def rotate(self, nums: list[int], k: int) -> None:\n        \"\"\"\n        Do not return anything, modify nums in-place instead.\n        \"\"\"\n        n = len(nums)\n        if n <= 1:\n            return\n        k %= n\n        if k == 0:\n            return\n\n        # Slice creates temporary lists of total size n, then copies back into nums\n        nums[:] = nums[n - k :] + nums[: n - k]\n"
+    },
+    {
+      "label": "Brute Force — Pop & Insert K Times",
+      "isOptimal": false,
+      "timeComplexity": "O(n * (k % n))",
+      "spaceComplexity": "O(1)",
+      "intuition": "Simulate single right rotations `k % n` times by popping the last element (`O(1)`) and inserting it at index `0` (`O(n)` shift).",
+      "code": "class Solution:\n    def rotate(self, nums: list[int], k: int) -> None:\n        \"\"\"\n        Do not return anything, modify nums in-place instead.\n        \"\"\"\n        n = len(nums)\n        if n <= 1:\n            return\n        rotations = k % n\n        for _ in range(rotations):\n            last = nums.pop()      # O(1)\n            nums.insert(0, last)   # O(n) shifts all elements right\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always compute `k %= len(nums)` first; when `k >= n`, full cycles cancel out and prevent out-of-bounds slicing or wasted loops.",
+    "Three-reversal total work is `k/2 + (n - k)/2 + n/2 = n` swaps -> `O(n)` time and `O(1)` space.",
+    "Brute Force `nums.insert(0, ...)` is `O(n)` per rotation, leading to `O(n^2)` worst-case TLE when `k ≈ n/2`.",
+    "Slicing `nums[:] = nums[n - k:] + nums[:n - k]` is concise `O(n)` time, but allocates `O(n)` temporary memory."
+  ],
+  "dryRun": "nums = [1, 2, 3, 4, 5, 6, 7], k = 3 (n = 7, k % 7 = 3)\n1. reverse(4, 6): [1, 2, 3, 4, 7, 6, 5]\n2. reverse(0, 3): [4, 3, 2, 1, 7, 6, 5]\n3. reverse(0, 6): [5, 6, 7, 1, 2, 3, 4]",
+  "edgeCases": [
+    "`k == 0` or `k % n == 0`: array stays unchanged (`nums[-0:]` in slicing would fail if `k == 0` weren't handled!).",
+    "`k > n` (e.g. `n = 8, k = 10`): `k %= n` reduces it to `2`.",
+    "`len(nums) == 1`: rotating any number of times returns the same single-element array."
+  ],
+  "pythonTips": [
+    "In Python, `nums[n - 0:]` is `nums[n:]` (`[]`), whereas `nums[-0:]` is `nums[0:]` (the whole list!). Using `nums[n - k:]` or guarding `if k == 0: return` avoids that subtle bug.",
+    "Always use `nums[:] = ...` when modifying `nums` in-place inside a `-> None` method; `nums = ...` fails the judge because the caller keeps the old reference."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "q4SXMP-BUkk",
+  "part": 142,
+  "difficulty": "Medium",
+  "pattern": "BST Inorder / Morris Traversal",
+  "quickSummary": "Find the k-th smallest BST element in O(n) time and O(1) space by counting nodes during Morris Inorder Traversal.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the root of a BST and a 1-indexed integer k, return the k-th smallest value. (For k-th largest, compute N nodes and find the (N - k + 1)-th smallest, or use reverse inorder.)\nExample: root = [5, 3, 6, 2, 4, null, null, 1], k = 3 -> 3.\nConstraints: 1 <= k <= n <= 10^4, 0 <= Node.val <= 10^4.",
+  "approaches": [
+    {
+      "label": "Optimal — Morris Inorder Traversal",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Inorder traversal visits BST nodes in ascending order. Morris Traversal tracks a counter without a recursion stack or list, recording the answer when count == k while finishing thread cleanup so the tree stays intact.",
+      "code": "from __future__ import annotations\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def kthSmallest(self, root: TreeNode | None, k: int) -> int:\n        curr = root\n        count = 0\n        ans = -1\n\n        while curr is not None:\n            if curr.left is None:\n                count += 1\n                if count == k:\n                    ans = curr.val\n                curr = curr.right\n            else:\n                pred = curr.left\n                while pred.right is not None and pred.right is not curr:\n                    pred = pred.right\n\n                if pred.right is None:\n                    pred.right = curr\n                    curr = curr.left\n                else:\n                    # Unthread before visiting curr; keep loop running to clean ancestor threads\n                    pred.right = None\n                    count += 1\n                    if count == k:\n                        ans = curr.val\n                    curr = curr.right\n\n        return ans\n"
+    },
+    {
+      "label": "Better — Recursive Inorder with Counter (Early Stop)",
+      "isOptimal": false,
+      "timeComplexity": "O(h + k)",
+      "spaceComplexity": "O(h)",
+      "intuition": "Run recursive inorder DFS with a counter instead of a list and stop descending as soon as count reaches k, reducing auxiliary space from O(n) to O(h).",
+      "code": "from __future__ import annotations\n\n\nclass Solution:\n    def kthSmallest(self, root: TreeNode | None, k: int) -> int:\n        count = 0\n        ans = -1\n\n        def inorder(node: TreeNode | None) -> None:\n            nonlocal count, ans\n            if node is None or count >= k:\n                return\n            inorder(node.left)\n            count += 1\n            if count == k:\n                ans = node.val\n                return\n            inorder(node.right)\n\n        inorder(root)\n        return ans\n"
+    },
+    {
+      "label": "Better — Inorder DFS + List",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Inorder DFS on a BST produces values in sorted order without needing an extra O(n log n) sort; collect them into a list and return vals[k - 1].",
+      "code": "from __future__ import annotations\n\n\nclass Solution:\n    def kthSmallest(self, root: TreeNode | None, k: int) -> int:\n        vals: list[int] = []\n\n        def inorder(node: TreeNode | None) -> None:\n            if node is None:\n                return\n            inorder(node.left)\n            vals.append(node.val)\n            inorder(node.right)\n\n        inorder(root)\n        return vals[k - 1]\n"
+    },
+    {
+      "label": "Brute Force — Preorder DFS + Sort",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Collect every node value using any DFS traversal, sort the resulting array, and index k - 1.",
+      "code": "from __future__ import annotations\n\n\nclass Solution:\n    def kthSmallest(self, root: TreeNode | None, k: int) -> int:\n        vals: list[int] = []\n\n        def dfs(node: TreeNode | None) -> None:\n            if node is None:\n                return\n            vals.append(node.val)\n            dfs(node.left)\n            dfs(node.right)\n\n        dfs(root)\n        vals.sort()\n        return vals[k - 1]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Inorder traversal of a BST always visits nodes in ascending sorted order, eliminating the O(n log n) sort.",
+    "Tracking a scalar counter removes the O(n) list; switching to Morris Inorder removes the O(h) recursion stack.",
+    "For the k-th largest element, count total nodes N and find the (N - k + 1)-th smallest (or use reverse inorder Right -> Root -> Left).",
+    "In Morris Traversal, completing the loop after finding ans ensures all temporary threads are removed."
+  ],
+  "dryRun": "BST: [5, 3, 6, 2, 4, null, null, 1], k = 3:\n1. Morris Inorder descends to 1 (left=None) -> count=1\n2. Follows thread to 2 -> unthreads, count=2\n3. Follows thread to 3 -> unthreads, count=3 == k -> ans = 3\n4. Continues unthreading 5 and visiting 4, 6 -> returns 3",
+  "edgeCases": [
+    "k = 1 returns the leftmost node value in the BST.",
+    "k = n returns the rightmost node value in the BST.",
+    "Skewed BST of height n would use O(n) recursion stack space, whereas Morris Traversal stays O(1)."
+  ],
+  "pythonTips": [
+    "Use `nonlocal count, ans` inside nested DFS helpers to update scalar state cleanly without wrapper lists.",
+    "Convert 1-indexed `k` to 0-indexed `k - 1` when indexing collected arrays.",
+    "For `k`-th largest without knowing `N`, run one O(n)/O(1) Morris pass to count `N`, then query `(N - k + 1)`-th smallest."
+  ]
+}

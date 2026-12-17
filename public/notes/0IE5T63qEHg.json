@@ -1,0 +1,52 @@
+{
+  "id": "0IE5T63qEHg",
+  "part": 18,
+  "difficulty": "Concept",
+  "pattern": "Hashing (Pre-store & Fetch)",
+  "quickSummary": "Pre-store counts in an O(1)-lookup hash list (bounded ints/ASCII chars) or dict (unbounded values) to cut query time from O(n*m) to O(n + m).",
+  "optimalTime": "O(n + m)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Hashing pre-stores frequencies once so queries run in O(1) instead of rescanning the dataset.\nCovers (1) Number Hashing: count occurrences of each value in m inside n (bounded 1..10 vs unbounded), and (2) Character Hashing: count query chars in lowercase string s.\nExample: n = [5, 3, 2, 2, 1, 5, 5, 7, 5, 10], m = [10, 111, 1, 9, 5] -> [1, 0, 1, 0, 4]",
+  "approaches": [
+    {
+      "label": "Optimal (Bounded Range) — Fixed Hash List for Numbers & Characters",
+      "isOptimal": true,
+      "timeComplexity": "O(n + m)",
+      "spaceComplexity": "O(1)",
+      "intuition": "When values lie in a small known range (e.g., 1..10 or 'a'..'z'), map each value directly to an array index via value or ord(ch) - 97 for O(1) pre-storing and fetching.",
+      "code": "def count_bounded_numbers(n: list[int], m: list[int], max_val: int = 10) -> list[int]:\n    # Pre-store frequencies in an array of size max_val + 1\n    hash_list = [0] * (max_val + 1)\n    for num in n:\n        hash_list[num] += 1\n\n    # Guard out-of-range queries (e.g., 111) to avoid IndexError\n    return [hash_list[q] if 0 <= q <= max_val else 0 for q in m]\n\n\ndef count_lowercase_chars(s: str, queries: list[str]) -> list[int]:\n    # Map 'a'..'z' (ASCII 97..122) into indices 0..25\n    hash_list = [0] * 26\n    for ch in s:\n        hash_list[ord(ch) - 97] += 1\n    return [hash_list[ord(q) - 97] for q in queries]\n\n\nprint(count_bounded_numbers([5, 3, 2, 2, 1, 5, 5, 7, 5, 10], [10, 111, 1, 9, 5, 67, 2]))\nprint(count_lowercase_chars(\"azyxyyzaaaa\", [\"d\", \"a\", \"y\", \"x\"]))"
+    },
+    {
+      "label": "Optimal (Unbounded / Full ASCII) — Dict & Size-128 Hash List",
+      "isOptimal": false,
+      "timeComplexity": "O(n + m)",
+      "spaceComplexity": "O(n)",
+      "intuition": "When integers can be negative or huge (> 10^7), use a dict instead of a fixed array; when strings include uppercase letters or symbols, index directly with ord(ch) into a size-128 list.",
+      "code": "def count_unbounded_numbers(n: list[int], m: list[int]) -> list[int]:\n    # Handles negative, sparse, or very large integers without MemoryError\n    freq: dict[int, int] = {}\n    for num in n:\n        freq[num] = freq.get(num, 0) + 1\n    return [freq.get(q, 0) for q in m]\n\n\ndef count_any_ascii_chars(s: str, queries: list[str]) -> list[int]:\n    # Size 128 covers all standard ASCII chars (uppercase, lowercase, symbols)\n    hash_list = [0] * 128\n    for ch in s:\n        hash_list[ord(ch)] += 1\n    return [hash_list[ord(q)] for q in queries]\n\n\nprint(count_unbounded_numbers([-5, 10**9, -5, 42], [-5, 0, 10**9]))\nprint(count_any_ascii_chars(\"AzY!aA\", [\"A\", \"a\", \"!\", \"z\"]))"
+    },
+    {
+      "label": "Brute Force — Nested Scan per Query (TLE Risk)",
+      "isOptimal": false,
+      "timeComplexity": "O(n * m)",
+      "spaceComplexity": "O(1)",
+      "intuition": "For every query in m, scan the entire list n and count matches; simple but hits Time Limit Exceeded when n and m reach 10^8.",
+      "code": "def count_brute_force(n: list[int], m: list[int]) -> list[int]:\n    results = []\n    for query in m:\n        count = 0\n        # Rescans all of n for each query -> O(n * m) total work\n        for x in n:\n            if x == query:\n                count += 1\n        results.append(count)\n    return results\n\n\nprint(count_brute_force([5, 3, 2, 2, 1, 5, 5, 7, 5, 10], [10, 111, 1, 9, 5]))"
+    }
+  ],
+  "keyTakeaways": [
+    "Hashing = Pre-store + Fetch: spend O(n) upfront to index counts so every lookup runs in O(1).",
+    "Brute-force nested loops run in O(n * m) time (10^16 ops when n = m = 10^8), causing Time Limit Exceeded (TLE).",
+    "For lowercase letters ('a'..'z'), a 26-slot array indexed by ord(ch) - 97 uses constant O(26) = O(1) space.",
+    "Use a Python dict whenever integer keys are negative, sparse, or larger than ~10^7."
+  ],
+  "dryRun": "Char hashing on s = \"azyxyyzaaaa\", queries = ['d', 'a', 'y']:\n'a' -> 97-97=0 -> hash[0]=1; 'z' -> idx 25 -> hash[25]=1; 'y' -> idx 24 -> hash[24]=1...\nAfter scan: hash[0]=5 ('a'), hash[23]=1 ('x'), hash[24]=3 ('y'), hash[25]=2 ('z').\nFetch: 'd'->hash[3]=0, 'a'->hash[0]=5, 'y'->hash[24]=3 -> [0, 5, 3].",
+  "edgeCases": [
+    "Out-of-range queries (e.g., 111 when max_val = 10) must be bounds-checked before indexing hash_list to prevent IndexError.",
+    "Uppercase letters or symbols fail ord(ch) - 97 (negative or >= 26 indices); use a 128-length ASCII array or a dict.",
+    "Allocating [0] * (10**9) triggers MemoryError; use a dictionary for unbounded integer ranges."
+  ],
+  "pythonTips": [
+    "ord(ch) returns the integer ASCII/Unicode code point ('a' == 97, 'z' == 122, 'A' == 65); chr(code) converts back.",
+    "[0] * k safely creates k independent zeros because integers are immutable (unlike nested lists [[0]] * k)."
+  ]
+}

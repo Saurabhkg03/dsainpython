@@ -1,0 +1,37 @@
+{
+  "id": "lxOw5e7ZuVg",
+  "part": 156,
+  "difficulty": "Easy",
+  "pattern": "Graph BFS (Queue + Visited)",
+  "quickSummary": "Traverse a graph level by level from vertex 0 using a FIFO deque and a visited array to avoid revisiting nodes.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V)",
+  "problemSummary": "Given a connected undirected graph with V vertices as an adjacency list adj, perform a Breadth-First Search (BFS) starting from vertex 0, visiting neighbors in left-to-right order, and return the traversal list.\nExample: adj = [[2, 3, 1], [0], [0, 4], [0], [2]] -> [0, 2, 3, 1, 4]\nConstraints: 1 <= V <= 10^4, 0 <= adj[i][j] <= 10^4",
+  "approaches": [
+    {
+      "label": "Optimal — Queue (deque) + Visited Array",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "intuition": "Start at vertex 0, mark it visited immediately, and push it into a FIFO queue. Repeatedly pop the front vertex, record it, and enqueue all unvisited neighbors while marking them visited right away so no node is queued twice.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def bfs_algo(self, n: int, adj: list[list[int]], start: int) -> list[int]:\n        ans = []\n        visited = [0] * n          # 0 = unvisited, 1 = visited\n        queue = deque([start])\n        visited[start] = 1         # Mark visited on enqueue to prevent duplicates\n\n        while queue:\n            u = queue.popleft()\n            ans.append(u)\n\n            for v in adj[u]:\n                if visited[v] == 0:\n                    visited[v] = 1\n                    queue.append(v)\n\n        return ans\n\n    def bfs(self, adj: list[list[int]]) -> list[int]:\n        return self.bfs_algo(len(adj), adj, 0)"
+    }
+  ],
+  "keyTakeaways": [
+    "Always mark a node as visited when enqueuing it—not when popping—otherwise shared neighbors get pushed multiple times.",
+    "Using collections.deque gives O(1) popleft(), whereas list.pop(0) degrades BFS to O(V^2) in the worst case.",
+    "Each vertex is dequeued once and all adjacency lists are scanned once (sum of degrees = 2E in undirected graphs), yielding O(V + E) time.",
+    "BFS naturally explores vertices in order of shortest edge distance from the start node."
+  ],
+  "dryRun": "adj = [[2, 3, 1], [0], [0, 4], [0], [2]], start = 0:\n- Init: queue = [0], visited = [1,0,0,0,0], ans = []\n- Pop 0 -> ans = [0]; enqueue unvisited neighbors 2, 3, 1 -> queue = [2, 3, 1], visited = [1,1,1,1,0]\n- Pop 2 -> ans = [0, 2]; 0 visited, enqueue 4 -> queue = [3, 1, 4], visited = [1,1,1,1,1]\n- Pop 3 -> ans = [0, 2, 3]; 0 already visited\n- Pop 1 -> ans = [0, 2, 3, 1]; 0 already visited\n- Pop 4 -> ans = [0, 2, 3, 1, 4]; 2 already visited\n- Queue empty -> return [0, 2, 3, 1, 4]",
+  "edgeCases": [
+    "Single-vertex graph (adj = [[]]): returns [0].",
+    "Cycles or self-loops: handled safely because visited[v] is marked before enqueuing.",
+    "1-based indexed graphs (nodes 1..V): allocate visited = [0] * (V + 1) and start from node 1.",
+    "Disconnected graphs (in general problems): wrap the BFS call in a loop over all vertices 0..V-1."
+  ],
+  "pythonTips": [
+    "Use collections.deque([start]) and queue.popleft() for O(1) FIFO queue operations instead of list.pop(0).",
+    "For 0-indexed integer nodes, a list [0] * n is faster and uses less memory than a Python set()."
+  ]
+}

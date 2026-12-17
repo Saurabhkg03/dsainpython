@@ -1,0 +1,52 @@
+{
+  "id": "n05WmMKTcGo",
+  "part": 163,
+  "difficulty": "Medium",
+  "pattern": "Boundary DFS (Grid)",
+  "quickSummary": "Run DFS from every 'O' on the four borders to mark safe regions, then flip all remaining unvisited interior 'O's to 'X'.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(m * n)",
+  "problemSummary": "Given an m x n board of 'X' and 'O', capture all regions completely surrounded by 'X' (4-directionally) by flipping those 'O's to 'X' in-place. Any 'O' connected to a border 'O' cannot be surrounded and must stay 'O'.\nExample: board = [[\"X\",\"X\",\"X\",\"X\"],[\"X\",\"O\",\"O\",\"X\"],[\"X\",\"X\",\"O\",\"X\"],[\"X\",\"O\",\"X\",\"X\"]] -> flips the three interior 'O's to 'X', keeps bottom-row 'O'.\nConstraints: 1 <= m, n <= 200; board[i][j] is 'X' or 'O'.",
+  "approaches": [
+    {
+      "label": "Optimal — Boundary DFS (Four Separate Border Loops)",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "An 'O' survives if and only if it can reach the board's edge through adjacent 'O's. Sweeping only the 4 outer borders (2*(m+n) cells instead of all m*n cells) to DFS-mark safe 'O's leaves every truly surrounded 'O' unmarked for a final flip to 'X'.",
+      "code": "class Solution:\n    def dfs(self, r: int, c: int, visited: list[list[int]], rows: int, cols: int, board: list[list[str]]) -> None:\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return\n        if board[r][c] == \"X\" or visited[r][c] == 1:\n            return\n        visited[r][c] = 1\n        self.dfs(r - 1, c, visited, rows, cols, board)\n        self.dfs(r, c - 1, visited, rows, cols, board)\n        self.dfs(r, c + 1, visited, rows, cols, board)\n        self.dfs(r + 1, c, visited, rows, cols, board)\n\n    def solve(self, board: list[list[str]]) -> None:\n        rows, cols = len(board), len(board[0])\n        visited = [[0] * cols for _ in range(rows)]\n\n        # Sweep top and bottom rows\n        for c in range(cols):\n            if board[0][c] == \"O\" and visited[0][c] == 0:\n                self.dfs(0, c, visited, rows, cols, board)\n            if board[rows - 1][c] == \"O\" and visited[rows - 1][c] == 0:\n                self.dfs(rows - 1, c, visited, rows, cols, board)\n\n        # Sweep first and last columns\n        for r in range(rows):\n            if board[r][0] == \"O\" and visited[r][0] == 0:\n                self.dfs(r, 0, visited, rows, cols, board)\n            if board[r][cols - 1] == \"O\" and visited[r][cols - 1] == 0:\n                self.dfs(r, cols - 1, visited, rows, cols, board)\n\n        # Flip all unvisited 'O's (completely surrounded) to 'X'\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] == \"O\" and visited[r][c] == 0:\n                    board[r][c] = \"X\""
+    },
+    {
+      "label": "Alternative — Boundary DFS (Single Loop Border Check)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Same boundary-DFS logic, but scans the entire m x n grid with a border condition (`r == 0 or c == 0 or r == rows - 1 or c == cols - 1`) for simpler loop structure.",
+      "code": "class Solution:\n    def dfs(self, r: int, c: int, visited: list[list[int]], rows: int, cols: int, board: list[list[str]]) -> None:\n        if r < 0 or r >= rows or c < 0 or c >= cols:\n            return\n        if board[r][c] == \"X\" or visited[r][c] == 1:\n            return\n        visited[r][c] = 1\n        self.dfs(r - 1, c, visited, rows, cols, board)\n        self.dfs(r, c - 1, visited, rows, cols, board)\n        self.dfs(r, c + 1, visited, rows, cols, board)\n        self.dfs(r + 1, c, visited, rows, cols, board)\n\n    def solve(self, board: list[list[str]]) -> None:\n        rows, cols = len(board), len(board[0])\n        visited = [[0] * cols for _ in range(rows)]\n\n        for r in range(rows):\n            for c in range(cols):\n                if r == 0 or c == 0 or r == rows - 1 or c == cols - 1:\n                    if board[r][c] == \"O\" and visited[r][c] == 0:\n                        self.dfs(r, c, visited, rows, cols, board)\n\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] == \"O\" and visited[r][c] == 0:\n                    board[r][c] = \"X\""
+    },
+    {
+      "label": "Space-Optimized — In-Place Marker DFS (No Visited Grid)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Temporarily rewrite border-connected 'O's to '#' during DFS so we save the O(m * n) visited matrix, then convert remaining 'O' -> 'X' and '#' -> 'O' in one final pass.",
+      "code": "class Solution:\n    def solve(self, board: list[list[str]]) -> None:\n        rows, cols = len(board), len(board[0])\n\n        def dfs(r: int, c: int) -> None:\n            if r < 0 or r >= rows or c < 0 or c >= cols or board[r][c] != \"O\":\n                return\n            board[r][c] = \"#\"\n            dfs(r - 1, c)\n            dfs(r + 1, c)\n            dfs(r, c - 1)\n            dfs(r, c + 1)\n\n        for c in range(cols):\n            dfs(0, c)\n            dfs(rows - 1, c)\n        for r in range(rows):\n            dfs(r, 0)\n            dfs(r, cols - 1)\n\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] == \"O\":\n                    board[r][c] = \"X\"\n                elif board[r][c] == \"#\":\n                    board[r][c] = \"O\""
+    }
+  ],
+  "keyTakeaways": [
+    "Flip the problem: instead of checking if an 'O' region is enclosed, find all 'O's connected to any border cell.",
+    "Using 4 separate border loops visits only 2*(rows + cols) cells in the border discovery phase.",
+    "Any 'O' still unvisited after border DFS is guaranteed 100% surrounded by 'X' and can be flipped in-place.",
+    "4-directional connectivity only: a diagonal 'O' at a corner does not rescue an interior 'O'."
+  ],
+  "dryRun": "board = [[X,X,X,X],[X,O,O,X],[X,X,O,X],[X,O,X,X]]\nBorder scan: top/left/right borders have no 'O'; bottom row has 'O' at (3,1) -> dfs(3,1) marks visited[3][1]=1 (neighbors are X or out-of-bounds).\nFinal pass: (1,1), (1,2), (2,2) are 'O' with visited==0 -> flipped to 'X'. (3,1) has visited==1 -> stays 'O'.",
+  "edgeCases": [
+    "1 x 1 board like [[\"X\"]] or [[\"O\"]]: every cell is on the border, so nothing is ever flipped.",
+    "Board with all 'O's or all 'X's: zero flips occur.",
+    "Large 200 x 200 snake of 'O's connected to a border: worst-case recursion depth reaches ~40,000, exceeding Python's default 1000 limit."
+  ],
+  "pythonTips": [
+    "Modify `board` in-place and return `None` as required; reassigning `board = ...` only rebinds the local parameter.",
+    "A 200 x 200 grid has up to 40,000 cells, so call `sys.setrecursionlimit(50000)` or use an iterative stack/queue if worst-case snake paths occur."
+  ]
+}

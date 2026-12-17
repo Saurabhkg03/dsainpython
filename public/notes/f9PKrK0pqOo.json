@@ -1,0 +1,42 @@
+{
+  "id": "f9PKrK0pqOo",
+  "part": 230,
+  "difficulty": "Medium",
+  "pattern": "Trie (Suffix Insertion / Unique Node Count)",
+  "quickSummary": "Insert every suffix s[i:] into a Trie; each newly created TrieNode represents one unique non-empty substring, so answer = new_nodes + 1.",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(n^2) worst case (shared prefixes compressed)",
+  "problemSummary": "Given a string `s`, return the total number of distinct substrings of `s`, including the empty substring `\"\"`.\nExample: s = \"ababa\" -> 10\nConstraints: 1 <= len(s) <= 1000; implement using a Trie.",
+  "approaches": [
+    {
+      "label": "Optimal — Trie Suffix Insertion (No String Allocation)",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2) worst case (much smaller with shared prefixes)",
+      "intuition": "Every substring of `s` is a prefix of some suffix `s[i:]`. When we insert all suffixes into a Trie, duplicate substrings reuse existing Trie nodes, while each brand-new node corresponds 1-to-1 with a newly discovered distinct substring. Add +1 at the end for the empty substring.",
+      "code": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n\n\ndef countDistinctSubstrings(s: str) -> int:\n    root = TrieNode()\n    distinct_count = 0\n    n = len(s)\n\n    # Insert every suffix starting at index i without slicing strings\n    for i in range(n):\n        node = root\n        for j in range(i, n):\n            ch = s[j]\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n                distinct_count += 1  # New node == new distinct substring\n            node = node.children[ch]\n\n    # +1 for the empty substring \"\"\n    return distinct_count + 1\n"
+    },
+    {
+      "label": "Brute Force — Hash Set of All Substrings",
+      "isOptimal": false,
+      "timeComplexity": "O(n^3) (due to string copying/hashing)",
+      "spaceComplexity": "O(n^2) strings stored",
+      "intuition": "Generate every substring `s[i:j]` and insert into a Python `set`, returning `len(substrings) + 1`.",
+      "code": "def countDistinctSubstrings(s: str) -> int:\n    substrings = set()\n    n = len(s)\n\n    for i in range(n):\n        curr = []\n        for j in range(i, n):\n            curr.append(s[j])\n            substrings.add(\"\".join(curr))\n\n    return len(substrings) + 1\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Every path from `root` to ANY node in a suffix Trie represents one unique non-empty substring.",
+    "Looping `for j in range(i, n)` directly avoids creating `n` sliced strings `s[i:]` in memory.",
+    "Always check whether the problem counts the empty substring (`+ 1`) — Coding Ninjas does (`+ 1`), while some platforms exclude it."
+  ],
+  "dryRun": "s = \"aaa\"\nSuffix \"aaa\": creates 3 nodes (\"a\", \"aa\", \"aaa\") -> count=3\nSuffix \"aa\": reuses \"a\" -> \"aa\" -> count=3\nSuffix \"a\": reuses \"a\" -> count=3\nAdd +1 for \"\" -> Return 4",
+  "edgeCases": [
+    "All identical chars (`\"aaa\"`): `n + 1 = 4`.",
+    "All distinct chars (`\"abc\"`): `n*(n+1)//2 + 1 = 7`.",
+    "Empty string (`\"\"`): returns `1` (the empty substring)."
+  ],
+  "pythonTips": [
+    "Notice `TrieNode` doesn't even need `is_end` here — every node itself marks a distinct substring!"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "EnrE4tnmYZo",
+  "part": 62,
+  "difficulty": "Easy",
+  "pattern": "Hash Map Counting",
+  "quickSummary": "Verify anagrams in O(n) time by checking equal lengths, counting characters in s, and cancelling counts while scanning t.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given two strings `s` and `t`, return `True` if `t` is an anagram of `s` (uses the exact same characters with the exact same frequencies), and `False` otherwise.\nExample: `s = \"anagram\", t = \"nagaram\"` -> `True`.\nConstraints: `1 <= len(s), len(t) <= 5 * 10^4`, lowercase English letters (follow-up: Unicode characters).",
+  "approaches": [
+    {
+      "label": "Optimal — Frequency Hash Map",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "If lengths differ, `s` and `t` cannot be anagrams. Otherwise, count each character's frequency in `s` using a dictionary, then iterate through `t` decrementing counts—returning `False` immediately if a character is missing or its count hits `0`.",
+      "code": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        if len(s) != len(t):\n            return False\n\n        counts = {}\n        for ch in s:\n            counts[ch] = counts.get(ch, 0) + 1\n\n        for ch in t:\n            # Missing character or excess occurrences in t means not an anagram\n            if counts.get(ch, 0) == 0:\n                return False\n            counts[ch] -= 1\n\n        return True"
+    },
+    {
+      "label": "Sorting — Sort and Compare",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Any two strings are anagrams if and only if their sorted character sequences are identical. Sorting both strings puts identical characters in the same order for a direct equality check.",
+      "code": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        if len(s) != len(t):\n            return False\n        # sorted() returns a list of characters in ascending order\n        return sorted(s) == sorted(t)"
+    }
+  ],
+  "keyTakeaways": [
+    "Always fail fast on `len(s) != len(t)` before allocating a frequency map or sorting.",
+    "With lowercase English letters, the dictionary stores at most 26 keys regardless of `n`, giving `O(1)` auxiliary space (and `O(k)` for `k` distinct Unicode code points).",
+    "Decrementing and checking `counts.get(ch, 0) == 0` handles both unseen characters and extra duplicates in a single condition; since lengths are equal, no positive counts can remain at the end."
+  ],
+  "dryRun": "s = \"anagram\", t = \"nagaram\"\n-> len(s) == len(t) == 7\n-> counts from s: {'a': 3, 'n': 1, 'g': 1, 'r': 1, 'm': 1}\n-> scan t: 'n'->0, 'a'->2, 'g'->0, 'a'->1, 'r'->0, 'a'->0, 'm'->0\n-> all characters matched without hitting 0 early -> returns True",
+  "edgeCases": [
+    "Different lengths (e.g. `s = \"a\"`, `t = \"ab\"`): must return `False` immediately.",
+    "Same unique letters but different frequencies (e.g. `s = \"aacc\"`, `t = \"ccac\"` -> `False`).",
+    "Unicode input follow-up: a fixed 26-element array fails on Unicode, whereas a `dict` / `Counter` naturally adapts in `O(k)` space."
+  ],
+  "pythonTips": [
+    "`collections.Counter(s) == collections.Counter(t)` solves this cleanly in C-speed Python, though interviewers often prefer the explicit `dict` loop.",
+    "Use `counts.get(ch, 0)` instead of `counts[ch]` to avoid `KeyError` when a character in `t` never appeared in `s`."
+  ]
+}

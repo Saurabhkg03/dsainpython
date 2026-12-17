@@ -1,0 +1,43 @@
+{
+  "id": "EBd-u0ehi98",
+  "part": 57,
+  "difficulty": "Medium",
+  "pattern": "String Manipulation / Two Pointers",
+  "quickSummary": "Split on arbitrary whitespace with s.split(), traverse the words in reverse order, and join with a single space in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a string s containing words separated by spaces (possibly leading, trailing, or multiple consecutive spaces), return the words in reverse order separated by a single space.\nExample: s = \"  hello   world  \" -> \"world hello\".\nConstraints: 1 <= len(s) <= 10^4, s has English letters, digits, and spaces, with at least one word.",
+  "approaches": [
+    {
+      "label": "Optimal — Split, Reverse & Join",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Calling s.split() with no arguments splits on any run of whitespace and automatically strips leading and trailing spaces. Reversing the word list and joining with \" \" produces the exact answer.",
+      "code": "class Solution:\n    def reverseWords(self, s: str) -> str:\n        words = s.split()  # Splits on whitespace runs and trims ends\n        res = []\n\n        # Traverse words from right to left\n        for i in range(len(words) - 1, -1, -1):\n            res.append(words[i])\n\n        return \" \".join(res)\n"
+    },
+    {
+      "label": "Alternative — Two Pointers (Without split())",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "If an interviewer disallows split(), scan from right to left with two pointers: skip spaces, mark the end of a word, walk left to find its start, and slice the word into a result list.",
+      "code": "class Solution:\n    def reverseWords(self, s: str) -> str:\n        res = []\n        i = len(s) - 1\n\n        while i >= 0:\n            # Skip trailing or extra spaces\n            while i >= 0 and s[i] == \" \":\n                i -= 1\n            if i < 0:\n                break\n\n            end = i\n            # Find the start of the current word\n            while i >= 0 and s[i] != \" \":\n                i -= 1\n            res.append(s[i + 1 : end + 1])\n\n        return \" \".join(res)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "s.split() (with no separator) handles leading, trailing, and multiple spaces automatically, unlike s.split(\" \").",
+    "Because Python strings are immutable, O(1) in-place reversal is not possible; O(n) space is expected.",
+    "The right-to-left two-pointer scan achieves the same result cleanly if built-in split() is restricted."
+  ],
+  "dryRun": "s = \"  hello   world  \"\ns.split() -> [\"hello\", \"world\"]\nReverse loop: i=1 -> append \"world\"; i=0 -> append \"hello\"\n\" \".join([\"world\", \"hello\"]) -> \"world hello\"",
+  "edgeCases": [
+    "Leading and trailing spaces: \"  a  \" -> \"a\".",
+    "Multiple spaces between words: \"a   good   example\" -> \"example good a\".",
+    "Single word with no spaces: \"sky\" -> \"sky\"."
+  ],
+  "pythonTips": [
+    "Never use s.split(\" \") here: it preserves empty strings \"\" for consecutive or leading/trailing spaces.",
+    "\" \".join(words[::-1]) is an even shorter equivalent once words = s.split() is computed."
+  ]
+}

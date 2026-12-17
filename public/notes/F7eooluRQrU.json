@@ -1,0 +1,52 @@
+{
+  "id": "F7eooluRQrU",
+  "part": 83,
+  "difficulty": "Easy",
+  "pattern": "XOR + Bit Counting",
+  "quickSummary": "XOR start and goal so differing bits become 1s, then count the set bits in the XOR result.",
+  "optimalTime": "O(1)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "LeetCode 2220 (Minimum Bit Flips to Convert Number): given integers start and goal, return the minimum number of single-bit flips required to turn start into goal.\nExample: Input: start = 10 (1010), goal = 7 (0111) -> Output: 3.\nConstraints: 0 <= start, goal <= 10^9 (fits within 32 bits).",
+  "approaches": [
+    {
+      "label": "Optimal — XOR + Fixed 32-Bit Check",
+      "isOptimal": true,
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "intuition": "XORing start and goal sets every differing bit position to 1 and matching positions to 0. Checking each of the 32 bit positions counts exactly how many flips are needed.",
+      "code": "class Solution:\n    def minBitFlips(self, start: int, goal: int) -> int:\n        ans = start ^ goal  # 1 at every bit position where start and goal differ\n        count = 0\n\n        # Constraints fit in 32-bit unsigned range (<= 10^9 < 2^30)\n        for i in range(32):\n            if (ans & (1 << i)) != 0:\n                count += 1\n\n        return count"
+    },
+    {
+      "label": "Optimal Alternative — XOR + Brian Kernighan's Algorithm",
+      "isOptimal": false,
+      "timeComplexity": "O(k)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Repeatedly clear the rightmost set bit of (start ^ goal) using ans &= (ans - 1); the number of iterations equals the exact number of differing bits k.",
+      "code": "class Solution:\n    def minBitFlips(self, start: int, goal: int) -> int:\n        ans = start ^ goal\n        count = 0\n\n        while ans > 0:\n            ans &= ans - 1  # Drops the lowest set bit\n            count += 1\n\n        return count"
+    },
+    {
+      "label": "Alternative — XOR + While Loop (Division by 2)",
+      "isOptimal": false,
+      "timeComplexity": "O(log(start ^ goal))",
+      "spaceComplexity": "O(1)",
+      "intuition": "Count the set bits in (start ^ goal) by checking parity (ans % 2 == 1) and halving (ans //= 2) until ans becomes 0.",
+      "code": "class Solution:\n    def minBitFlips(self, start: int, goal: int) -> int:\n        ans = start ^ goal\n        count = 0\n\n        while ans > 0:\n            if ans % 2 == 1:  # Check if LSB is 1\n                count += 1\n            ans //= 2         # Right-shift by 1 bit\n\n        return count"
+    }
+  ],
+  "keyTakeaways": [
+    "start ^ goal produces a 1-bit exclusively where start and goal differ (Hamming distance).",
+    "Counting differing bits reduces directly to counting set bits (popcount) in start ^ goal.",
+    "Brian Kernighan's `ans &= ans - 1` skips zero bits and runs in O(number of flips)."
+  ],
+  "dryRun": "start = 10 (1010), goal = 7 (0111):\n1) ans = 10 ^ 7 = 1010 ^ 0111 = 1101 (13)\n2) Brian Kernighan loop:\n   - ans = 1101 (13) -> ans &= 1100 -> 1100 (12), count = 1\n   - ans = 1100 (12) -> ans &= 1011 -> 1000 (8), count = 2\n   - ans = 1000 (8)  -> ans &= 0111 -> 0000 (0), count = 3\n3) ans == 0 -> return 3",
+  "edgeCases": [
+    "start == goal -> start ^ goal = 0 -> returns 0 flips.",
+    "start = 0, goal = 0 -> returns 0.",
+    "Different bit lengths (e.g. start = 3 (011), goal = 4 (100)) -> leading zeros are handled automatically by XOR."
+  ],
+  "pythonTips": [
+    "In Python 3.10+, `(start ^ goal).bit_count()` returns the popcount directly in C-speed as a one-liner.",
+    "Prefer `ans & 1` and `ans >>= 1` over `ans % 2` and `ans //= 2` when working with non-negative bitmasks.",
+    "Always wrap `(ans & (1 << i)) != 0` in parentheses to avoid Python operator precedence bugs."
+  ]
+}

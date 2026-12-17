@@ -1,0 +1,44 @@
+{
+  "id": "E__JlsiBTik_p2",
+  "part": 196,
+  "difficulty": "Medium",
+  "pattern": "Disjoint Set (Union-Find)",
+  "quickSummary": "Track dynamic connected components and component sizes in O(α(n)) amortized time using Union by Size with Path Compression.",
+  "optimalTime": "O(α(n)) per op",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Implement a Disjoint Set (Union-Find) data structure supporting two operations on n elements: find(u) to get the ultimate parent (representative) of u's set, and union(u, v) to merge the sets containing u and v using Union by Size.\nExample: n = 7, unions = [(1,2), (2,3), (4,5), (6,7), (5,6)] -> find(3) == find(7) is False; after union(3, 7) -> find(3) == find(7) is True, size[root] == 7.\nConstraints: 1 <= n <= 10^5, dynamic edge queries.",
+  "approaches": [
+    {
+      "label": "Optimal — Union by Size + Path Compression",
+      "isOptimal": true,
+      "timeComplexity": "O(α(n)) amortized per op",
+      "spaceComplexity": "O(n)",
+      "intuition": "Maintain parent and size arrays where each root stores its component size. Path compression flattens trees during find(), while Union by Size always attaches the smaller component under the larger one to keep tree height logarithmic (nearly constant with path compression).",
+      "code": "class DisjointSet:\n    def __init__(self, n: int) -> None:\n        # Works for both 0-based (0..n-1) and 1-based (1..n) nodes\n        self.parent = [i for i in range(n + 1)]\n        self.size = [1] * (n + 1)\n\n    def find(self, node: int) -> int:\n        # Path compression: point node directly to its ultimate root\n        if self.parent[node] != node:\n            self.parent[node] = self.find(self.parent[node])\n        return self.parent[node]\n\n    def union(self, u: int, v: int) -> bool:\n        pu = self.find(u)\n        pv = self.find(v)\n        if pu == pv:\n            return False  # Already in the same component\n\n        # Union by Size: attach smaller tree under larger tree\n        if self.size[pu] < self.size[pv]:\n            self.parent[pu] = pv\n            self.size[pv] += self.size[pu]\n        else:\n            self.parent[pv] = pu\n            self.size[pu] += self.size[pv]\n        return True\n\n    def connected(self, u: int, v: int) -> bool:\n        return self.find(u) == self.find(v)\n\n\nclass Solution:\n    def solve(self, n: int, queries: list[list[int]]) -> list[int]:\n        ds = DisjointSet(n)\n        ans = []\n        for q in queries:\n            if q[0] == 1:\n                # Union operation\n                ds.union(q[1], q[2])\n            else:\n                # Find representative\n                ans.append(ds.find(q[1]))\n        return ans\n"
+    },
+    {
+      "label": "Brute Force — DFS Per Connectivity Query",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E) per query",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Without DSU, each connectivity query in a dynamic graph requires building/maintaining an adjacency list and running DFS or BFS from u to check if v is reachable, costing linear time on every single query.",
+      "code": "from collections import defaultdict\n\n\nclass DynamicGraphBrute:\n    def __init__(self, n: int) -> None:\n        self.adj = defaultdict(list)\n\n    def add_edge(self, u: int, v: int) -> None:\n        self.adj[u].append(v)\n        self.adj[v].append(u)\n\n    def connected(self, u: int, v: int) -> bool:\n        visited = set()\n        stack = [u]\n        while stack:\n            curr = stack.pop()\n            if curr == v:\n                return True\n            if curr in visited:\n                continue\n            visited.add(curr)\n            for nxt in self.adj[curr]:\n                if nxt not in visited:\n                    stack.append(nxt)\n        return False\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Union by Size initializes size = [1] * (n + 1) and parent = [0, 1, ..., n] so every node starts as its own component of size 1.",
+    "Always attach the smaller-size root to the larger-size root and add size[smaller] to size[larger].",
+    "Path compression in find() flattens parent chains so future find() calls run in O(α(n)) ≈ O(1) amortized time.",
+    "Prefer Union by Size over Union by Rank when you also need to query how many nodes belong to a component."
+  ],
+  "dryRun": "n=7, initial parent=[0..7], size=[1]*8 -> union(1,2): sizes equal (1==1), parent[2]=1, size[1]=2 -> union(2,3): find(2)=1 (size 2), find(3)=3 (size 1), attach 3->1, parent[3]=1, size[1]=3 -> union(4,5): parent[5]=4, size[4]=2 -> union(6,7): parent[7]=6, size[6]=2 -> union(5,6): find(5)=4 (size 2), find(6)=6 (size 2), attach 6->4, parent[6]=4, size[4]=4 -> union(3,7): find(3)=1 (size 3) < find(7)=4 (size 4), attach 1->4, parent[1]=4, size[4]=7 -> find(3)==find(7)==4 (True).",
+  "edgeCases": [
+    "Calling union(u, v) when u and v are already in the same component (pu == pv) — must return early without doubling size[pu].",
+    "1-based vs 0-based indexing — sizing arrays to n + 1 safely handles both conventions.",
+    "Checking parent[x] directly instead of find(x) before all paths are compressed — always use find(x) to get the true ultimate parent."
+  ],
+  "pythonTips": [
+    "Check `if self.parent[node] != node:` and reassign `self.parent[node] = self.find(self.parent[node])` recursively for concise path compression.",
+    "For very large graphs (n > 10^5), iterative path halving avoids Python's recursion limit (default 1000) without needing `sys.setrecursionlimit`."
+  ]
+}

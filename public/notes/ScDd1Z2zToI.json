@@ -1,0 +1,44 @@
+{
+  "id": "ScDd1Z2zToI",
+  "part": 164,
+  "difficulty": "Medium",
+  "pattern": "Multi-Source Boundary BFS",
+  "quickSummary": "Seed a BFS queue with all border land cells (1s) to mark reachable land, then count all remaining unvisited 1s as enclaves.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(m * n)",
+  "problemSummary": "Given an m x n binary grid where 0 is sea and 1 is land, return the number of land cells (enclaves) from which you cannot walk off the grid boundary using 4-directional moves on land.\nExample: grid = [[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]] -> 3 (the three interior 1s cannot reach the border).\nConstraints: 1 <= m, n <= 500; grid[i][j] is 0 or 1.",
+  "approaches": [
+    {
+      "label": "Optimal — Multi-Source Boundary BFS",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Any land cell that can escape to the boundary is connected to at least one border land cell. Pushing all border 1s into a BFS queue floods inward across all reachable land; counting the unvisited 1s afterward gives the exact enclave count.",
+      "code": "from collections import deque\n\nclass Solution:\n    def numEnclaves(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        visited = [[0] * cols for _ in range(rows)]\n        queue = deque()\n\n        # 1. Enqueue every land cell (1) located on the four borders\n        for r in range(rows):\n            for c in range(cols):\n                if r == 0 or c == 0 or r == rows - 1 or c == cols - 1:\n                    if grid[r][c] == 1:\n                        queue.append((r, c))\n                        visited[r][c] = 1\n\n        # 2. Multi-source BFS to mark all land cells able to reach the border\n        while queue:\n            i, j = queue.popleft()\n            for x, y in [(-1, 0), (0, -1), (1, 0), (0, 1)]:\n                ni, nj = i + x, j + y\n                if ni < 0 or ni >= rows or nj < 0 or nj >= cols:\n                    continue\n                if grid[ni][nj] == 0 or visited[ni][nj] == 1:\n                    continue\n                visited[ni][nj] = 1\n                queue.append((ni, nj))\n\n        # 3. Remaining unvisited land cells are enclaves\n        count = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 1 and visited[r][c] == 0:\n                    count += 1\n\n        return count"
+    },
+    {
+      "label": "Alternative — In-Place Boundary DFS (No Visited Matrix)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Sink every border-connected 1 to 0 using iterative DFS to avoid allocating a visited matrix, then sum the remaining 1s in the grid.",
+      "code": "class Solution:\n    def numEnclaves(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n\n        def sink(r: int, c: int) -> None:\n            stack = [(r, c)]\n            grid[r][c] = 0\n            while stack:\n                i, j = stack.pop()\n                for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n                    ni, nj = i + di, j + dj\n                    if 0 <= ni < rows and 0 <= nj < cols and grid[ni][nj] == 1:\n                        grid[ni][nj] = 0\n                        stack.append((ni, nj))\n\n        for r in range(rows):\n            for c in range(cols):\n                if (r == 0 or c == 0 or r == rows - 1 or c == cols - 1) and grid[r][c] == 1:\n                    sink(r, c)\n\n        return sum(grid[r][c] for r in range(rows) for c in range(cols))"
+    }
+  ],
+  "keyTakeaways": [
+    "Directly mirrors Surrounded Regions (LC 130): instead of flipping enclosed cells, we count them.",
+    "Multi-source BFS from all border 1s discovers every escaping land cell in one O(m * n) sweep.",
+    "Marking visited[ni][nj] = 1 before appending to the queue prevents enqueuing the same cell multiple times.",
+    "BFS avoids Python recursion-limit issues that DFS faces on 500 x 500 grids (up to 250,000 cells)."
+  ],
+  "dryRun": "grid = [[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]\nBorder scan: only (1,0) is a border 1 -> queue=[(1,0)], visited[1][0]=1.\nBFS: pop (1,0) -> neighbors (0,0),(2,0),(1,1) are all 0 -> queue empties.\nCount pass: (1,2), (2,1), (2,2) have grid==1 and visited==0 -> count = 3.",
+  "edgeCases": [
+    "All 1s can reach the border (e.g. Example 2): returns 0.",
+    "Grid with all 0s (only sea): queue starts empty, returns 0.",
+    "500 x 500 grid entirely filled with 1s: BFS handles all 250,000 cells iteratively without stack overflow."
+  ],
+  "pythonTips": [
+    "Use `deque` instead of recursion for 500 x 500 grids because Python's default recursion limit (1000) will raise `RecursionError` on large connected land masses.",
+    "Check `len(queue) != 0` simply as `while queue:` in idiomatic Python."
+  ]
+}

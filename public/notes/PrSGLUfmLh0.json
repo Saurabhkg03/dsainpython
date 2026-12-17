@@ -1,0 +1,44 @@
+{
+  "id": "PrSGLUfmLh0",
+  "part": 61,
+  "difficulty": "Easy",
+  "pattern": "String Matching",
+  "quickSummary": "Check if goal is a rotation of s by verifying equal lengths and checking whether goal is a substring of s + s in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given two strings `s` and `goal`, return `True` if `s` can become `goal` after any number of left shifts (moving the leftmost character to the rightmost position).\nExample: `s = \"abcde\", goal = \"cdeab\"` -> `True` (rotate left twice).\nConstraints: `1 <= len(s), len(goal) <= 100`, lowercase English letters only.",
+  "approaches": [
+    {
+      "label": "Optimal — s + s Substring Trick",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Concatenating `s` with itself (`s + s`) produces a string that contains every possible cyclic rotation of `s` as a contiguous substring of length `n`. After checking `len(s) == len(goal)`, a single substring check `goal in (s + s)` decides the answer.",
+      "code": "class Solution:\n    def rotateString(self, s: str, goal: str) -> bool:\n        # Rotations never change string length; mismatch immediately fails\n        if len(s) != len(goal):\n            return False\n\n        # Every rotation of s appears as a contiguous slice inside s + s\n        doubled = s + s\n        return goal in doubled"
+    },
+    {
+      "label": "Brute Force — Simulate All Rotations",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Generate each of the `n` left rotations using string slicing (`s[i:] + s[:i]`) and compare each rotated string with `goal`. Creating and comparing `n` strings of length `n` takes quadratic time.",
+      "code": "class Solution:\n    def rotateString(self, s: str, goal: str) -> bool:\n        if len(s) != len(goal):\n            return False\n\n        n = len(s)\n        for i in range(n):\n            # Left-rotate s by i positions via slicing\n            rotated = s[i:] + s[:i]\n            if rotated == goal:\n                return True\n        return False"
+    }
+  ],
+  "keyTakeaways": [
+    "Always guard with `len(s) == len(goal)` first; otherwise a shorter `goal` like `\"bc\"` would match inside `s + s = \"abcdeabcde\"` even though it is not a rotation.",
+    "`s + s` captures all `n` cyclic shifts in one linear concatenation, avoiding explicit simulation loops.",
+    "Python's `in` operator uses CPython's fast two-way substring search algorithm, avoiding naive `O(n^2)` matching in practice."
+  ],
+  "dryRun": "s = \"abcde\", goal = \"cdeab\"\n-> len(s) == len(goal) == 5 (valid)\n-> doubled = \"abcde\" + \"abcde\" = \"abcdeabcde\"\n-> \"cdeab\" appears at indices 2..6 in \"abcdeabcde\"\n-> returns True",
+  "edgeCases": [
+    "Different lengths (e.g. `s = \"aa\"`, `goal = \"a\"`): length check must return `False` before substring search.",
+    "Identical strings (`s == goal`): 0 rotations is valid and returns `True`.",
+    "Single-character strings (`s = \"a\"`, `goal = \"a\"` vs `goal = \"b\"`).",
+    "Same character multiset in wrong cyclic order (`s = \"abcde\"`, `goal = \"abced\"` -> `False`)."
+  ],
+  "pythonTips": [
+    "You can write the optimal solution as a clean one-liner: `return len(s) == len(goal) and goal in (s + s)`.",
+    "Slicing `s[i:] + s[:i]` creates a new string copy of length `n` on each iteration, which is why simulating all rotations costs `O(n^2)` total time."
+  ]
+}

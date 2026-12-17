@@ -1,0 +1,44 @@
+{
+  "id": "Cytbo-kPJ3A",
+  "part": 85,
+  "difficulty": "Medium",
+  "pattern": "Bitmasking (Power Set)",
+  "quickSummary": "Iterate bitmasks from 0 to (1 << n) - 1; each set bit i in the mask indicates including nums[i] in that subset.",
+  "optimalTime": "O(n * 2^n)",
+  "optimalSpace": "O(n * 2^n)",
+  "problemSummary": "LeetCode 78 (Subsets / Power Set): given an integer array nums of unique elements, return all 2^n possible subsets (the power set) in any order.\nExample: Input: nums = [1, 2, 3] -> Output: [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]].\nConstraints: 1 <= len(nums) <= 10, -10 <= nums[i] <= 10, all elements unique.",
+  "approaches": [
+    {
+      "label": "Optimal — Bit Manipulation (Bitmasking)",
+      "isOptimal": true,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n * 2^n)",
+      "intuition": "Each integer mask from 0 to 2^n - 1 encodes one subset in binary: if bit i of the mask is 1, include nums[i]; if 0, skip it.",
+      "code": "class Solution:\n    def subsets(self, nums: list[int]) -> list[list[int]]:\n        n = len(nums)\n        total_subsets = 1 << n  # 2^n possible subsets\n        result = []\n\n        for mask in range(total_subsets):\n            subset = []\n            for i in range(n):\n                # Include nums[i] when the i-th bit of mask is set\n                if (mask & (1 << i)) != 0:\n                    subset.append(nums[i])\n            result.append(subset)\n\n        return result"
+    },
+    {
+      "label": "Alternative — Backtracking (Pick / Not-Pick Recursion)",
+      "isOptimal": false,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n * 2^n)",
+      "intuition": "Explore a binary recursion tree where at each index you either pick nums[idx] or skip it, recording a copy of the current path when idx reaches n.",
+      "code": "class Solution:\n    def subsets(self, nums: list[int]) -> list[list[int]]:\n        result = []\n        path = []\n\n        def dfs(idx: int) -> None:\n            if idx == len(nums):\n                result.append(path[:])  # Copy current subset\n                return\n            # Pick nums[idx]\n            path.append(nums[idx])\n            dfs(idx + 1)\n            path.pop()\n            # Skip nums[idx]\n            dfs(idx + 1)\n\n        dfs(0)\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "An n-element array has `1 << n` (2^n) subsets, mapping 1-to-1 with integers `0` through `(1 << n) - 1`.",
+    "Bitmasking generates all subsets iteratively with O(1) auxiliary space (excluding the output list of size O(n * 2^n)).",
+    "Works cleanly when `n <= 20` (here `n <= 10`, so `1 << 10 = 1024` masks)."
+  ],
+  "dryRun": "nums = [1, 2, 3], n = 3 -> total_subsets = 1 << 3 = 8:\n- mask = 0 (000) -> []\n- mask = 1 (001) -> [1]\n- mask = 2 (010) -> [2]\n- mask = 3 (011) -> [1, 2]\n- mask = 4 (100) -> [3]\n- mask = 5 (101) -> [1, 3]\n- mask = 6 (110) -> [2, 3]\n- mask = 7 (111) -> [1, 2, 3]",
+  "edgeCases": [
+    "Single-element input `nums = [0]` -> `1 << 1 = 2` masks (`0` and `1`) -> `[[], [0]]`.",
+    "Negative values or zero in `nums` -> indices are masked, not values, so negative numbers work unchanged.",
+    "Empty array `nums = []` -> `1 << 0 = 1` mask (`0`) -> `[[]]`."
+  ],
+  "pythonTips": [
+    "`1 << n` computes 2^n faster and more idiomatically than `2 ** n` in bitmask problems.",
+    "List comprehension `[nums[i] for i in range(n) if mask & (1 << i)]` makes the inner loop concise.",
+    "In the backtracking alternative, always append `path[:]` (or `path.copy()`), never `path` directly, to avoid mutating stored subsets."
+  ]
+}

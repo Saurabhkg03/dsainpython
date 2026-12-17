@@ -1,0 +1,36 @@
+{
+  "id": "GIHwR_vsmt4",
+  "part": 137,
+  "difficulty": "Easy",
+  "pattern": "BST Binary Search",
+  "quickSummary": "Track the smallest candidate >= x while traversing the BST: go right if node < x, else save node and go left.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the root of a BST and an integer x (inp), find the Ceil of x: the smallest node value in the BST that is >= x, or -1 if no such value exists.\nExample: root = [10, 5, 11, 4, 7, N, N, N, N, N, 8], x = 6 -> Output: 7\nConstraints: 1 <= nodes <= 10^5; valid BST; expected O(log n) average time and O(1) space.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative BST Search",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "At each node, if node.key == inp it is the exact ceil. If node.key < inp, neither the node nor its left subtree can be >= inp, so move right. Otherwise, record node.key as a candidate ceil and move left to look for a smaller valid value.",
+      "code": "class Solution:\n    def findCeil(self, root, inp):\n        ceil = -1\n        curr = root\n\n        while curr is not None:\n            # Exact match is always the tightest possible ceil\n            if curr.key == inp:\n                return curr.key\n            elif curr.key < inp:\n                # Current node is too small; search larger values on the right\n                curr = curr.right\n            else:\n                # Current node is a valid ceil candidate; try finding a smaller one on the left\n                ceil = curr.key\n                curr = curr.left\n\n        return ceil\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Ceil(x) means the smallest value in the BST that is greater than or equal to x.",
+    "Whenever curr.key > inp, store curr.key as the best candidate so far before stepping left to tighten the bound.",
+    "An exact match (curr.key == inp) allows an immediate early return.",
+    "Runs in O(h) time (O(log n) for balanced BSTs, O(n) for degenerate skewed trees) and O(1) space."
+  ],
+  "dryRun": "BST path: 9 -> right 12 -> right 15 -> left 14, inp = 13, ceil = -1\nStep 1: curr = 9 < 13 -> cannot be ceil, move right to 12\nStep 2: curr = 12 < 13 -> cannot be ceil, move right to 15\nStep 3: curr = 15 > 13 -> update ceil = 15, move left to 14\nStep 4: curr = 14 > 13 -> update ceil = 14, move left to None -> loop ends -> return 14",
+  "edgeCases": [
+    "Target inp exceeds the maximum value in the BST: ceil is never updated and returns -1.",
+    "Exact match exists in the BST: returns inp immediately upon visiting that node.",
+    "Empty tree (root is None): while loop does not execute and returns -1."
+  ],
+  "pythonTips": [
+    "GFG's Ceil in BST historically uses `curr.key` (though some GFG problems use `.data`); verify the Node class definition in the editor.",
+    "Initialize `ceil = -1` before the loop so missing-ceil cases naturally return `-1` without extra post-loop checks."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "dZNV9dDvo4g",
+  "part": 206,
+  "difficulty": "Medium",
+  "pattern": "2D Grid DP",
+  "quickSummary": "Count robot paths from top-left to bottom-right using only down/right moves via 2-row rolling DP in O(m * n) time and O(n) space.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an m x n grid, a robot starts at (0, 0) and can only move down or right to reach (m - 1, n - 1). Return the total number of unique valid paths.\nExample: m = 3, n = 2 -> 3 (R->D->D, D->D->R, D->R->D).\nConstraints: 1 <= m, n <= 100; answer <= 2 * 10^9.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized Tabulation",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Each cell dp[i][j] only depends on the cell directly above (prev[j]) and the cell to its left (curr[j - 1]), so two 1D row arrays replace the 2D table.",
+      "code": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        prev = [0] * n  # Previous row states\n        for i in range(m):\n            curr = [0] * n  # Current row states\n            for j in range(n):\n                if i == 0 and j == 0:\n                    curr[0] = 1  # Base case: 1 way to stay at start\n                    continue\n                up = prev[j] if i > 0 else 0\n                left = curr[j - 1] if j > 0 else 0\n                curr[j] = up + left\n            prev = curr  # Roll current row forward\n        return prev[n - 1]"
+    },
+    {
+      "label": "Tabulation (Bottom-Up DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Fill an m x n DP table row by row from (0, 0) to (m - 1, n - 1), summing paths from top and left neighbors while skipping out-of-bounds edges.",
+      "code": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        dp = [[0] * n for _ in range(m)]\n        dp[0][0] = 1  # Start cell\n\n        for i in range(m):\n            for j in range(n):\n                if i == 0 and j == 0:\n                    continue\n                up = dp[i - 1][j] if i > 0 else 0\n                left = dp[i][j - 1] if j > 0 else 0\n                dp[i][j] = up + left\n\n        return dp[m - 1][n - 1]"
+    },
+    {
+      "label": "Memoization (Top-Down DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Recurse backwards from (m - 1, n - 1) toward (0, 0) and cache each (i, j) result in an m x n table so overlapping subproblems are computed once.",
+      "code": "class Solution:\n    def solve(self, i: int, j: int, dp: list[list[int]]) -> int:\n        if i == 0 and j == 0:\n            return 1\n        if i < 0 or j < 0:\n            return 0\n        if dp[i][j] != -1:\n            return dp[i][j]\n\n        up = self.solve(i - 1, j, dp)\n        left = self.solve(i, j - 1, dp)\n        dp[i][j] = up + left\n        return dp[i][j]\n\n    def uniquePaths(self, m: int, n: int) -> int:\n        dp = [[-1] * n for _ in range(m)]\n        return self.solve(m - 1, n - 1, dp)"
+    },
+    {
+      "label": "Brute Force — Recursion",
+      "isOptimal": false,
+      "timeComplexity": "O(2^(m + n))",
+      "spaceComplexity": "O(m + n)",
+      "intuition": "Explore every path from (m - 1, n - 1) back to (0, 0) by branching up and left, returning 1 on arrival and 0 when out of bounds.",
+      "code": "class Solution:\n    def solve(self, i: int, j: int) -> int:\n        if i == 0 and j == 0:\n            return 1  # Valid path reached start\n        if i < 0 or j < 0:\n            return 0  # Out of bounds\n        return self.solve(i - 1, j) + self.solve(i, j - 1)\n\n    def uniquePaths(self, m: int, n: int) -> int:\n        return self.solve(m - 1, n - 1)"
+    }
+  ],
+  "keyTakeaways": [
+    "Counting-path problems mirror count-subsequences recursion: return 1 on valid base reach, 0 on invalid bounds, and sum branches.",
+    "Fixed start (0, 0) and fixed end (m - 1, n - 1) make top-down recursion cleanly reversible into bottom-up tabulation.",
+    "Transition dp[i][j] = dp[i - 1][j] + dp[i][j - 1] only reads the previous row and current row, enabling O(n) space.",
+    "Every cell in the first row and first column ends up with value 1 because there is only one straight path along the border."
+  ],
+  "dryRun": "m = 3, n = 2:\n- i = 0: curr = [1, 1] -> prev = [1, 1]\n- i = 1: j=0 (up=1, left=0 -> 1); j=1 (up=1, left=1 -> 2) -> prev = [1, 2]\n- i = 2: j=0 (up=1, left=0 -> 1); j=1 (up=2, left=1 -> 3) -> prev = [1, 3]\n-> Return prev[1] = 3",
+  "edgeCases": [
+    "1 x 1 grid (m = 1, n = 1): start equals destination, loop sets curr[0] = 1 and returns 1.",
+    "Single row (m = 1) or single column (n = 1): only 1 straight path exists regardless of length.",
+    "Max dimensions (m = 100, n = 100): brute-force recursion TLEs immediately without memoization or tabulation."
+  ],
+  "pythonTips": [
+    "Never initialize a 2D DP table with `[[-1] * n] * m`, which aliases every row to the same list object; always use `[[-1] * n for _ in range(m)]`.",
+    "Assigning `prev = curr` swaps list references in O(1) without copying elements, because a fresh `curr = [0] * n` is allocated each row."
+  ]
+}

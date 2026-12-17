@@ -1,0 +1,61 @@
+{
+  "id": "H4Tv4-yi9m8",
+  "part": 121,
+  "difficulty": "Medium",
+  "pattern": "Greedy",
+  "quickSummary": "Use a BFS-like greedy window [left, right] to find the farthest reachable index per jump, minimizing jumps to the end in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a 0-indexed array nums of length n where nums[i] is the maximum forward jump from index i, return the minimum number of jumps needed to reach index n - 1 (guaranteed reachable).\nExample: nums = [2, 3, 1, 1, 4] -> 2 (0 -> 1 -> 4).\nConstraints: 1 <= n <= 10^4, 0 <= nums[i] <= 1000.",
+  "approaches": [
+    {
+      "label": "Optimal — Greedy Window (BFS Levels)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Maintain the current reachable window [left, right] for the current jump count, scan it to find the farthest reachable index, and advance to [right + 1, farthest] while incrementing jumps.",
+      "code": "class Solution:\n    def jump(self, nums: list[int]) -> int:\n        n = len(nums)\n        jumps = 0\n        left = 0\n        right = 0\n\n        # Stop as soon as the current reachable window covers the last index\n        while right < n - 1:\n            farthest = 0\n            for i in range(left, right + 1):\n                farthest = max(farthest, i + nums[i])\n            left = right + 1\n            right = farthest\n            jumps += 1\n\n        return jumps"
+    },
+    {
+      "label": "Better — DP Tabulation (Bottom-Up)",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Compute dp[i] from right to left as the minimum jumps needed to reach n - 1 from index i, taking 1 + min(dp[i + step]) over all valid jump lengths.",
+      "code": "class Solution:\n    def jump(self, nums: list[int]) -> int:\n        n = len(nums)\n        dp = [float(\"inf\")] * n\n        dp[n - 1] = 0  # Base case: 0 jumps needed from the last index\n\n        for i in range(n - 2, -1, -1):\n            max_reach = min(n - 1, i + nums[i])\n            for nxt in range(i + 1, max_reach + 1):\n                dp[i] = min(dp[i], 1 + dp[nxt])\n\n        return int(dp[0])"
+    },
+    {
+      "label": "DP — Memoization (Top-Down)",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Cache the minimum jumps from each index in a memo array so overlapping subproblems in the decision tree are computed only once.",
+      "code": "class Solution:\n    def jump(self, nums: list[int]) -> int:\n        n = len(nums)\n        memo = [-1] * n\n\n        def solve(idx: int) -> int:\n            if idx >= n - 1:\n                return 0\n            if memo[idx] != -1:\n                return memo[idx]\n\n            best = float(\"inf\")\n            max_step = min(nums[idx], n - 1 - idx)\n            for step in range(1, max_step + 1):\n                best = min(best, 1 + solve(idx + step))\n\n            memo[idx] = best\n            return memo[idx]\n\n        return int(solve(0))"
+    },
+    {
+      "label": "Brute Force — Simple Recursion",
+      "isOptimal": false,
+      "timeComplexity": "O(2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Try every jump length from 1 to nums[index] recursively, tracking jumps taken so far and returning the minimum once index >= last_index.",
+      "code": "class Solution:\n    def solve(self, index: int, jumps: int, last_index: int, nums: list[int]) -> int:\n        if index >= last_index:\n            return jumps\n        min_jumps = float(\"inf\")\n        for step in range(1, nums[index] + 1):\n            min_jumps = min(min_jumps, self.solve(index + step, jumps + 1, last_index, nums))\n        return min_jumps\n\n    def jump(self, nums: list[int]) -> int:\n        return int(self.solve(0, 0, len(nums) - 1, nums))"
+    }
+  ],
+  "keyTakeaways": [
+    "Think of Jump Game II as unweighted shortest-path BFS on array indices where [left, right] is one BFS level.",
+    "Every index is visited at most once across all windows, making the greedy nested loop strictly O(n) time.",
+    "Unlike Jump Game I (reachability), Jump Game II guarantees n - 1 is reachable and minimizes jump count.",
+    "Memoization and tabulation drop exponential recursion to O(n^2), while greedy eliminates the inner choice search."
+  ],
+  "dryRun": "nums = [2, 3, 1, 1, 4] (n = 5)\nInit: left = 0, right = 0, jumps = 0\nIter 1 (right=0 < 4): scan i in [0..0] -> farthest = max(0, 0+2) = 2 -> left = 1, right = 2, jumps = 1\nIter 2 (right=2 < 4): scan i in [1..2] -> i=1: 1+3=4, i=2: 2+1=3 -> farthest = 4 -> left = 3, right = 4, jumps = 2\nLoop ends (right=4 >= 4) -> return 2",
+  "edgeCases": [
+    "Single element array nums = [0]: loop while right < n - 1 does not run and correctly returns 0 jumps.",
+    "Zeros inside the array like [2, 3, 0, 1, 4]: greedy window skips over zeros as long as another index in the window reaches further.",
+    "Large first jump nums = [10, 1, 1]: first window immediately expands right >= n - 1, returning 1."
+  ],
+  "pythonTips": [
+    "Use float(\"inf\") for minimization base values in Python, or an integer sentinel like n + 1 so min() stays purely int.",
+    "In top-down recursion for large n, Python's default recursion limit (1000) can be hit; prefer bottom-up DP or greedy.",
+    "Clamping max_step = min(nums[idx], n - 1 - idx) avoids unnecessary recursive calls past the last index."
+  ]
+}

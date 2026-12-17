@@ -1,0 +1,49 @@
+{
+  "id": "eyRPBmmUAc4",
+  "part": 203,
+  "difficulty": "Medium",
+  "pattern": "1D Dynamic Programming (Pick / Not-Pick)",
+  "quickSummary": "At each house, choose max(rob current + best up to i-2, skip current and keep best up to i-1) in O(n) time and O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array `nums` representing money in each house, return the maximum amount you can rob without robbing any two adjacent houses.\nExample: nums = [2, 7, 9, 3, 1] -> 12 (2 + 9 + 1)\nConstraints: 1 <= len(nums) <= 100, 0 <= nums[i] <= 400.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized Pick / Not-Pick DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "For every house `i`, we have two choices: rob it (`nums[i] + prev2`, skipping `i - 1`) or skip it (`prev1`). Track only `prev2` and `prev1` to run in O(1) space.",
+      "code": "from typing import List\n\nclass Solution:\n    def rob(self, nums: List[int]) -> int:\n        prev2 = 0       # Max loot up to i - 2\n        prev1 = nums[0] # Max loot up to i - 1 (initially house 0)\n\n        for i in range(1, len(nums)):\n            pick = nums[i] + prev2  # Rob house i -> must skip house i - 1\n            skip = prev1            # Skip house i -> keep best up to i - 1\n\n            curr = max(pick, skip)\n            prev2 = prev1\n            prev1 = curr\n\n        return prev1\n"
+    },
+    {
+      "label": "Tabulation — Bottom-Up 1D DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Build `dp[i]` storing the maximum loot achievable from subarray `nums[0..i]`.",
+      "code": "from typing import List\n\nclass Solution:\n    def rob(self, nums: List[int]) -> int:\n        n = len(nums)\n        dp = [0] * n\n        dp[0] = nums[0]\n\n        for i in range(1, n):\n            pick = nums[i] + (dp[i - 2] if i > 1 else 0)\n            skip = dp[i - 1]\n            dp[i] = max(pick, skip)\n\n        return dp[n - 1]\n"
+    },
+    {
+      "label": "Memoization — Top-Down Recursion + DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Use `solve(i)` returning max loot for `nums[0..i]`, memoized in `dp[i]`.",
+      "code": "from typing import List\n\nclass Solution:\n    def rob(self, nums: List[int]) -> int:\n        n = len(nums)\n        dp = [-1] * n\n\n        def solve(i: int) -> int:\n            if i < 0:\n                return 0\n            if i == 0:\n                return nums[0]\n            if dp[i] != -1:\n                return dp[i]\n\n            pick = nums[i] + solve(i - 2)\n            skip = solve(i - 1)\n            dp[i] = max(pick, skip)\n            return dp[i]\n\n        return solve(n - 1)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The Pick / Not-Pick recurrence (`max(nums[i] + f(i-2), f(i-1))`) is the foundation for all non-adjacent subsequence sum problems.",
+    "Initializing `prev2 = 0` and `prev1 = nums[0]` avoids needing an `if i > 1` branch inside the loop!",
+    "Always compare against naive 'even indices vs odd indices' — `[2, 1, 1, 2]` picks index 0 and index 3 (`2 + 2 = 4`), proving skipping 2 houses can be optimal."
+  ],
+  "dryRun": "nums = [2, 7, 9, 3, 1]\nInit: prev2=0, prev1=2\ni=1 (7): pick=7+0=7, skip=2 -> curr=7 (prev2=2, prev1=7)\ni=2 (9): pick=9+2=11, skip=7 -> curr=11 (prev2=7, prev1=11)\ni=3 (3): pick=3+7=10, skip=11 -> curr=11 (prev2=11, prev1=11)\ni=4 (1): pick=1+11=12, skip=11 -> curr=12\nReturn 12",
+  "edgeCases": [
+    "Single house `[5]`: loop doesn't run, returns `nums[0] = 5`.",
+    "All zeros `[0, 0, 0]`: returns `0`."
+  ],
+  "pythonTips": [
+    "Starting `prev2 = 0` naturally represents 'loot before index 0 is 0', simplifying the `i == 1` transition."
+  ]
+}

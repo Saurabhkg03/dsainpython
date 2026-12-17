@@ -1,0 +1,59 @@
+{
+  "id": "oLGfWUt2gFY",
+  "part": 208,
+  "difficulty": "Medium",
+  "pattern": "2D Grid DP",
+  "quickSummary": "Find the minimum-sum path from (0, 0) to (m - 1, n - 1) via grid[i][j] + min(up, left), space-optimized to two 1D row arrays in O(n) space.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an m x n grid of non-negative integers, find a path from top-left (0, 0) to bottom-right (m - 1, n - 1) moving only down or right that minimizes the sum of visited numbers.\nExample: grid = [[1,3,1],[1,5,1],[4,2,1]] -> 7 (1 -> 3 -> 1 -> 1 -> 1).\nConstraints: 1 <= m, n <= 200; 0 <= grid[i][j] <= 200.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized Tabulation",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Each cell only needs prev[j] (above) and curr[j - 1] (left), using float('inf') for out-of-bounds edges so min() naturally ignores invalid directions.",
+      "code": "class Solution:\n    def minPathSum(self, grid: list[list[int]]) -> int:\n        r, c = len(grid), len(grid[0])\n        prev = [0] * c  # Stores minimum path sums for the row above\n\n        for i in range(r):\n            curr = [0] * c\n            for j in range(c):\n                if i == 0 and j == 0:\n                    curr[0] = grid[0][0]\n                    continue\n                # Can only arrive from top (prev[j]) or left (curr[j - 1])\n                up = prev[j] if i > 0 else float(\"inf\")\n                left = curr[j - 1] if j > 0 else float(\"inf\")\n                curr[j] = grid[i][j] + min(up, left)\n            prev = curr\n\n        return prev[c - 1]\n"
+    },
+    {
+      "label": "Tabulation (Bottom-Up DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Fill an r x c DP grid from (0, 0) to (r - 1, c - 1), setting each cell to grid[i][j] + min(dp[i - 1][j], dp[i][j - 1]) with inf for missing borders.",
+      "code": "class Solution:\n    def minPathSum(self, grid: list[list[int]]) -> int:\n        r, c = len(grid), len(grid[0])\n        dp = [[0] * c for _ in range(r)]\n        dp[0][0] = grid[0][0]\n\n        for i in range(r):\n            for j in range(c):\n                if i == 0 and j == 0:\n                    continue\n                up = dp[i - 1][j] if i > 0 else float(\"inf\")\n                left = dp[i][j - 1] if j > 0 else float(\"inf\")\n                dp[i][j] = grid[i][j] + min(up, left)\n\n        return dp[r - 1][c - 1]"
+    },
+    {
+      "label": "Memoization (Top-Down DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "intuition": "Recurse backwards from (r - 1, c - 1), returning float('inf') out of bounds and caching each cell's minimum path sum in dp[i][j].",
+      "code": "class Solution:\n    def solve(self, i: int, j: int, grid: list[list[int]], dp: list[list[int]]) -> float:\n        if i == 0 and j == 0:\n            return grid[0][0]\n        if i < 0 or j < 0:\n            return float(\"inf\")  # Invalid path ignored by min()\n        if dp[i][j] != -1:\n            return dp[i][j]\n\n        up = self.solve(i - 1, j, grid, dp)\n        left = self.solve(i, j - 1, grid, dp)\n        dp[i][j] = grid[i][j] + min(up, left)\n        return dp[i][j]\n\n    def minPathSum(self, grid: list[list[int]]) -> int:\n        r, c = len(grid), len(grid[0])\n        dp = [[-1] * c for _ in range(r)]\n        return int(self.solve(r - 1, c - 1, grid, dp))"
+    },
+    {
+      "label": "Brute Force — Recursion",
+      "isOptimal": false,
+      "timeComplexity": "O(2^(m + n))",
+      "spaceComplexity": "O(m + n)",
+      "intuition": "Try every down/right path recursively from (r - 1, c - 1) back to (0, 0), taking the minimum sum among valid paths.",
+      "code": "class Solution:\n    def solve(self, i: int, j: int, grid: list[list[int]]) -> float:\n        if i == 0 and j == 0:\n            return grid[0][0]\n        if i < 0 or j < 0:\n            return float(\"inf\")\n        up = self.solve(i - 1, j, grid)\n        left = self.solve(i, j - 1, grid)\n        return grid[i][j] + min(up, left)\n\n    def minPathSum(self, grid: list[list[int]]) -> int:\n        r, c = len(grid), len(grid[0])\n        return int(self.solve(r - 1, c - 1, grid))"
+    }
+  ],
+  "keyTakeaways": [
+    "Greedy fails here because choosing a smaller immediate neighbor can force the path through a much larger value later.",
+    "Returning `float('inf')` (or `math.inf`) for out-of-bounds transitions ensures `min(up, left)` never picks an invalid direction.",
+    "Because all grid entries are non-negative (`0 <= grid[i][j]`), `-1` is safe as an unvisited sentinel in memoization."
+  ],
+  "dryRun": "grid = [[1,3,1],[1,5,1],[4,2,1]]:\n- i = 0: curr = [1, 1+3, 4+1] = [1, 4, 5]\n- i = 1: curr = [1+1, 5+min(4,2), 1+min(5,7)] = [2, 7, 6]\n- i = 2: curr = [4+2, 2+min(7,6), 1+min(6,8)] = [6, 8, 7]\n-> Return prev[2] = 7",
+  "edgeCases": [
+    "1 x 1 grid (`[[5]]`): loop assigns `curr[0] = 5` and returns `5`.",
+    "Grid with all zeros (`[[0,0],[0,0]]`): returns `0`; using `-1` sentinel in memoization remains safe since sums are `>= 0`.",
+    "1 x n or m x 1 strip: only one direction exists, so the answer is simply the sum of all cells."
+  ],
+  "pythonTips": [
+    "Use `float(\"inf\")` (or `math.inf`) instead of an arbitrary large integer like `10**9`, and never add a value to `inf` inside the recursive call before checking bounds if overflow/confusion could arise.",
+    "`grid[i][j] >= 0` guarantees `-1` never collides with a valid DP sum, unlike problems with negative weights."
+  ]
+}

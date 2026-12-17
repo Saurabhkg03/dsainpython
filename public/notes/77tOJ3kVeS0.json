@@ -1,0 +1,37 @@
+{
+  "id": "77tOJ3kVeS0",
+  "part": 23,
+  "difficulty": "Medium",
+  "pattern": "Divide and Conquer",
+  "quickSummary": "Pick a pivot, partition smaller-or-equal elements left and larger elements right in-place, then recursively sort both sides.",
+  "optimalTime": "O(n log n)",
+  "optimalSpace": "O(log n)",
+  "problemSummary": "Given an array arr[] with inclusive bounds low and high, implement partition() and quickSort() to sort arr in ascending order in-place.\nInput: arr = [4, 1, 3, 9, 7], low = 0, high = 4 -> Output: [1, 3, 4, 7, 9]\nConstraints: 1 <= len(arr) <= 10^3, 1 <= arr[i] <= 10^4 (handle duplicates properly).",
+  "approaches": [
+    {
+      "label": "Optimal — In-Place Hoare-Style Partition Quick Sort",
+      "isOptimal": true,
+      "timeComplexity": "O(n log n) avg/best, O(n^2) worst",
+      "spaceComplexity": "O(log n) avg stack, O(n) worst stack",
+      "intuition": "Choose pivot = arr[low], advance pointer i right past elements <= pivot and pointer j left past elements > pivot, swapping inversions while i < j. Finally swap arr[low] with arr[j] so the pivot lands at its exact sorted index j.",
+      "code": "class Solution:\n    def quickSort(self, arr: list[int], low: int, high: int) -> None:\n        if low < high:\n            # Place pivot at its final sorted index and partition around it\n            p_index = self.partition(arr, low, high)\n            self.quickSort(arr, low, p_index - 1)\n            self.quickSort(arr, p_index + 1, high)\n\n    def partition(self, arr: list[int], low: int, high: int) -> int:\n        pivot = arr[low]\n        i = low\n        j = high\n\n        while i < j:\n            # Stop i at the first element strictly greater than pivot\n            while i <= high - 1 and arr[i] <= pivot:\n                i += 1\n            # Stop j at the first element less than or equal to pivot\n            while j >= low + 1 and arr[j] > pivot:\n                j -= 1\n            if i < j:\n                arr[i], arr[j] = arr[j], arr[i]\n\n        # j now points to the rightmost element <= pivot; swap pivot into place\n        arr[low], arr[j] = arr[j], arr[low]\n        return j\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Core loop: pick a pivot, place it at its true sorted index p_index via partition(), then recurse on [low..p_index-1] and [p_index+1..high].",
+    "In-place partitioning uses O(1) extra array memory (unlike Merge Sort's O(n) temp arrays), giving great cache locality.",
+    "Average and best-case time is O(n log n) with balanced splits; worst-case degrades to O(n^2) (and O(n) stack) on already-sorted or all-equal arrays when picking arr[low] as pivot.",
+    "Quick Sort is unstable because long-range swaps can reorder equal elements."
+  ],
+  "dryRun": "arr = [4, 1, 3, 9, 7], low=0, high=4\n-> pivot = arr[0] = 4, i=0, j=4\n-> i moves right while <= 4: stops at i=3 (arr[3]=9)\n-> j moves left while > 4: 7>4, 9>4, stops at j=2 (arr[2]=3)\n-> i >= j (3 >= 2), loop ends -> swap arr[0] and arr[2] -> arr = [3, 1, 4, 9, 7], return p_index=2\n-> Left quickSort(0, 1) sorts [3, 1] -> [1, 3]\n-> Right quickSort(3, 4) sorts [9, 7] -> [7, 9]\n-> Final arr = [1, 3, 4, 7, 9]",
+  "edgeCases": [
+    "Already sorted or reverse-sorted array with fixed arr[low] pivot: produces unbalanced 0 vs (n-1) splits -> O(n^2) time and O(n) recursion depth.",
+    "All elements equal [5, 5, 5, 5]: i advances to high, j stays at low (or moves to low), still partitions cleanly without out-of-bounds thanks to i <= high - 1 and j >= low + 1 guards.",
+    "Subarray of size 0 or 1 (low >= high): base case stops recursion immediately."
+  ],
+  "pythonTips": [
+    "Python's default recursion limit is 1000 (sys.getrecursionlimit()). On large sorted inputs (>1000 items) with a deterministic first-element pivot, worst-case depth hits RecursionError unless you randomize the pivot.",
+    "Tuple unpacking (arr[i], arr[j] = arr[j], arr[i]) swaps elements cleanly without a temporary variable.",
+    "Keeping <= on i (arr[i] <= pivot) and > on j (arr[j] > pivot) ensures the pivot itself at arr[low] is handled cleanly and prevents infinite loops on duplicates."
+  ]
+}

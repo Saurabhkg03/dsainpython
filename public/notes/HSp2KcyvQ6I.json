@@ -1,0 +1,36 @@
+{
+  "id": "HSp2KcyvQ6I",
+  "part": 188,
+  "difficulty": "Medium",
+  "pattern": "BFS on Implicit State Graph",
+  "quickSummary": "Model residues 0..99999 as graph nodes and run BFS with a distance array of size 100000 to find minimum multiplications.",
+  "optimalTime": "O(MOD * len(arr))",
+  "optimalSpace": "O(MOD)",
+  "problemSummary": "Given an integer array `arr`, `start`, and `end`, in one step multiply the current number by any `m` in `arr` and take modulo 100000. Return the minimum steps to reach `end` from `start`, or -1 if impossible.\nExample: arr = [2, 5, 7], start = 3, end = 30 -> 2 (3 * 5 = 15, 15 * 2 = 30)\nConstraints: 1 <= len(arr) <= 10^4; 0 <= start, end < 100000; MOD = 100000.",
+  "approaches": [
+    {
+      "label": "Optimal — BFS over Modular States",
+      "isOptimal": true,
+      "timeComplexity": "O(MOD * len(arr))",
+      "spaceComplexity": "O(MOD)",
+      "intuition": "Every state is a number in [0, 99999] and every multiplication has unit cost 1. Treating numbers as nodes and `(num * m) % 100000` as unweighted directed edges lets BFS find the shortest step count on the first pop of `end`.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def minimumMultiplications(self, arr: list[int], start: int, end: int) -> int:\n        MOD = 100000\n        if start == end:\n            return 0\n\n        distance = [float(\"inf\")] * MOD\n        distance[start] = 0\n\n        # Queue holds (steps, current_value)\n        queue = deque([(0, start)])\n\n        while queue:\n            step, num = queue.popleft()\n            new_step = step + 1\n\n            for m in arr:\n                new_num = (num * m) % MOD\n                if new_step < distance[new_num]:\n                    if new_num == end:\n                        return new_step\n                    distance[new_num] = new_step\n                    queue.append((new_step, new_num))\n\n        return -1\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Numbers modulo MOD form an implicit unweighted directed graph with at most MOD (100,000) vertices.",
+    "Because every operation adds +1 step, plain BFS with `deque` finds the shortest path without needing a priority queue.",
+    "Tracking `distance[0..MOD-1]` prevents revisiting residues at higher step counts and stops infinite cycles.",
+    "Checking `new_num == end` right upon relaxing lets you return immediately without waiting for `end` to be popped."
+  ],
+  "dryRun": "arr = [2, 5, 7], start = 3, end = 30\nInit: dist[3] = 0, queue = [(0, 3)]\nPop (0, 3), new_step = 1:\n  3*2 % 100000 = 6 -> dist[6]=1, push (1, 6)\n  3*5 % 100000 = 15 -> dist[15]=1, push (1, 15)\n  3*7 % 100000 = 21 -> dist[21]=1, push (1, 21)\nPop (1, 6), new_step = 2:\n  6*2 = 12 -> dist[12]=2, push (2, 12)\n  6*5 = 30 == end -> return 2.",
+  "edgeCases": [
+    "start == end: 0 multiplications needed, return 0 immediately.",
+    "Target unreachable (e.g., arr = [2, 4], start = 2, end = 3 — only even numbers reachable): queue empties, return -1.",
+    "Duplicate multipliers in `arr`: `new_step < distance[new_num]` naturally ignores redundant edges (or pre-deduplicating `arr` avoids extra inner iterations)."
+  ],
+  "pythonTips": [
+    "Deduplicating `arr` via `set(arr)` (optional) cuts wasted work when `arr` contains repeated multipliers.",
+    "Multiplying big ints in Python never overflows before `% MOD`, unlike C++/Java where 64-bit types are required."
+  ]
+}

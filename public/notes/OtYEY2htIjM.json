@@ -1,0 +1,45 @@
+{
+  "id": "OtYEY2htIjM",
+  "part": 1,
+  "difficulty": "Concept",
+  "pattern": "Course Roadmap & Hash Map Intro",
+  "quickSummary": "Course roadmap from Python basics to DP and Graphs, demonstrated with a single-pass O(n) hash map solution to Two Sum.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Introduces the 18-module Python DSA roadmap covering Basics, Sorting, Arrays, Binary Search, Linked Lists, Stacks/Queues, Trees, Heaps, Graphs, DP, and Tries.\nDemonstrates the course workflow with the flagship Two Sum problem: find indices of two numbers in `nums` adding up to `target`.\nExample: Input: nums = [2, 7, 11, 15], target = 9 -> Output: [0, 1]\nConstraints: Every problem is paired with time/space complexity analysis and edge-case walkthroughs.",
+  "approaches": [
+    {
+      "label": "Course Showcase — Hash Map Lookup (Two Sum)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Instead of checking all pairs in O(n^2), store each visited number's index in a dictionary and check in O(1) average time whether `target - num` has already been seen.",
+      "code": "from typing import List\n\n\nclass Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        seen: dict[int, int] = {}  # value -> index\n        for i, num in enumerate(nums):\n            complement = target - num\n            if complement in seen:\n                return [seen[complement], i]\n            seen[num] = i\n        return []\n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    print(sol.twoSum([2, 7, 11, 15], 9))  # [0, 1]\n    print(sol.twoSum([3, 2, 4], 6))       # [1, 2]\n"
+    },
+    {
+      "label": "Python DSA Starter Template (Interview Structure)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Standard LeetCode-style structure used across the course: clear type hints, `collections` helpers, and local test cases inside `if __name__ == \"__main__\":`.",
+      "code": "from collections import defaultdict\nfrom typing import List\n\n\ndef frequency_map(items: List[int]) -> dict[int, int]:\n    \"\"\"Count frequencies in O(n) time and O(n) auxiliary space.\"\"\"\n    freq: dict[int, int] = defaultdict(int)\n    for val in items:\n        freq[val] += 1\n    return dict(freq)\n\n\nif __name__ == \"__main__\":\n    sample = [4, 2, 4, 7, 2, 4]\n    print(frequency_map(sample))  # {4: 3, 2: 2, 7: 1}\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Master core DSA sequentially: Complexity & Basic Maths -> Arrays/Strings -> Recursion/Trees -> Graphs & DP.",
+    "Always pair every working solution with explicit Time and Space Complexity analysis.",
+    "Replacing nested-loop brute force with a Python `dict` or `set` is one of the fastest ways to drop O(n^2) to O(n).",
+    "Practice Easy, Medium, and Hard problems consistently to build pattern recognition."
+  ],
+  "dryRun": "nums = [2, 7, 11, 15], target = 9, seen = {}\ni = 0, num = 2 -> complement = 9 - 2 = 7 (not in seen) -> seen = {2: 0}\ni = 1, num = 7 -> complement = 9 - 7 = 2 (in seen at index 0!) -> return [0, 1]",
+  "edgeCases": [
+    "Using the same element twice (e.g., nums = [3, 3], target = 6): check `complement in seen` before inserting `seen[num] = i`.",
+    "Negative numbers or zero in input (e.g., nums = [-3, 4, 3, 90], target = 0): hash map handles signs naturally.",
+    "No valid pair exists: return `[]` safely rather than returning `None`."
+  ],
+  "pythonTips": [
+    "Use `enumerate(nums)` to get both index and value cleanly instead of `range(len(nums))`.",
+    "Average lookup `key in dict` is O(1), whereas `val in list` is O(n) linear search.",
+    "Keep `if __name__ == \"__main__\":` blocks in local scripts so solutions can be both imported and executed directly."
+  ]
+}

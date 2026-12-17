@@ -1,0 +1,43 @@
+{
+  "id": "JIVnSenyoRU",
+  "part": 153,
+  "difficulty": "Easy",
+  "pattern": "Graph Theory & Combinatorics",
+  "quickSummary": "An n-vertex undirected graph has n*(n-1)//2 possible edges, each either present or absent, giving 2**(n*(n-1)//2) total graphs in O(1) time.",
+  "optimalTime": "O(1)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer `n` representing the number of vertices, return how many distinct undirected simple graphs (not necessarily connected) can be formed.\nExample: `n = 2` -> `2`; `n = 3` -> `8`; `n = 5` -> `1024`.\nLesson scope: graph nodes/vertices, directed vs undirected edges, cycles, DAGs, degrees (`sum(deg) = 2 * E`), in/out-degree, and default unit edge weights (`1`).",
+  "approaches": [
+    {
+      "label": "Optimal — Combinatorics Bit-Shift Formula",
+      "isOptimal": true,
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Among n vertices there are C(n, 2) = n * (n - 1) // 2 unordered vertex pairs. Each pair independently either has an edge or does not (2 choices), so the total number of graphs is 2 ** (n * (n - 1) // 2).",
+      "code": "class Solution:\n    def count(self, n: int) -> int:\n        # Maximum possible undirected edges between n vertices: nC2\n        max_edges = n * (n - 1) // 2\n        # Each potential edge can be either included or excluded -> 2 ** max_edges\n        return 1 << max_edges\n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    print(sol.count(2))  # 2\n    print(sol.count(3))  # 8\n    print(sol.count(5))  # 1024"
+    },
+    {
+      "label": "Alternative — Iterative Edge Doubling",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Compute the number of possible undirected edges n * (n - 1) // 2 and double the graph count once per edge, reflecting the 2-way choice for each vertex pair.",
+      "code": "class Solution:\n    def count(self, n: int) -> int:\n        max_edges = n * (n - 1) // 2\n        total_graphs = 1\n        for _ in range(max_edges):\n            total_graphs *= 2\n        return total_graphs\n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    print(sol.count(3))  # 8\n    print(sol.count(5))  # 1024"
+    }
+  ],
+  "keyTakeaways": [
+    "Max edges in an undirected simple graph is n * (n - 1) // 2, yielding 2 ** (n * (n - 1) // 2) possible graphs.",
+    "Handshaking Lemma: in any undirected graph, total sum of vertex degrees equals 2 * E; in directed graphs, sum(in_degree) == sum(out_degree) == E.",
+    "Directed graphs require every edge to carry a direction; a Directed Acyclic Graph (DAG) contains no directed cycles.",
+    "A valid simple path visits connected vertices without repeating any node; unweighted graphs default every edge weight to 1."
+  ],
+  "dryRun": "n = 3 -> pairs: (0,1), (0,2), (1,2) -> max_edges = 3 * 2 // 2 = 3\n1 << 3 = 8 possible graphs:\n0 edges: 1 graph | 1 edge: 3 graphs | 2 edges: 3 graphs | 3 edges: 1 graph -> 1 + 3 + 3 + 1 = 8",
+  "edgeCases": [
+    "n = 0 or n = 1: max_edges = 0, returning 1 << 0 = 1 (the trivial graph with no edges).",
+    "Larger n (e.g., n = 10): max_edges = 45 gives 2^45 = 35,184,372,088,832, which exceeds 32-bit int limits in other languages."
+  ],
+  "pythonTips": [
+    "Use integer floor division `// 2` instead of `/ 2`; `1 << float` raises `TypeError` and `2 ** float` loses precision for large exponents.",
+    "Python's arbitrary-precision `int` handles `1 << (n * (n - 1) // 2)` cleanly without 64-bit overflow."
+  ]
+}

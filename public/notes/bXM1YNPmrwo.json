@@ -1,0 +1,53 @@
+{
+  "id": "bXM1YNPmrwo",
+  "part": 113,
+  "difficulty": "Medium",
+  "pattern": "Sliding Window",
+  "quickSummary": "Find the longest subarray with at most 2 distinct values using a frequency dict and an `if`-guarded left shift in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array fruits where fruits[i] is the fruit type at tree i, return the maximum number of fruits you can pick contiguously using at most 2 baskets (each holding 1 fruit type).\nInput: fruits = [1,2,3,2,2] -> Output: 4 ([2,3,2,2]).\nConstraints: 1 <= len(fruits) <= 10^5; 0 <= fruits[i] < len(fruits).",
+  "approaches": [
+    {
+      "label": "Optimal — Non-Shrinking Sliding Window",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Maintain a frequency map of fruit types inside [left, right]. Whenever distinct types exceed 2, slide left forward by 1 step (instead of a while loop) and delete the type if its count hits 0, keeping the window width monotonic.",
+      "code": "class Solution:\n    def totalFruit(self, fruits: list[int]) -> int:\n        counts = {}  # fruit_type -> count in window\n        left = 0\n        max_fruits = 0\n\n        for right, fruit in enumerate(fruits):\n            counts[fruit] = counts.get(fruit, 0) + 1\n            # Shift left once when >2 types; avoids inner while loop\n            if len(counts) > 2:\n                left_fruit = fruits[left]\n                counts[left_fruit] -= 1\n                if counts[left_fruit] == 0:\n                    del counts[left_fruit]\n                left += 1\n            if len(counts) <= 2:\n                max_fruits = max(max_fruits, right - left + 1)\n\n        return max_fruits"
+    },
+    {
+      "label": "Better — Sliding Window with Shrink Loop",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Use two pointers and a frequency dictionary. Whenever len(counts) > 2, shrink from left in a while loop until at most 2 distinct fruit types remain, then update max_fruits.",
+      "code": "class Solution:\n    def totalFruit(self, fruits: list[int]) -> int:\n        counts = {}\n        left = 0\n        max_fruits = 0\n\n        for right, fruit in enumerate(fruits):\n            counts[fruit] = counts.get(fruit, 0) + 1\n            while len(counts) > 2:\n                left_fruit = fruits[left]\n                counts[left_fruit] -= 1\n                if counts[left_fruit] == 0:\n                    del counts[left_fruit]\n                left += 1\n            max_fruits = max(max_fruits, right - left + 1)\n\n        return max_fruits"
+    },
+    {
+      "label": "Brute Force — Nested Loops + Set",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "For every starting tree i, iterate j rightward and add fruit types to a set. Stop extending as soon as the set holds more than 2 distinct types.",
+      "code": "class Solution:\n    def totalFruit(self, fruits: list[int]) -> int:\n        n = len(fruits)\n        max_fruits = 0\n\n        for i in range(n):\n            types = set()\n            for j in range(i, n):\n                types.add(fruits[j])\n                if len(types) > 2:\n                    break\n                max_fruits = max(max_fruits, j - i + 1)\n\n        return max_fruits"
+    }
+  ],
+  "keyTakeaways": [
+    "Fruit Into Baskets is literally 'Longest Subarray With At Most K = 2 Distinct Elements'.",
+    "You must delete a key from the frequency map when its count reaches 0 so `len(counts)` accurately reflects distinct types.",
+    "Replacing `while len(counts) > 2` with `if len(counts) > 2` eliminates the inner shrink loop and achieves strict single-pass O(n) execution.",
+    "The dictionary stores at most 3 keys transiently, making extra space O(1)."
+  ],
+  "dryRun": "fruits = [1, 2, 3, 2, 2]\n-> right=0 (1): counts={1:1}, len=1, max=1\n-> right=1 (2): counts={1:1, 2:1}, len=2, max=2\n-> right=2 (3): counts={1:1, 2:1, 3:1} (>2) -> dec fruits[0]=1 to 0, del 1, left=1 -> counts={2:1, 3:1} (<=2), len=2, max=2\n-> right=3 (2): counts={2:2, 3:1} (<=2), len=3-1+1=3, max=3\n-> right=4 (2): counts={2:3, 3:1} (<=2), len=4-1+1=4, max=4\nReturn 4.",
+  "edgeCases": [
+    "Array with only 1 or 2 distinct fruit types overall -> returns len(fruits).",
+    "Single tree [0] -> returns 1.",
+    "Every adjacent element is distinct, e.g., [1, 2, 3, 4] -> returns 2.",
+    "Optimal subarray starts in the middle after dropping an earlier pair, e.g., [3, 3, 3, 1, 2, 1, 1, 2, 3, 3, 4] -> 5 ([1,2,1,1,2])."
+  ],
+  "pythonTips": [
+    "Use `counts.get(fruit, 0) + 1` or `collections.defaultdict(int)` — if using `defaultdict`, still `del counts[key]` when count reaches 0.",
+    "Always pair `del counts[left_fruit]` with `counts[left_fruit] == 0` so `len(counts)` stays exact."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "qP0L6LZ3i2Q",
+  "part": 99,
+  "difficulty": "Easy",
+  "pattern": "Stack (Array Implementation)",
+  "quickSummary": "Implement a LIFO stack using a Python list's end (append/pop) or a fixed array with a top pointer for O(1) push, pop, and peek.",
+  "optimalTime": "O(1)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Implement a LIFO (Last-In, First-Out) Stack data structure using an array/list supporting `push(x)`, `pop()`, `peek()`/`top()`, `isEmpty()`, and `isFull()` (when fixed capacity `n` is given), returning `-1` when popping or peeking an empty stack.\nExample: `push(5) -> push(3) -> peek() == 3 -> pop() == 3 -> isEmpty() == False`\nConstraints: `1 <= n <= 10^3`, `1 <= q <= 10^3`.",
+  "approaches": [
+    {
+      "label": "Optimal — Dynamic List Stack (Push/Pop at End in O(1))",
+      "isOptimal": true,
+      "timeComplexity": "O(1) per op",
+      "spaceComplexity": "O(n)",
+      "intuition": "Perform both `push` and `pop` at the tail (right end) of the Python list using `.append()` and `.pop()`. Unlike index `0`, end operations require zero element shifting and run in `O(1)` amortized time.",
+      "code": "class MyStack:\n    def __init__(self) -> None:\n        # Dynamic array storing stack items; end of list acts as the top\n        self.arr: list[int] = []\n\n    def push(self, x: int) -> None:\n        # Amortized O(1): no shifting needed at the end\n        self.arr.append(x)\n\n    def pop(self) -> int:\n        if not self.arr:\n            return -1\n        return self.arr.pop()\n\n    def peek(self) -> int:\n        if not self.arr:\n            return -1\n        return self.arr[-1]\n\n    def isEmpty(self) -> bool:\n        return len(self.arr) == 0\n\n    def size(self) -> int:\n        return len(self.arr)\n"
+    },
+    {
+      "label": "Fixed-Capacity Array Stack (Top Pointer)",
+      "isOptimal": false,
+      "timeComplexity": "O(1) per op",
+      "spaceComplexity": "O(n)",
+      "intuition": "Pre-allocate a fixed-size array of length `n` and track the top index (`top = -1`). Increment `top` before writing on `push`, and decrement `top` on `pop`, matching fixed-capacity interview/GFG constraints.",
+      "code": "class FixedStack:\n    def __init__(self, n: int) -> None:\n        self.capacity = n\n        self.arr = [0] * n\n        self.top = -1  # -1 indicates an empty stack\n\n    def push(self, x: int) -> None:\n        if self.isFull():\n            return\n        self.top += 1\n        self.arr[self.top] = x\n\n    def pop(self) -> int:\n        if self.isEmpty():\n            return -1\n        val = self.arr[self.top]\n        self.top -= 1\n        return val\n\n    def peek(self) -> int:\n        if self.isEmpty():\n            return -1\n        return self.arr[self.top]\n\n    def isEmpty(self) -> bool:\n        return self.top == -1\n\n    def isFull(self) -> bool:\n        return self.top == self.capacity - 1\n"
+    },
+    {
+      "label": "Suboptimal — Front Insertion/Deletion (O(n) Shift)",
+      "isOptimal": false,
+      "timeComplexity": "O(n) per op",
+      "spaceComplexity": "O(n)",
+      "intuition": "Inserting and popping at index `0` (`insert(0, x)` and `pop(0)`) still satisfies LIFO, as demonstrated in the lecture, but forces every existing element to shift by one position on every operation.",
+      "code": "class FrontStack:\n    def __init__(self) -> None:\n        self.arr: list[int] = []\n\n    def push(self, x: int) -> None:\n        # O(n): shifts all existing elements right\n        self.arr.insert(0, x)\n\n    def pop(self) -> int:\n        if not self.arr:\n            return -1\n        # O(n): shifts all remaining elements left\n        return self.arr.pop(0)\n\n    def peek(self) -> int:\n        return -1 if not self.arr else self.arr[0]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "A stack follows LIFO (Last In, First Out): the most recently pushed item is popped first.",
+    "Always implement an array-based stack from the right end (`append` / `pop()` or `top` pointer) so both `push` and `pop` stay `O(1)`.",
+    "Using index `0` (`insert(0, x)` / `pop(0)`) degrades both `push` and `pop` to `O(n)` due to array shifting.",
+    "Always guard `pop()` and `peek()` against an empty stack (`return -1` or raise an underflow error)."
+  ],
+  "dryRun": "stack = MyStack()\n-> push(2): arr = [2]\n-> push(3): arr = [2, 3]\n-> push(5): arr = [2, 3, 5]\n-> peek(): returns 5 (arr unchanged)\n-> pop(): returns 5, arr = [2, 3]\n-> pop(): returns 3, arr = [2]\n-> pop(): returns 2, arr = []\n-> pop(): empty -> returns -1",
+  "edgeCases": [
+    "Calling `pop()` or `peek()` on an empty stack must return `-1` without raising `IndexError`.",
+    "With a fixed-size array, calling `push(x)` when `top == capacity - 1` (`isFull()`) must not overflow.",
+    "Pushing and popping repeatedly to empty and refilling must reset `top` cleanly back to `-1`."
+  ],
+  "pythonTips": [
+    "Python's built-in `list` already gives `O(1)` amortized `append()` and `O(1)` `pop()`, making it an ideal stack.",
+    "Avoid `len(self.arr) == 0` when `if not self.arr:` is idiomatic and concise in Python."
+  ]
+}

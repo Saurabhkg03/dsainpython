@@ -2,6 +2,7 @@
 
 import { CheckCheck, LayoutGrid, List, Search, X } from "lucide-react";
 import type {
+  DifficultyFilter,
   PlatformFilter,
   SortOption,
   StatusFilter,
@@ -101,6 +102,7 @@ interface FilterControlsProps {
   searchQuery: string;
   statusFilter: StatusFilter;
   platformFilter: PlatformFilter;
+  difficultyFilter: DifficultyFilter;
   sortBy: SortOption;
   viewMode: ViewMode;
   activeTopic: string;
@@ -112,6 +114,7 @@ interface FilterControlsProps {
   onSearchChange: (q: string) => void;
   onStatusChange: (s: StatusFilter) => void;
   onPlatformChange: (p: PlatformFilter) => void;
+  onDifficultyChange: (d: DifficultyFilter) => void;
   onSortChange: (sort: SortOption) => void;
   onViewModeChange: (mode: ViewMode) => void;
   onSelectTopic: (topic: string) => void;
@@ -123,6 +126,7 @@ export function FilterControls({
   searchQuery,
   statusFilter,
   platformFilter,
+  difficultyFilter,
   sortBy,
   viewMode,
   activeTopic,
@@ -134,6 +138,7 @@ export function FilterControls({
   onSearchChange,
   onStatusChange,
   onPlatformChange,
+  onDifficultyChange,
   onSortChange,
   onViewModeChange,
   onSelectTopic,
@@ -150,7 +155,7 @@ export function FilterControls({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search title, part #, topic, platform, or notes..."
+              placeholder="Search title, part #, topic, pattern, or notes..."
               className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
             {searchQuery && (
@@ -187,6 +192,18 @@ export function FilterControls({
               <option value="GFG">GeeksforGeeks</option>
               <option value="Other">Other Platforms</option>
               <option value="Concept">Concept Only</option>
+            </select>
+
+            <select
+              value={difficultyFilter}
+              onChange={(e) => onDifficultyChange(e.target.value as DifficultyFilter)}
+              className="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+            >
+              <option value="all">Level: All</option>
+              <option value="Concept">Concept</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
             </select>
 
             <select

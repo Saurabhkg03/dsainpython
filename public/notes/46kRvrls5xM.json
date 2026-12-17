@@ -1,0 +1,43 @@
+{
+  "id": "46kRvrls5xM",
+  "part": 53,
+  "difficulty": "Medium",
+  "pattern": "Modified Binary Search",
+  "quickSummary": "In a rotated sorted array with unique values, identify which half is sorted at mid and discard the half that cannot contain target.",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a possibly rotated sorted array `nums` of distinct integers and an integer `target`, return the index of `target` or `-1` if absent.\nExample: `nums = [4, 5, 6, 7, 0, 1, 2], target = 0` -> `4`; `target = 3` -> `-1`.\nConstraints: `1 <= len(nums) <= 5000`, all elements unique, must run in `O(log n)` time.",
+  "approaches": [
+    {
+      "label": "Optimal — Modified Binary Search (Identify Sorted Half)",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Splitting a rotated sorted array at `mid` guarantees that at least one side (`[low..mid]` or `[mid..high]`) is strictly sorted. Check `nums[low] <= nums[mid]` to identify the sorted side, then test if `target` lies within its endpoints to eliminate half the search space every step.",
+      "code": "class Solution:\n    def search(self, nums: list[int], target: int) -> int:\n        low, high = 0, len(nums) - 1\n        while low <= high:\n            mid = (low + high) // 2\n            if nums[mid] == target:\n                return mid\n\n            # Check which half is sorted\n            if nums[low] <= nums[mid]:       # Left half [low..mid] is sorted\n                if nums[low] <= target < nums[mid]:\n                    high = mid - 1          # Target is inside sorted left half\n                else:\n                    low = mid + 1           # Discard left half\n            else:                           # Right half [mid..high] is sorted\n                if nums[mid] < target <= nums[high]:\n                    low = mid + 1           # Target is inside sorted right half\n                else:\n                    high = mid - 1          # Discard right half\n        return -1\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Check each index sequentially until `nums[i] == target`, returning `-1` if the loop finishes without a match.",
+      "code": "class Solution:\n    def search(self, nums: list[int], target: int) -> int:\n        for i, val in enumerate(nums):\n            if val == target:\n                return i\n        return -1\n"
+    }
+  ],
+  "keyTakeaways": [
+    "At any `mid`, one half is guaranteed sorted because the array contains at most one rotation pivot.",
+    "Use `<=` in `nums[low] <= nums[mid]` so that a 2-element subarray where `low == mid` correctly treats the left half as sorted.",
+    "You can only check `low <= target <= mid` (or `mid <= target <= high`) on the *sorted* half—never on the unsorted half that contains the pivot."
+  ],
+  "dryRun": "nums = [4, 5, 6, 7, 0, 1, 2], target = 0\nStep 1: low=0, high=6 -> mid=3 (7 != 0). Left [4..7] sorted (4 <= 7); 4 <= 0 < 7 is False -> low = 4.\nStep 2: low=4, high=6 -> mid=5 (1 != 0). Left [0..1] sorted (0 <= 1); 0 <= 0 < 1 is True -> high = 4.\nStep 3: low=4, high=4 -> mid=4 (0 == 0) -> return 4.",
+  "edgeCases": [
+    "Array not rotated at all (0 rotations, e.g. `[1, 2, 3, 4]`): left half is always sorted, behaves like normal binary search.",
+    "Single-element array `[1]`: `low == high == mid == 0`, returns `0` if `nums[0] == target` else `-1`.",
+    "Two-element rotated array `[3, 1]` with `target = 1`: `mid = 0` (`nums[low] == nums[mid] == 3`), `3 <= 1 < 3` is False -> moves `low = 1` -> finds `1`."
+  ],
+  "pythonTips": [
+    "Python's chained comparisons (`nums[low] <= target < nums[mid]`) are concise, readable, and avoid two separate `and` expressions.",
+    "No overflow happens in `(low + high) // 2` in Python because integers have arbitrary precision."
+  ]
+}

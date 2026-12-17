@@ -1,0 +1,54 @@
+{
+  "id": "rUNcm2PgzPU",
+  "part": 146,
+  "difficulty": "Medium",
+  "pattern": "Binary Heap / Priority Queue",
+  "quickSummary": "Implement a 0-indexed array Min Heap as an Almost Complete Binary Tree supporting O(log n) insert, delete, and extract-min.",
+  "optimalTime": "O(log n) per op",
+  "optimalSpace": "O(1) aux (O(n) heap)",
+  "problemSummary": "Understand how a Priority Queue works internally using an Almost Complete Binary Tree stored in a 0-indexed array (left = 2i+1, right = 2i+2, parent = (i-1)//2), and implement Binary Min Heap queries: [1, x] insertKey(x), [2, i] deleteKey(i), and [3] extractMin().\nExample: queries = [[1, 4], [1, 2], [3], [1, 6], [2, 0], [3], [3]] -> [2, 6, -1].\nConstraints: Ignore deleteKey(i) when i is out of bounds; extractMin() returns -1 if the heap is empty.",
+  "approaches": [
+    {
+      "label": "Optimal — Binary Min Heap (Decrease-Key + Extract-Min)",
+      "isOptimal": true,
+      "timeComplexity": "O(log n) per operation",
+      "spaceComplexity": "O(1) auxiliary (O(n) heap storage)",
+      "intuition": "Maintain a 0-indexed Almost Complete Binary Tree where every parent <= its children. Deleting index i works in O(log n) by decreasing heap[i] to -inf, bubbling it to root 0, and calling extractMin().",
+      "code": "class MinHeap:\n    def __init__(self):\n        self.heap = []\n\n    def _heapify_up(self, i: int) -> None:\n        while i > 0:\n            parent = (i - 1) // 2  # equivalent to ceil(i / 2) - 1\n            if self.heap[i] < self.heap[parent]:\n                self.heap[i], self.heap[parent] = self.heap[parent], self.heap[i]\n                i = parent\n            else:\n                break\n\n    def _heapify_down(self, i: int) -> None:\n        n = len(self.heap)\n        while True:\n            smallest = i\n            left = 2 * i + 1\n            right = 2 * i + 2\n            if left < n and self.heap[left] < self.heap[smallest]:\n                smallest = left\n            if right < n and self.heap[right] < self.heap[smallest]:\n                smallest = right\n            if smallest == i:\n                break\n            self.heap[i], self.heap[smallest] = self.heap[smallest], self.heap[i]\n            i = smallest\n\n    def insertKey(self, x: int) -> None:\n        self.heap.append(x)\n        self._heapify_up(len(self.heap) - 1)\n\n    def decreaseKey(self, i: int, new_val: float) -> None:\n        self.heap[i] = new_val\n        self._heapify_up(i)\n\n    def extractMin(self) -> int | float:\n        if not self.heap:\n            return -1\n        min_val = self.heap[0]\n        last = self.heap.pop()\n        if self.heap:\n            self.heap[0] = last\n            self._heapify_down(0)\n        return min_val\n\n    def deleteKey(self, i: int) -> None:\n        if i < 0 or i >= len(self.heap):\n            return\n        # Bubble target up to root with -inf, then pop root via extractMin\n        self.decreaseKey(i, float(\"-inf\"))\n        self.extractMin()\n\n\ndef process_queries(queries: list[list[int]]) -> list[int]:\n    pq = MinHeap()\n    out = []\n    for q in queries:\n        if q[0] == 1:\n            pq.insertKey(q[1])\n        elif q[0] == 2:\n            pq.deleteKey(q[1])\n        elif q[0] == 3:\n            out.append(pq.extractMin())\n    return out"
+    },
+    {
+      "label": "Alternative — Swap-with-Last Delete (No Sentinel)",
+      "isOptimal": false,
+      "timeComplexity": "O(log n) per operation",
+      "spaceComplexity": "O(1) auxiliary (O(n) heap storage)",
+      "intuition": "Instead of using a float('-inf') sentinel for deleteKey(i), swap heap[i] with the last element, pop the tail, and restore heap order either upward or downward depending on the replacement value.",
+      "code": "class MinHeapSwap:\n    def __init__(self):\n        self.heap = []\n\n    def _heapify_up(self, i: int) -> None:\n        while i > 0:\n            parent = (i - 1) // 2\n            if self.heap[i] < self.heap[parent]:\n                self.heap[i], self.heap[parent] = self.heap[parent], self.heap[i]\n                i = parent\n            else:\n                break\n\n    def _heapify_down(self, i: int) -> None:\n        n = len(self.heap)\n        while True:\n            smallest = i\n            left, right = 2 * i + 1, 2 * i + 2\n            if left < n and self.heap[left] < self.heap[smallest]:\n                smallest = left\n            if right < n and self.heap[right] < self.heap[smallest]:\n                smallest = right\n            if smallest == i:\n                break\n            self.heap[i], self.heap[smallest] = self.heap[smallest], self.heap[i]\n            i = smallest\n\n    def insertKey(self, x: int) -> None:\n        self.heap.append(x)\n        self._heapify_up(len(self.heap) - 1)\n\n    def extractMin(self) -> int:\n        if not self.heap:\n            return -1\n        root = self.heap[0]\n        last = self.heap.pop()\n        if self.heap:\n            self.heap[0] = last\n            self._heapify_down(0)\n        return root\n\n    def deleteKey(self, i: int) -> None:\n        if i < 0 or i >= len(self.heap):\n            return\n        last = self.heap.pop()\n        if i < len(self.heap):\n            old = self.heap[i]\n            self.heap[i] = last\n            # Smaller replacement may violate parent; larger may violate children\n            if last < old:\n                self._heapify_up(i)\n            else:\n                self._heapify_down(i)"
+    },
+    {
+      "label": "Brute Force — Unsorted List Priority Queue",
+      "isOptimal": false,
+      "timeComplexity": "O(1) insertKey, O(n) extractMin / deleteKey",
+      "spaceComplexity": "O(1) auxiliary (O(n) storage)",
+      "intuition": "Appending to an unsorted list is O(1), but finding and removing the minimum requires scanning all elements and shifting on pop, illustrating why Binary Heaps are needed.",
+      "code": "class UnsortedMinPQ:\n    def __init__(self):\n        self.arr = []\n\n    def insertKey(self, x: int) -> None:\n        self.arr.append(x)\n\n    def deleteKey(self, i: int) -> None:\n        if 0 <= i < len(self.arr):\n            self.arr.pop(i)  # O(n) shift\n\n    def extractMin(self) -> int:\n        if not self.arr:\n            return -1\n        min_idx = min(range(len(self.arr)), key=lambda idx: self.arr[idx])\n        return self.arr.pop(min_idx)"
+    }
+  ],
+  "keyTakeaways": [
+    "A Binary Heap is an Almost Complete Binary Tree: every level except possibly the last is full, and the last level fills strictly from left to right.",
+    "Mapping the tree to a 0-indexed array gives left = 2*i + 1, right = 2*i + 2, and parent = (i - 1) // 2 with zero pointer overhead.",
+    "In a 0-indexed heap of size n, leaf nodes occupy [n // 2, n - 1] and internal nodes occupy [0, n // 2 - 1].",
+    "Deleting an arbitrary index i runs in O(log n) by decreasing heap[i] to -inf and calling extractMin(), or swapping with the last element and heapifying."
+  ],
+  "dryRun": "queries = [[1, 4], [1, 2], [3], [1, 6], [2, 0], [3], [3]]\n- insertKey(4) -> [4]\n- insertKey(2) -> append 2 -> [4, 2] -> swap with parent(0)=4 -> [2, 4]\n- extractMin() -> save 2, move last(4) to root -> [4] -> return 2\n- insertKey(6) -> append 6 -> 6 >= parent(0)=4 -> [4, 6]\n- deleteKey(0) -> decreaseKey(0, -inf) -> extractMin() pops -inf, moves 6 to root -> [6]\n- extractMin() -> pop 6 -> [] -> return 6\n- extractMin() -> empty -> return -1\nOutput: [2, 6, -1]",
+  "edgeCases": [
+    "Calling extractMin() on an empty heap must return -1 instead of raising IndexError.",
+    "Calling deleteKey(i) with i < 0 or i >= len(heap) must be ignored cleanly.",
+    "Deleting the last element (i == len(heap) - 1) simply pops it without calling heapify.",
+    "Duplicate values are valid in a Binary Heap; use strict < or > comparisons consistently."
+  ],
+  "pythonTips": [
+    "In Python, ceil(i / 2) - 1 for parent index equals (i - 1) // 2 for all i >= 1.",
+    "Always guard heapify-up loops with while i > 0 because (-1) // 2 evaluates to -1 in Python.",
+    "Python's built-in heapq handles O(log n) push/pop but does not provide arbitrary-index deleteKey out of the box."
+  ]
+}

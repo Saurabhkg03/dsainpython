@@ -1,0 +1,49 @@
+{
+  "id": "GDG84KrUfUQ",
+  "part": 212,
+  "difficulty": "Medium",
+  "pattern": "Subset Sum / 0-1 Knapsack DP",
+  "quickSummary": "Boolean 1D DP where prev[t] tracks whether sum t is achievable; update curr[t] = prev[t] or prev[t - arr[i]].",
+  "optimalTime": "O(n * sum)",
+  "optimalSpace": "O(sum)",
+  "problemSummary": "Given an array `arr` of positive integers and a target integer `sum`, return True if any subset of `arr` adds up to `sum`, else False.\nExample: arr = [3, 34, 4, 12, 5, 2], sum = 9 -> True (4 + 3 + 2)\nConstraints: 1 <= n <= 200, 1 <= sum <= 10^4.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized 1D Boolean DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * sum)",
+      "spaceComplexity": "O(sum)",
+      "intuition": "For each element `arr[i]`, a target `t` is reachable either by NOT picking `arr[i]` (`prev[t]`) or by picking it (`prev[t - arr[i]]` when `arr[i] <= t`). Rolling a 1D `prev` array reduces space from O(n * sum) to O(sum).",
+      "code": "class Solution:\n    def isSubsetSum(self, arr, target_sum):\n        n = len(arr)\n        prev = [False] * (target_sum + 1)\n        prev[0] = True  # Empty subset always forms sum 0\n\n        if arr[0] <= target_sum:\n            prev[arr[0]] = True\n\n        for i in range(1, n):\n            curr = [False] * (target_sum + 1)\n            curr[0] = True\n            for t in range(1, target_sum + 1):\n                not_pick = prev[t]\n                pick = prev[t - arr[i]] if arr[i] <= t else False\n                curr[t] = pick or not_pick\n            prev = curr\n\n        return prev[target_sum]\n"
+    },
+    {
+      "label": "Tabulation — Bottom-Up 2D Boolean DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n * sum)",
+      "spaceComplexity": "O(n * sum)",
+      "intuition": "Build `dp[i][t]` = True if subset of `arr[0..i]` can sum to `t`.",
+      "code": "class Solution:\n    def isSubsetSum(self, arr, target_sum):\n        n = len(arr)\n        dp = [[False] * (target_sum + 1) for _ in range(n)]\n\n        for i in range(n):\n            dp[i][0] = True\n        if arr[0] <= target_sum:\n            dp[0][arr[0]] = True\n\n        for i in range(1, n):\n            for t in range(1, target_sum + 1):\n                not_pick = dp[i - 1][t]\n                pick = dp[i - 1][t - arr[i]] if arr[i] <= t else False\n                dp[i][t] = pick or not_pick\n\n        return dp[n - 1][target_sum]\n"
+    },
+    {
+      "label": "Memoization — Top-Down Recursion + DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n * sum)",
+      "spaceComplexity": "O(n * sum)",
+      "intuition": "Recurse `(index, target)` from `n - 1` down to `0`, caching boolean answers in `dp[index][target]`.",
+      "code": "class Solution:\n    def isSubsetSum(self, arr, target_sum):\n        n = len(arr)\n        dp = [[-1] * (target_sum + 1) for _ in range(n)]\n\n        def solve(i: int, target: int) -> bool:\n            if target == 0:\n                return True\n            if i == 0:\n                return arr[0] == target\n            if dp[i][target] != -1:\n                return bool(dp[i][target])\n\n            not_pick = solve(i - 1, target)\n            pick = solve(i - 1, target - arr[i]) if arr[i] <= target else False\n            dp[i][target] = int(pick or not_pick)\n            return bool(dp[i][target])\n\n        return solve(n - 1, target_sum)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Note the classic base case: `prev[0] = True` (sum 0 is always achievable via the empty subset), and if `arr[0] <= target_sum`, `prev[arr[0]] = True`.",
+    "Do NOT name the parameter `sum` if you ever call Python's built-in `sum()` function — rename or avoid shadowing it.",
+    "This exact Subset Sum template powers Partition Equal Subset Sum, Min Subset Sum Difference, and Target Sum."
+  ],
+  "dryRun": "arr = [3, 4, 5, 2], target_sum = 9\ni=0 (3): prev has {0, 3}\ni=1 (4): curr has {0, 3, 4, 7}\ni=2 (5): curr has {0, 3, 4, 5, 7, 8, 9}\nprev[9] is True -> Return True",
+  "edgeCases": [
+    "`target_sum == 0`: always `True` via empty subset.",
+    "`arr[0] > target_sum`: guard `if arr[0] <= target_sum` prevents `IndexError`."
+  ],
+  "pythonTips": [
+    "You can even do single-array in-place optimization by iterating `t` backwards (`range(target_sum, arr[i] - 1, -1)`): `dp[t] = dp[t] or dp[t - arr[i]]`."
+  ]
+}

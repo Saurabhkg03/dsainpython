@@ -1,0 +1,43 @@
+{
+  "id": "ah604p9o5rA",
+  "part": 143,
+  "difficulty": "Medium",
+  "pattern": "BST Range Validation (DFS)",
+  "quickSummary": "Validate a BST in O(n) time by propagating strict (low, high) ancestor bounds down every subtree.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(h)",
+  "problemSummary": "Given the root of a binary tree, return True if it is a valid BST: every node in the left subtree must be strictly less than its ancestor, and every node in the right subtree strictly greater.\nExample: root = [5, 1, 4, null, null, 3, 6] -> False (3 < 5 in right subtree).\nConstraints: 1 <= nodes <= 10^4, -2^31 <= Node.val <= 2^31 - 1.",
+  "approaches": [
+    {
+      "label": "Optimal — Recursive Range Validation",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(h)",
+      "intuition": "Comparing only immediate children misses ancestor violations deeper in a subtree. Pass strict (low, high) bounds to each recursive call: left narrows the upper bound to node.val, and right raises the lower bound to node.val.",
+      "code": "from __future__ import annotations\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isValidBST(self, root: TreeNode | None) -> bool:\n        def solve(node: TreeNode | None, low: float, high: float) -> bool:\n            if node is None:\n                return True\n            if not (low < node.val < high):\n                return False\n            # Short-circuit: skip right subtree if left subtree is already invalid\n            if not solve(node.left, low, node.val):\n                return False\n            return solve(node.right, node.val, high)\n\n        return solve(root, float(\"-inf\"), float(\"inf\"))\n"
+    },
+    {
+      "label": "Alternative — Inorder Strictly Increasing Check",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(h)",
+      "intuition": "A binary tree is a valid BST if and only if its inorder traversal is strictly increasing, so track the previous visited value and return False whenever node.val <= prev.",
+      "code": "from __future__ import annotations\n\n\nclass Solution:\n    def isValidBST(self, root: TreeNode | None) -> bool:\n        prev = float(\"-inf\")\n\n        def inorder(node: TreeNode | None) -> bool:\n            nonlocal prev\n            if node is None:\n                return True\n            if not inorder(node.left):\n                return False\n            if node.val <= prev:\n                return False\n            prev = node.val\n            return inorder(node.right)\n\n        return inorder(root)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Checking only `left.val < node.val < right.val` is wrong because a node in the right subtree can still violate an earlier ancestor.",
+    "Maintain strict inequalities (`low < node.val < high`): equal keys are invalid in a standard BST.",
+    "Short-circuiting on `left` prevents wasted traversal into the right subtree after an invalid node is found."
+  ],
+  "dryRun": "Tree: [5, 1, 4, null, null, 3, 6]:\n1. solve(5, -inf, +inf) -> -inf < 5 < +inf is True\n2. Left: solve(1, -inf, 5) -> -inf < 1 < 5 is True\n3. Right: solve(4, 5, +inf) -> 5 < 4 < +inf is False -> returns False",
+  "edgeCases": [
+    "Single-node tree ([1]) returns True.",
+    "Boundary integer values (-2^31 or 2^31 - 1) work safely with float('-inf') and float('inf').",
+    "Duplicate node values (e.g., [2, 2, 2]) must return False due to strict inequality."
+  ],
+  "pythonTips": [
+    "Use `float('-inf')` and `float('inf')` as initial bounds so extreme 32-bit or 64-bit integer node values never collide with sentinels.",
+    "Write `not (low < node.val < high)` using Python's chained comparison for readability."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "GIHS4wevMFU",
+  "part": 136,
+  "difficulty": "Easy",
+  "pattern": "BST Traversal",
+  "quickSummary": "Walk left from the root until left is None; by the BST invariant, the leftmost node holds the minimum value.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the root of a Binary Search Tree (BST), return the minimum integer value in the tree, or -1 if the tree is empty. (Finding the maximum is symmetric: walk right instead of left.)\nExample: root = [5, 4, 6, 3, N, N, 7, 1] -> Output: 1\nConstraints: 0 <= nodes <= 10^4; valid BST (left < node < right).",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Leftmost Traversal",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "In a BST, all smaller elements reside strictly in the left subtree. Continuously stepping to curr.left reaches the minimum element at the leftmost node without ever checking right subtrees.",
+      "code": "class Solution:\n    def minValue(self, root):\n        if root is None:\n            return -1\n\n        # Keep moving to the extreme left to find the smallest key\n        curr = root\n        while curr.left is not None:\n            curr = curr.left\n\n        # GFG Node uses .data (LeetCode TreeNode uses .val)\n        return curr.data\n"
+    },
+    {
+      "label": "Recursive — Leftmost Traversal",
+      "isOptimal": false,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(h)",
+      "intuition": "Recurse down root.left until a node has no left child, then return its value; this uses O(h) call-stack space instead of O(1).",
+      "code": "class Solution:\n    def minValue(self, root):\n        if root is None:\n            return -1\n        if root.left is None:\n            return root.data\n        return self.minValue(root.left)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The BST invariant (left < node < right) guarantees the minimum value is always at the extreme left node.",
+    "Finding the maximum in a BST is completely symmetric: traverse curr = curr.right until curr.right is None.",
+    "Iterative traversal uses O(1) auxiliary space, avoiding O(h) recursion stack overhead.",
+    "Time complexity is O(h): O(log n) for a balanced BST and O(n) worst case for a left-skewed BST."
+  ],
+  "dryRun": "BST: root = 9 (left = 5, right = 12), 5 (left = 2, right = 7)\nStart: curr = 9, curr.left is 5 (not None) -> curr = 5\nStep 2: curr = 5, curr.left is 2 (not None) -> curr = 2\nStep 3: curr = 2, curr.left is None -> loop stops -> return 2",
+  "edgeCases": [
+    "Empty tree (root is None): return -1 immediately before dereferencing curr.data.",
+    "Single-node BST (root.left is None): loop runs 0 times and returns root.data.",
+    "Left-skewed BST (all nodes on left chain): traverses all n nodes in O(n) time."
+  ],
+  "pythonTips": [
+    "Use a traversal pointer `curr = root` instead of overwriting `root` if callers still need the original root reference.",
+    "Check the node value attribute name per platform: GFG commonly uses `.data` (or `.key`), whereas LeetCode `TreeNode` uses `.val`."
+  ]
+}

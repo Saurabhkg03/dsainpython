@@ -1,0 +1,52 @@
+{
+  "id": "qp2ct1cOgdM",
+  "part": 124,
+  "difficulty": "Easy",
+  "pattern": "Binary Tree Construction",
+  "quickSummary": "Define a Binary Tree Node (val, left, right) and construct a complete binary tree level-by-level from an array using a deque in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Implement a binary tree Node class and construct a complete binary tree from a level-order array nodes[] of size n, returning its root node.\nExample: nodes = [1, 2, 3, 4, 5, 6, 7] -> root is 1 with children 2, 3; 2 has children 4, 5; 3 has children 6, 7.\nConstraints: 1 <= n <= 10^3, 0 <= nodes[i] <= 10^6.",
+  "approaches": [
+    {
+      "label": "Optimal — Level-Order Construction with Queue",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Use a FIFO queue (deque) holding parent nodes waiting for children: pop each parent, assign the next array element as its left child and the following as its right child, and enqueue each created child.",
+      "code": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val: int):\n        self.val = val\n        self.left: Node | None = None\n        self.right: Node | None = None\n\n\nclass Solution:\n    def createTree(self, nodes: list[int]) -> Node | None:\n        if not nodes:\n            return None\n\n        root = Node(nodes[0])\n        q = deque([root])\n        i = 1\n        n = len(nodes)\n\n        while q and i < n:\n            curr = q.popleft()\n\n            # Attach left child\n            curr.left = Node(nodes[i])\n            q.append(curr.left)\n            i += 1\n\n            # Attach right child if remaining\n            if i < n:\n                curr.right = Node(nodes[i])\n                q.append(curr.right)\n                i += 1\n\n        return root"
+    },
+    {
+      "label": "Alternative — Recursive Index Mapping (2*i + 1, 2*i + 2)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "In a 0-indexed complete binary tree array, node at index i has left child at 2*i + 1 and right child at 2*i + 2, allowing direct recursive construction without a queue.",
+      "code": "class Node:\n    def __init__(self, val: int):\n        self.val = val\n        self.left: Node | None = None\n        self.right: Node | None = None\n\n\nclass Solution:\n    def createTree(self, nodes: list[int]) -> Node | None:\n        def build(idx: int) -> Node | None:\n            if idx >= len(nodes):\n                return None\n            node = Node(nodes[idx])\n            node.left = build(2 * idx + 1)\n            node.right = build(2 * idx + 2)\n            return node\n\n        return build(0)"
+    },
+    {
+      "label": "Video Demo — Manual Node Class & Reference Linking",
+      "isOptimal": false,
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Demonstrates creating individual Node instances (whose left and right default to None) and explicitly wiring object references to build the Drinks hierarchy from the lecture.",
+      "code": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build_drinks_tree() -> Node:\n    drinks = Node(\"Drinks\")\n    hot = Node(\"Hot\")\n    cold = Node(\"Cold\")\n    tea = Node(\"Tea\")\n    coffee = Node(\"Coffee\")\n    cola = Node(\"Cola\")\n    fanta = Node(\"Fanta\")\n\n    hot.left, hot.right = tea, coffee\n    cold.left, cold.right = cola, fanta\n    drinks.left, drinks.right = hot, cold\n    return drinks\n\n\nroot = build_drinks_tree()\nassert root.left.left.val == \"Tea\"\nassert root.right.left.val == \"Cola\""
+    }
+  ],
+  "keyTakeaways": [
+    "Every Node stores a value (val or data depending on platform) plus left and right pointers initialized to None.",
+    "Assigning node1.left = node2 stores an object reference; printing a Node directly prints its memory address.",
+    "Accessing .val on a leaf's None child (e.g., cola.left.val) raises AttributeError: 'NoneType' object has no attribute 'val'.",
+    "For complete binary trees in an array, index i maps cleanly to left child 2*i + 1 and right child 2*i + 2."
+  ],
+  "dryRun": "nodes = [10, 20, 30, 40, 50]\nroot = Node(10), q = [10], i = 1\nPop 10 -> left = Node(20), q = [20], i = 2; right = Node(30), q = [20, 30], i = 3\nPop 20 -> left = Node(40), q = [30, 40], i = 4; right = Node(50), q = [30, 40, 50], i = 5\nLoop stops (i == 5 == n) -> return root (10 -> 20(40,50), 30)",
+  "edgeCases": [
+    "Empty input nodes = []: return None immediately before indexing nodes[0].",
+    "Even-sized array (e.g., [1, 2, 3, 4]): last parent gets only a left child; check i < n before creating right child.",
+    "Single-element array [42]: returns root Node(42) with left=None and right=None."
+  ],
+  "pythonTips": [
+    "LeetCode names the value attribute `val`, whereas GeeksforGeeks often names it `data`—check the platform's Node class definition before submitting.",
+    "Always guard against `node is None` before reading `node.val` or `node.left` to prevent `AttributeError`."
+  ]
+}

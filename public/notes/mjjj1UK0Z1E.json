@@ -1,0 +1,37 @@
+{
+  "id": "mjjj1UK0Z1E",
+  "part": 31,
+  "difficulty": "Easy",
+  "pattern": "Linear Search",
+  "quickSummary": "Scan an unsorted array from index 0 to n-1 and return the first index matching the target, or -1 if absent.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array `arr` of size `n` and a target `x`, return the 0-based index of the first occurrence of `x` in `arr`, or `-1` if `x` is not present.\nExample: `arr = [10, 8, 30, 4, 5], x = 5` -> `4` (or `arr = [10, 8, 30], x = 6` -> `-1`).\nConstraints: Unsorted array; elements may repeat or be negative.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Linear Scan",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because the array is unsorted, we cannot skip elements like Binary Search; scanning left to right and returning on the first match guarantees finding the earliest index in one pass.",
+      "code": "def linear_search(arr: list[int], x: int) -> int:\n    # Traverse left-to-right so the first match is always the earliest index\n    for i in range(len(arr)):\n        if arr[i] == x:\n            return i  # Early exit as soon as target is found\n    return -1  # Target does not exist in arr\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Linear search works on any array (sorted or unsorted) without preprocessing.",
+    "Returning immediately inside the loop guarantees the first occurrence index for duplicates.",
+    "Best case is O(1) when the target is at index 0; worst case is O(n) when absent or at the last index.",
+    "Use Binary Search instead when the array is already sorted to achieve O(log n) time."
+  ],
+  "dryRun": "arr = [10, 2, 10, 4], x = 10 -> i=0: arr[0]=10 == 10 -> return 0 immediately (skips duplicate at i=2).\narr = [10, 8, 30], x = 6 -> i=0 (10!=6) -> i=1 (8!=6) -> i=2 (30!=6) -> loop ends -> return -1.",
+  "edgeCases": [
+    "Target appears multiple times: early `return i` ensures the first (smallest) index is returned.",
+    "Target is absent or array is empty (`arr = []`): loop finishes without matching and returns `-1`.",
+    "Single-element array (`arr = [7]`): returns `0` if `x == 7`, else `-1`.",
+    "Target is at the very last index (`n - 1`): requires full O(n) traversal before matching."
+  ],
+  "pythonTips": [
+    "`enumerate(arr)` lets you write `for i, val in enumerate(arr):` cleanly without indexing `arr[i]`.",
+    "Avoid `arr.index(x)` unless wrapped in `try/except ValueError`, because `.index()` raises an exception instead of returning `-1` when missing."
+  ]
+}

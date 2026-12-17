@@ -1,0 +1,53 @@
+{
+  "id": "ecZVpAZ37UI",
+  "part": 7,
+  "difficulty": "Easy",
+  "pattern": "Basic Math / Digit Reversal",
+  "quickSummary": "Check if an integer is a palindrome without strings by reversing digits mathematically (optimally only the second half) in O(1) extra space.",
+  "optimalTime": "O(log10 n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer `x`, return `True` if `x` reads the same forward and backward, and `False` otherwise (without converting `x` to a string).\nExample: Input: x = 121 -> Output: True; Input: x = -121 -> Output: False; Input: x = 10 -> Output: False.\nConstraints: -2^31 <= x <= 2^31 - 1.",
+  "approaches": [
+    {
+      "label": "Optimal — Reverse Only Half the Number",
+      "isOptimal": true,
+      "timeComplexity": "O(log10 n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Negatives and nonzero multiples of 10 cannot be palindromes; reverse only the right half until `rev_half >= x`, then compare `x == rev_half` (even digits) or `x == rev_half // 10` (odd digits).",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        # Negatives and numbers ending in 0 (except 0 itself) cannot be palindromes\n        if x < 0 or (x % 10 == 0 and x != 0):\n            return False\n\n        rev_half = 0\n        # Stop once we have reversed at least half the digits\n        while x > rev_half:\n            rev_half = rev_half * 10 + x % 10\n            x //= 10\n\n        # Even length: x == rev_half; odd length: drop middle digit via rev_half // 10\n        return x == rev_half or x == rev_half // 10\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    for val in [121, 1221, -121, 10, 0]:\n        print(val, \"->\", sol.isPalindrome(val))\n"
+    },
+    {
+      "label": "Alternative — Full Number Reversal (Taught in Video)",
+      "isOptimal": false,
+      "timeComplexity": "O(log10 n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Save `x` in a copy `num`, build the full reversed integer via `rev = rev * 10 + num % 10` and `num //= 10`, and check `rev == x`.",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        if x < 0:\n            return False\n\n        num = x  # Preserve original x for final comparison\n        rev = 0\n        while num > 0:\n            last_digit = num % 10\n            rev = rev * 10 + last_digit\n            num //= 10\n\n        return rev == x\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    for val in [121, 1234, -121, 10, 0]:\n        print(val, \"->\", sol.isPalindrome(val))\n"
+    },
+    {
+      "label": "Naive — String Slicing (Avoid in Interviews)",
+      "isOptimal": false,
+      "timeComplexity": "O(log10 n)",
+      "spaceComplexity": "O(log10 n)",
+      "intuition": "Convert the integer to a string and check whether it equals its slice-reversed copy `s[::-1]`.",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        s = str(x)\n        return s == s[::-1]\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    for val in [121, -121, 10, 0]:\n        print(val, \"->\", sol.isPalindrome(val))\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Interviewers explicitly ask to avoid `str(x)` conversion—use `% 10` and `// 10` digit extraction instead.",
+    "Always copy `x` into `num` before mutating in a full-reversal loop, otherwise `x` becomes `0` at the end.",
+    "Reversing only half the number cuts iterations in half and avoids integer overflow in fixed-width languages (C++/Java).",
+    "Any negative number (`-121` -> `121-`) or nonzero multiple of 10 (`10` -> `01`) immediately returns `False`."
+  ],
+  "dryRun": "Half-reversal on x = 12321:\nStart: x = 12321, rev_half = 0\nIter 1 (12321 > 0): rev_half = 0*10 + 1 = 1, x = 1232\nIter 2 (1232 > 1): rev_half = 1*10 + 2 = 12, x = 123\nIter 3 (123 > 12): rev_half = 12*10 + 3 = 123, x = 12\nLoop stops because x (12) <= rev_half (123)\nCheck: x == rev_half (12 == 123, False) or x == rev_half // 10 (12 == 12, True) -> True",
+  "edgeCases": [
+    "x = 0: Single digit and ends in 0, must return True (guard `x % 10 == 0 and x != 0` avoids rejecting 0).",
+    "Negative numbers (e.g., x = -121): Minus sign breaks symmetry; return False immediately.",
+    "Trailing zeros (e.g., x = 10, 100): Reversing 10 gives 1 != 10; half-reversal without the `x % 10 == 0` guard would wrongly compare `0 == 1 // 10` (0 == 0)!",
+    "Single-digit numbers (0..9): Always palindromes (`True`)."
+  ],
+  "pythonTips": [
+    "In Python, `-121 % 10` evaluates to `9` (not `-1`) and `-121 // 10` evaluates to `-13` (floor division toward negative infinity), so always guard `if x < 0: return False` before using `%` or `//`.",
+    "Python integers have arbitrary precision, so `rev * 10 + digit` never overflows, unlike C++ `int`."
+  ]
+}

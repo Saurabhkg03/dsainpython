@@ -1,0 +1,43 @@
+{
+  "id": "w9ofZwey57M",
+  "part": 42,
+  "difficulty": "Medium",
+  "pattern": "Matrix In-Place Transformation",
+  "quickSummary": "Rotate an n x n matrix 90° clockwise in-place in O(1) extra space by transposing across the diagonal and reversing each row.",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an n x n 2D matrix, rotate it 90 degrees clockwise in-place without allocating another 2D matrix.\nExample: [[1,2,3],[4,5,6],[7,8,9]] -> [[7,4,1],[8,5,2],[9,6,3]].\nConstraints: n == matrix.length == matrix[i].length; 1 <= n <= 20; -1000 <= matrix[i][j] <= 1000.",
+  "approaches": [
+    {
+      "label": "Optimal — Transpose + Reverse Rows",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "A 90° clockwise rotation maps row i to column (n - 1 - i). Transposing turns rows into columns, and reversing each row flips column index i into (n - 1 - i), achieving the exact rotation in-place.",
+      "code": "class Solution:\n    def rotate(self, matrix: list[list[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n        n = len(matrix)\n\n        # Step 1: Transpose across main diagonal (upper triangle only so swaps don't undo)\n        for i in range(n - 1):\n            for j in range(i + 1, n):\n                matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]\n\n        # Step 2: Reverse each row in-place to complete 90-degree clockwise rotation\n        for i in range(n):\n            matrix[i].reverse()\n"
+    },
+    {
+      "label": "Brute Force — Auxiliary Matrix Mapping",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Write each element matrix[i][j] directly to its rotated coordinates result[j][n - 1 - i] in a fresh n x n matrix, then copy the result back into the original matrix.",
+      "code": "class Solution:\n    def rotate(self, matrix: list[list[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n        n = len(matrix)\n        result = [[0] * n for _ in range(n)]\n\n        # Element at (i, j) moves to (j, n - 1 - i) after 90° clockwise rotation\n        for i in range(n):\n            for j in range(n):\n                result[j][n - 1 - i] = matrix[i][j]\n\n        # Copy back into original matrix reference in-place\n        matrix[:] = result\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Clockwise 90° rotation = Transpose + Reverse each row; Counter-clockwise 90° rotation = Transpose + Reverse each column (or reverse rows first, then transpose).",
+    "During transpose, iterate j from i + 1 to n - 1 (strictly upper triangle); swapping over the full matrix would swap every pair twice and leave the matrix unchanged.",
+    "Derive the brute-force index mapping result[j][n - 1 - i] = matrix[i][j] first to understand why transpose + reverse works."
+  ],
+  "dryRun": "Input: [[1,2,3], [4,5,6], [7,8,9]]\n-> Transpose (swap (0,1)<->(1,0), (0,2)<->(2,0), (1,2)<->(2,1)):\n   [[1,4,7], [2,5,8], [3,6,9]]\n-> Reverse row 0: [1,4,7] -> [7,4,1]\n-> Reverse row 1: [2,5,8] -> [8,5,2]\n-> Reverse row 2: [3,6,9] -> [9,6,3]\n-> Output: [[7,4,1], [8,5,2], [9,6,3]]",
+  "edgeCases": [
+    "1 x 1 matrix (e.g., [[5]]) — inner transpose range(0) doesn't run, single-element reverse is a no-op.",
+    "Matrix with negative values or duplicates — swaps and reversals are index-based, so values don't matter.",
+    "In-place requirement — assigning matrix = result only rebinds the local variable in Python and fails the test judge; must mutate rows or use matrix[:] = result."
+  ],
+  "pythonTips": [
+    "Use tuple unpacking matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j] for clean, temp-free swaps.",
+    "Prefer row.reverse() over row = row[::-1] because .reverse() mutates the list in-place in O(1) extra space, whereas slicing creates a new list."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "6_4eJ-X8FEU",
+  "part": 80,
+  "difficulty": "Easy",
+  "pattern": "Doubly Linked List Deduplication",
+  "quickSummary": "Walk the sorted DLL with a current pointer; whenever curr.data == curr.next.data, splice out curr.next and fix its successor's prev link.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted doubly linked list of n nodes, remove duplicate nodes so that each distinct value appears only once.\nExample: 1 <-> 1 <-> 1 <-> 2 <-> 3 <-> 4 -> 1 <-> 2 <-> 3 <-> 4\nConstraints: 1 <= n <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Single-Pass Lookahead Removal",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Since the DLL is sorted, duplicates are always adjacent. Keep the first occurrence (`curr`) and while `curr.next` has the same value, skip over `curr.next` and update `(curr.next).prev = curr`. Only advance `curr` when the next node has a different value.",
+      "code": "class Solution:\n    def removeDuplicates(self, head):\n        curr = head\n\n        while curr is not None and curr.next is not None:\n            if curr.data == curr.next.data:\n                # Bypass the duplicate node curr.next\n                next_distinct = curr.next.next\n                curr.next = next_distinct\n                if next_distinct is not None:\n                    next_distinct.prev = curr\n            else:\n                # Only move forward when curr.next is a new value\n                curr = curr.next\n\n        return head\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Keep the FIRST occurrence of each value and delete subsequent duplicates — this guarantees `head` never needs to change!",
+    "Always check `if next_distinct is not None:` before setting `next_distinct.prev = curr` to avoid `AttributeError` when duplicates are at the tail.",
+    "Do not advance `curr` in the `if` branch so chains like `1 <-> 1 <-> 1` are all removed against the first `1`."
+  ],
+  "dryRun": "1 <-> 1 <-> 1 <-> 2 <-> 3\ncurr=1(1st): curr.next is 1 -> bypass 2nd(1), 1st.next = 3rd(1), 3rd.prev = 1st\ncurr=1(1st): curr.next is 1 -> bypass 3rd(1), 1st.next = 2, 2.prev = 1st\ncurr=1(1st): curr.next is 2 (!= 1) -> advance curr=2\ncurr=2: next is 3 -> advance curr=3 -> stop.\nResult: 1 <-> 2 <-> 3",
+  "edgeCases": [
+    "Empty list or single node: loop never runs, returns `head`.",
+    "All nodes have identical values (`1 <-> 1 <-> 1`): reduces cleanly to single node `1` with `next = None`.",
+    "Duplicates at the very end (`1 <-> 2 <-> 2`): `next_distinct` is `None`, so `curr.next = None` without crashing."
+  ],
+  "pythonTips": [
+    "Lookahead deletion (`curr` vs `curr.next`) is much simpler and less error-prone than backward deletion (`curr.prev` vs `curr`) because `head` never changes."
+  ]
+}

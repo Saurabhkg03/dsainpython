@@ -1,0 +1,49 @@
+{
+  "id": "-OdBMAZS4hY",
+  "part": 215,
+  "difficulty": "Medium",
+  "pattern": "Subset Sum Counting DP (Handling Zeros)",
+  "quickSummary": "Count subsets summing to target with Pick + Not-Pick DP, handling arr[i] == 0 carefully so each zero doubles the count.",
+  "optimalTime": "O(n * target)",
+  "optimalSpace": "O(target)",
+  "problemSummary": "Given an array `arr` of non-negative integers (including 0s!) and an integer `target`, count how many subsets have sum equal to `target`.\nExample: arr = [5, 2, 3, 10, 6, 8], target = 10 -> 3 ({5,2,3}, {2,8}, {10})\nConstraints: Non-negative integers (0 <= arr[i]).",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized 1D Counting DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * target)",
+      "spaceComplexity": "O(target)",
+      "intuition": "Unlike positive-only arrays, `0` can be picked or skipped without changing the sum! Initialize `dp[0] = 1`, and for every `num` (including `0`) loop `t` backwards from `target` down to `num`, adding `dp[t - num]` to `dp[t]` — when `num == 0`, `dp[t] += dp[t]` cleanly doubles every count!",
+      "code": "class Solution:\n    def perfectSum(self, arr, target):\n        dp = [0] * (target + 1)\n        dp[0] = 1  # One empty subset sums to 0\n\n        for num in arr:\n            # Backward loop handles num == 0 automatically: dp[t] += dp[t] (doubles ways)\n            for t in range(target, num - 1, -1):\n                dp[t] += dp[t - num]\n\n        return dp[target]\n"
+    },
+    {
+      "label": "Tabulation — Bottom-Up 2D Counting DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n * target)",
+      "spaceComplexity": "O(n * target)",
+      "intuition": "Explicitly handle index 0 (`dp[0][0] = 2` if `arr[0] == 0` else `1`, and `dp[0][arr[0]] = 1` if `0 < arr[0] <= target`), then fill `dp[i][t] = pick + not_pick`.",
+      "code": "class Solution:\n    def perfectSum(self, arr, target):\n        n = len(arr)\n        dp = [[0] * (target + 1) for _ in range(n)]\n\n        if arr[0] == 0:\n            dp[0][0] = 2  # Pick 0 or skip 0 -> 2 ways to make sum 0\n        else:\n            dp[0][0] = 1\n            if arr[0] <= target:\n                dp[0][arr[0]] = 1\n\n        for i in range(1, n):\n            for t in range(0, target + 1):\n                not_pick = dp[i - 1][t]\n                pick = dp[i - 1][t - arr[i]] if arr[i] <= t else 0\n                dp[i][t] = pick + not_pick\n\n        return dp[n - 1][target]\n"
+    },
+    {
+      "label": "Memoization — Top-Down Recursion + DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n * target)",
+      "spaceComplexity": "O(n * target)",
+      "intuition": "At base case `i == 0`, return `2` if `arr[0] == 0 and total == 0`, `1` if `total == 0 or arr[0] == total`, else `0`. Do NOT early-return at `total == 0` when `i > 0` because remaining zeros could still be picked!",
+      "code": "class Solution:\n    def perfectSum(self, arr, target):\n        n = len(arr)\n        dp = [[-1] * (target + 1) for _ in range(n)]\n\n        def solve(i: int, total: int) -> int:\n            if i == 0:\n                if total == 0 and arr[0] == 0:\n                    return 2\n                if total == 0 or arr[0] == total:\n                    return 1\n                return 0\n            if dp[i][total] != -1:\n                return dp[i][total]\n\n            not_pick = solve(i - 1, total)\n            pick = solve(i - 1, total - arr[i]) if arr[i] <= total else 0\n            dp[i][total] = pick + not_pick\n            return dp[i][total]\n\n        return solve(n - 1, target)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Biggest trap with zeros: NEVER return `1` early on `if total == 0` in recursion, because remaining `0`s in `arr[0..i]` create `2^zeros` subsets!",
+    "In the 1D backward loop `for t in range(target, num - 1, -1): dp[t] += dp[t - num]`, `num == 0` naturally adds `dp[t]` to itself (doubling it) without any special `if` case.",
+    "Note: some older GFG versions ask for answer modulo `10^9 + 7` — add `% MOD` if constrained."
+  ],
+  "dryRun": "arr = [0, 0, 1], target = 1\nInit: dp = [1, 0]\nnum=0: t=1 -> dp[1]=0; t=0 -> dp[0]=1+1=2 -> dp=[2, 0]\nnum=0: t=1 -> dp[1]=0; t=0 -> dp[0]=2+2=4 -> dp=[4, 0]\nnum=1: t=1 -> dp[1]=0+dp[0]=4 -> dp=[4, 4]\nReturn 4 ({1}, {0,1}, {0,1}, {0,0,1})",
+  "edgeCases": [
+    "Leading zeros like `[0, 0, 1]` with `target = 1`: returns `4`.",
+    "`target = 0` with `[35, 2, 8, 22]`: returns `1` (empty subset)."
+  ],
+  "pythonTips": [
+    "The 1D backward DP initialization `dp = [0] * (target + 1); dp[0] = 1` is both shorter and immune to the 2D `arr[0] == 0` bug!"
+  ]
+}

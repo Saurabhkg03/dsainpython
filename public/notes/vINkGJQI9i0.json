@@ -1,0 +1,44 @@
+{
+  "id": "vINkGJQI9i0",
+  "part": 96,
+  "difficulty": "Medium",
+  "pattern": "Backtracking",
+  "quickSummary": "Map each digit (2-9) to its keypad letters and explore all paths via DFS backtracking, building combinations of length n.",
+  "optimalTime": "O(4^n * n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a string `digits` containing digits from `'2'` to `'9'`, return all possible letter combinations the number could represent on a traditional phone keypad (in any order). Return `[]` if `digits` is empty.\nExample: `digits = \"23\"` -> `[\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"]`\nConstraints: `0 <= len(digits) <= 4`, `digits[i] in ['2'..'9']`.",
+  "approaches": [
+    {
+      "label": "Optimal — Backtracking with Digit-to-Letter Map",
+      "isOptimal": true,
+      "timeComplexity": "O(4^n * n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Each digit position branches into 3 or 4 letter choices, forming a decision tree of depth n. Recurse through index 0..n-1, appending each character and recording the completed string when index == len(digits).",
+      "code": "class Solution:\n    def __init__(self) -> None:\n        # Classic phone keypad mapping (digits '2' through '9')\n        self.digits_to_letters = {\n            \"2\": \"abc\",\n            \"3\": \"def\",\n            \"4\": \"ghi\",\n            \"5\": \"jkl\",\n            \"6\": \"mno\",\n            \"7\": \"pqrs\",\n            \"8\": \"tuv\",\n            \"9\": \"wxyz\",\n        }\n\n    def _backtrack(self, digits: str, index: int, current: str, ans: list[str]) -> None:\n        # Base case: chosen one letter for every digit\n        if index == len(digits):\n            ans.append(current)\n            return\n\n        # Branch over all letters mapped to the current digit\n        for letter in self.digits_to_letters[digits[index]]:\n            # Immutable string concatenation creates a fresh branch state\n            self._backtrack(digits, index + 1, current + letter, ans)\n\n    def letterCombinations(self, digits: str) -> list[str]:\n        if not digits:\n            return []\n\n        ans: list[str] = []\n        self._backtrack(digits, 0, \"\", ans)\n        return ans\n"
+    },
+    {
+      "label": "Alternative — Mutable List Path + Pop Backtracking",
+      "isOptimal": false,
+      "timeComplexity": "O(4^n * n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Instead of creating a new string on every recursive call, maintain a single mutable character list (`path`), push/pop around each recursive call, and join only at leaf nodes.",
+      "code": "class Solution:\n    def letterCombinations(self, digits: str) -> list[str]:\n        if not digits:\n            return []\n\n        keypad = {\n            \"2\": \"abc\", \"3\": \"def\", \"4\": \"ghi\", \"5\": \"jkl\",\n            \"6\": \"mno\", \"7\": \"pqrs\", \"8\": \"tuv\", \"9\": \"wxyz\",\n        }\n        ans: list[str] = []\n        path: list[str] = []\n\n        def dfs(index: int) -> None:\n            if index == len(digits):\n                ans.append(\"\".join(path))\n                return\n            for ch in keypad[digits[index]]:\n                path.append(ch)\n                dfs(index + 1)\n                path.pop()  # Explicit backtrack step\n\n        dfs(0)\n        return ans\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The recursion tree depth equals `len(digits)` and branching factor is at most 4 (for `'7'` and `'9'`).",
+    "Using immutable string concatenation (`current + letter`) avoids an explicit `pop()`, while a mutable `list` avoids intermediate strings until `''.join(path)` at leaves.",
+    "The keypad dictionary has fixed size (8 keys), so it takes `O(1)` auxiliary space; recursion stack depth is `O(n)`.",
+    "Output size dominates total work: up to `4^n` strings, each of length `n` (`O(4^n * n)`)."
+  ],
+  "dryRun": "digits = \"23\"\n-> index=0 ('2' -> \"abc\"), current=\"\"\n  -> pick 'a': index=1 ('3' -> \"def\"), current=\"a\"\n    -> pick 'd': index=2 == len -> ans.append(\"ad\")\n    -> pick 'e': index=2 == len -> ans.append(\"ae\")\n    -> pick 'f': index=2 == len -> ans.append(\"af\")\n  -> pick 'b': index=1 -> appends \"bd\", \"be\", \"bf\"\n  -> pick 'c': index=1 -> appends \"cd\", \"ce\", \"cf\"\nResult: [\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"]",
+  "edgeCases": [
+    "Empty string `digits = \"\"` must return `[]`, NOT `[\"\"]` (which a naive base case without an early guard would produce).",
+    "Single-digit input like `\"7\"` or `\"9\"` has 4 letters (`pqrs`, `wxyz`), not 3.",
+    "Repeated digits like `\"22\"` are valid and should produce `[\"aa\", \"ab\", ..., \"cc\"]` (repetition allowed)."
+  ],
+  "pythonTips": [
+    "Python strings are immutable, so `current + letter` safely isolates each recursive branch without manual undo/pop logic.",
+    "If `n` were larger, `path.append(ch)` + `path.pop()` + `\"\".join(path)` avoids quadratic string copying along deep paths."
+  ]
+}

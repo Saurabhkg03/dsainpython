@@ -1,0 +1,44 @@
+{
+  "id": "xdy3XyiJeyE",
+  "part": 150,
+  "difficulty": "Concept",
+  "pattern": "Binary Heap / Design",
+  "quickSummary": "Implement a complete MaxHeap class from scratch with O(log n) insert, extract_max, and change_key, plus the heapq negation pattern.",
+  "optimalTime": "O(log n) update / O(1) peek",
+  "optimalSpace": "O(n) storage (O(1) aux)",
+  "problemSummary": "Implement a MaxHeap data structure from scratch backed by a 0-indexed list where every parent >= its children, supporting initialize_heap(), insert(key), change_key(index, new_val), extract_max(), is_empty(), get_max(), and heap_size().\nExample: insert 2, 7, 8, 10, 9, 1, 2 -> get_max() == 10 -> extract_max() returns 10 and new max becomes 9.\nConstraints: Handle empty heap safely; restore max-heap invariant in O(log n) on insert/extract/update.",
+  "approaches": [
+    {
+      "label": "Optimal — Complete MaxHeap Class from Scratch",
+      "isOptimal": true,
+      "timeComplexity": "O(log n) insert/extract_max/change_key; O(1) get_max/is_empty/heap_size",
+      "spaceComplexity": "O(n) heap storage, O(1) auxiliary",
+      "intuition": "Mirror MinHeap with > comparisons: insert appends and bubbles larger values up via heapify_up; extract_max swaps the root with the tail, pops in O(1), and sifts down via heapify_down.",
+      "code": "class MaxHeap:\n    def __init__(self):\n        self.arr = []\n        self.cnt = 0\n\n    def initialize_heap(self) -> None:\n        self.arr.clear()\n        self.cnt = 0\n\n    def _heapify_up(self, ind: int) -> None:\n        # Bubble larger child upward toward the root\n        while ind > 0:\n            parent = (ind - 1) // 2\n            if self.arr[ind] > self.arr[parent]:\n                self.arr[ind], self.arr[parent] = self.arr[parent], self.arr[ind]\n                ind = parent\n            else:\n                break\n\n    def _heapify_down(self, ind: int) -> None:\n        # Sink smaller parent downward toward leaves\n        while True:\n            largest = ind\n            left = 2 * ind + 1\n            right = 2 * ind + 2\n            if left < self.cnt and self.arr[left] > self.arr[largest]:\n                largest = left\n            if right < self.cnt and self.arr[right] > self.arr[largest]:\n                largest = right\n            if largest == ind:\n                break\n            self.arr[ind], self.arr[largest] = self.arr[largest], self.arr[ind]\n            ind = largest\n\n    def insert(self, key: int) -> None:\n        self.arr.append(key)\n        self._heapify_up(self.cnt)\n        self.cnt += 1\n\n    def change_key(self, index: int, new_val: int) -> None:\n        if index < 0 or index >= self.cnt:\n            raise IndexError(\"Heap index out of range\")\n        old_val = self.arr[index]\n        self.arr[index] = new_val\n        if new_val > old_val:\n            self._heapify_up(index)\n        elif new_val < old_val:\n            self._heapify_down(index)\n\n    def extract_max(self) -> int | None:\n        if self.cnt == 0:\n            return None\n        # Move last element to root, shrink array, then heapify down\n        max_val = self.arr[0]\n        self.arr[0] = self.arr[self.cnt - 1]\n        self.arr.pop()\n        self.cnt -= 1\n        if self.cnt > 0:\n            self._heapify_down(0)\n        return max_val\n\n    def is_empty(self) -> bool:\n        return self.cnt == 0\n\n    def get_max(self) -> int | None:\n        return self.arr[0] if self.cnt > 0 else None\n\n    def heap_size(self) -> int:\n        return self.cnt\n"
+    },
+    {
+      "label": "Python Interview Pattern — heapq with Negated Keys",
+      "isOptimal": false,
+      "timeComplexity": "O(log n) push/pop, O(1) peek/size",
+      "spaceComplexity": "O(n) storage",
+      "intuition": "Because Python's heapq only implements a Min Heap, pushing -key turns the largest positive key into the smallest negative value at index 0.",
+      "code": "import heapq\n\n\nclass HeapqMaxHeap:\n    def __init__(self):\n        self.arr = []\n\n    def insert(self, key: int) -> None:\n        heapq.heappush(self.arr, -key)\n\n    def extract_max(self) -> int | None:\n        return -heapq.heappop(self.arr) if self.arr else None\n\n    def get_max(self) -> int | None:\n        return -self.arr[0] if self.arr else None\n\n    def is_empty(self) -> bool:\n        return len(self.arr) == 0\n\n    def heap_size(self) -> int:\n        return len(self.arr)"
+    }
+  ],
+  "keyTakeaways": [
+    "MaxHeap flips every MinHeap inequality: parent >= children, heapify_up on increase, and heapify_down on decrease.",
+    "In change_key(index, new_val), raising a key can only violate its parent (heapify_up), while lowering it can only violate its children (heapify_down).",
+    "extract_max() swaps root with the last leaf, pops the tail in O(1), and calls heapify_down(0) in O(log n).",
+    "When using Python's built-in heapq in interviews, negate numeric priorities (-val) to simulate a Max Heap."
+  ],
+  "dryRun": "insert 2, 7, 8, 10, 9, 1, 2 -> extract_max():\n- insert(2) -> [2]\n- insert(7) -> [2, 7] -> swap(1, 0) -> [7, 2]\n- insert(8) -> [7, 2, 8] -> swap(2, 0) -> [8, 2, 7]\n- insert(10) -> [8, 2, 7, 10] -> swap(3, 1) -> [8, 10, 7, 2] -> swap(1, 0) -> [10, 8, 7, 2]\n- insert(9) -> [10, 8, 7, 2, 9] -> swap(4, 1) -> [10, 9, 7, 2, 8]\n- insert(1), insert(2) -> [10, 9, 7, 2, 8, 1, 2]\n- extract_max() -> save 10, move last(2) to root & pop -> [2, 9, 7, 2, 8, 1]\n  heapify_down(0): children 9, 7 -> swap(0, 1) -> [9, 2, 7, 2, 8, 1]\n  heapify_down(1): children 2, 8 -> swap(1, 4) -> [9, 8, 7, 2, 2, 1]\n  returns 10",
+  "edgeCases": [
+    "extract_max() or get_max() on an empty heap returns None safely.",
+    "Duplicate maximum values (e.g. two 10s) are preserved; extract_max() removes only one instance.",
+    "With the heapq negation trick on tuples like (-priority, obj), include a unique tie-breaker if obj is not comparable."
+  ],
+  "pythonTips": [
+    "Python's heapq is strictly a Min Heap; negating numbers (-x) on push and pop is the standard Python Max-Heap idiom.",
+    "Python 3.14 added heapq.heappush_max / heappop_max, but negating keys works across all Python 3 versions."
+  ]
+}

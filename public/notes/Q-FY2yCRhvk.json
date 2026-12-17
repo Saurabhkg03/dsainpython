@@ -1,0 +1,34 @@
+{
+  "id": "Q-FY2yCRhvk",
+  "part": 193,
+  "difficulty": "Concept",
+  "pattern": "Minimum Spanning Tree (Theory & Prim's Overview)",
+  "quickSummary": "A Spanning Tree connects all V nodes using V - 1 edges without cycles; a Minimum Spanning Tree minimizes the total weight of those V - 1 edges.",
+  "optimalTime": "O((V + E) log V)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Conceptual deep-dive into Spanning Trees & Minimum Spanning Trees (MST): given an undirected weighted connected graph with V vertices, a Spanning Tree has V vertices, V - 1 edges, and keeps every vertex reachable. The MST is the spanning tree with the minimum possible sum of edge weights.\nExample: 3-node triangle with edges (0-1:5), (0-2:1), (1-2:3) -> MST picks (0,2) and (1,2), weight = 4.",
+  "approaches": [
+    {
+      "label": "Optimal — MST Reference Template (Prim's Heap Algorithm)",
+      "isOptimal": true,
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "This lesson builds the MST concept before implementing Prim's in Part 194 and Kruskal's after DSU. Below is the clean Python blueprint showing both the MST total weight and the exact V - 1 edges chosen.",
+      "code": "import heapq\n\ndef minimum_spanning_tree(V: int, adj: list[list[list[int]]]):\n    \"\"\"\n    adj[u] contains [v, weight] pairs.\n    Returns (mst_weight, mst_edges) where mst_edges has V - 1 edges.\n    \"\"\"\n    visited = [False] * V\n    # Min-heap stores (edge_weight, node, parent)\n    min_heap = [(0, 0, -1)]\n    mst_weight = 0\n    mst_edges = []\n\n    while min_heap:\n        weight, node, parent = heapq.heappop(min_heap)\n\n        # Skip if node is already part of our growing MST\n        if visited[node]:\n            continue\n\n        visited[node] = True\n        mst_weight += weight\n        if parent != -1:\n            mst_edges.append((parent, node, weight))\n\n        # Push all edges leading to unvisited vertices\n        for neighbor, edge_wt in adj[node]:\n            if not visited[neighbor]:\n                heapq.heappush(min_heap, (edge_wt, neighbor, node))\n\n    return mst_weight, mst_edges\n\n# Demo: 3 nodes, edges 0-1(5), 0-2(1), 1-2(3)\nadj = [[[1, 5], [2, 1]], [[0, 5], [2, 3]], [[0, 1], [1, 3]]]\nprint(minimum_spanning_tree(3, adj))  # (4, [(0, 2, 1), (2, 1, 3)])\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Spanning Tree rules: exactly V nodes, exactly V - 1 edges, no cycles, and every node is reachable from every other node.",
+    "A single graph can have many valid Spanning Trees; the Minimum Spanning Tree (MST) has the smallest total edge weight.",
+    "MST vs Shortest Path: Shortest Path minimizes distance from a source to each node; MST minimizes total wiring/road cost across the whole network.",
+    "Two classic greedy algorithms find an MST: Prim's Algorithm (grows tree from a node via min-heap) and Kruskal's Algorithm (sorts edges + Disjoint Set)."
+  ],
+  "dryRun": "Triangle: 0-1 (5), 0-2 (1), 1-2 (3)\nSpanning trees possible:\n1) {0-1, 0-2} -> weight 6\n2) {0-1, 1-2} -> weight 8\n3) {0-2, 1-2} -> weight 4  <-- MST (3 nodes, 2 edges, min weight 4)",
+  "edgeCases": [
+    "Equal-weight edges can produce multiple valid MSTs with the same minimum total weight.",
+    "Disconnected graph has no single spanning tree (instead has a minimum spanning forest)."
+  ],
+  "pythonTips": [
+    "Remember the invariant: an MST of V vertices ALWAYS has V - 1 edges; you can assert `len(mst_edges) == V - 1` for connected graphs."
+  ]
+}

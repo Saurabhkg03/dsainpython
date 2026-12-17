@@ -1,0 +1,44 @@
+{
+  "id": "DFNPTtevXso",
+  "part": 76,
+  "difficulty": "Medium",
+  "pattern": "Linked List Two Pointers",
+  "quickSummary": "Maintain separate odd and even chains using two pointers, then link the tail of the odd chain to the saved head of the even chain in O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a singly linked list, group all nodes at odd 1-based positions together followed by all nodes at even 1-based positions, preserving relative order within each group.\nExample: head = [1, 2, 3, 4, 5] -> [1, 3, 5, 2, 4]\nConstraints: 0 <= n <= 10^4; must run in O(n) time and O(1) extra space.",
+  "approaches": [
+    {
+      "label": "Optimal — In-Place Odd & Even Pointer Chains",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Keep an `odd` pointer starting at `head` and an `even` pointer starting at `head.next`, plus `even_head` to remember where the even list begins. Each step rewires `odd.next` to skip the even node and `even.next` to skip the next odd node, then connects `odd.next = even_head` at the end.",
+      "code": "from typing import Optional\n\nclass Solution:\n    def oddEvenList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        # Empty list or single node is already grouped\n        if not head or not head.next:\n            return head\n\n        odd = head            # Tracks the tail of the odd-positioned chain\n        even = head.next      # Tracks the tail of the even-positioned chain\n        even_head = even      # Saved so we can attach evens after odds at the end\n\n        # Loop while there is an even node AND another odd node after it\n        while even and even.next:\n            odd.next = even.next      # Link current odd node to the next odd node\n            odd = odd.next            # Advance odd pointer\n\n            even.next = odd.next      # Link current even node to the next even node\n            even = even.next          # Advance even pointer\n\n        # Attach the entire even chain right after the last odd node\n        odd.next = even_head\n        return head\n"
+    },
+    {
+      "label": "Brute Force — Collect Values in Array & Overwrite",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Do two jump-by-2 passes over the list to collect odd-position values first and even-position values second into an array, then write those values back into the linked list nodes.",
+      "code": "from typing import Optional\n\nclass Solution:\n    def oddEvenList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        if not head or not head.next:\n            return head\n\n        values = []\n\n        # Pass 1: collect values at odd positions (1st, 3rd, 5th, ...)\n        curr = head\n        while curr:\n            values.append(curr.val)\n            curr = curr.next.next if curr.next else None\n\n        # Pass 2: collect values at even positions (2nd, 4th, 6th, ...)\n        curr = head.next\n        while curr:\n            values.append(curr.val)\n            curr = curr.next.next if curr.next else None\n\n        # Pass 3: overwrite node values in reordered sequence\n        curr = head\n        for val in values:\n            curr.val = val\n            curr = curr.next\n\n        return head\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Group by node POSITION (1-based odd/even index), NOT by node value (`val % 2`).",
+    "Check `while even and even.next` because `even` is always ahead of `odd`; if `even` reaches the end or `None`, `odd` has no more jumps.",
+    "Saving `even_head = head.next` before rewiring pointers is essential because `head.next` gets overwritten in the very first iteration.",
+    "Updating `odd.next = even.next` then `odd = odd.next` is clean and avoids `odd.next.next` confusion."
+  ],
+  "dryRun": "head = 1 -> 2 -> 3 -> 4 -> 5\nInit: odd=1, even=2, even_head=2\nStep 1: odd.next = 3 (odd=3); even.next = 4 (even=4)  [odd: 1->3, even: 2->4]\nStep 2: odd.next = 5 (odd=5); even.next = None (even=None) [odd: 1->3->5, even: 2->4->None]\nLoop stops (even is None). Attach odd.next = even_head (5 -> 2)\nResult: 1 -> 3 -> 5 -> 2 -> 4 -> None",
+  "edgeCases": [
+    "Empty list (`head = None`) or 1-node list (`[1]`): return `head` immediately.",
+    "2-node list (`[1, 2]`): `even.next` is `None`, loop skips, `odd.next = even_head` keeps `1 -> 2` intact.",
+    "Even-length list (`[1, 2, 3, 4]`): loop stops when `even.next` is `None`; `odd` is at `3`, `even` is at `4 -> None`, so `odd.next = even_head` avoids cycles."
+  ],
+  "pythonTips": [
+    "Notice `even.next` is automatically `None` at the end of an even-length list and set to `None` on the last step of an odd-length list, preventing any cycle.",
+    "Never mutate node values if an interviewer asks for structural node rearrangement; always prefer pointer rewiring."
+  ]
+}

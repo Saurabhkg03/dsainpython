@@ -6,6 +6,7 @@ import { BackupModal } from "@/components/BackupModal";
 import { FilterControls } from "@/components/FilterControls";
 import { Header } from "@/components/Header";
 import { KpiStrip } from "@/components/KpiStrip";
+import { NotesModal } from "@/components/NotesModal";
 import { PlayerModal } from "@/components/PlayerModal";
 import { SyncModal } from "@/components/SyncModal";
 import { Toast } from "@/components/Toast";
@@ -15,12 +16,15 @@ import { VideoTable } from "@/components/VideoTable";
 import { getLocalDateString, parseDurationToSeconds } from "@/lib/tracker-utils";
 import type {
   CloudSyncConfig,
+  DifficultyFilter,
   PlatformFilter,
   SortOption,
   StatusFilter,
   SyncSource,
   TrackerState,
   VideoItem,
+  VideoStudyNote,
+  VideoStudyNoteMeta,
   ViewMode,
 } from "@/types/tracker";
 
@@ -57,7 +61,13 @@ function recordStreak(prev: TrackerState["streak"]): TrackerState["streak"] {
   };
 }
 
-export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
+export function TrackerApp({
+  initialVideos,
+  notesIndex,
+}: {
+  initialVideos: VideoItem[];
+  notesIndex: VideoStudyNoteMeta[];
+}) {
   const [state, setState] = useState<TrackerState>(DEFAULT_STATE);
   const [hydrated, setHydrated] = useState(false);
 
@@ -65,11 +75,17 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
+  const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>("all");
   const [sortBy, setSortBy] = useState<SortOption>("part-asc");
   const [displayLimit, setDisplayLimit] = useState(48);
 
   const [topicsOpen, setTopicsOpen] = useState(false);
   const [playerState, setPlayerState] = useState<{ id: string; focusNotes: boolean } | null>(null);
+  const [notesModalId, setNotesModalId] = useState<string | null>(null);
+  const [expandedNoteIds, setExpandedNoteIds] = useState<Record<string, boolean>>({});
+  const [notesCache, setNotesCache] = useState<Record<string, VideoStudyNote>>({});
+  const [loadingNotes, setLoadingNotes] = useState<Record<string, boolean>>({});
+  const notesCacheRef = useRef<Record<string, VideoStudyNote>>({});
   const [syncModalTab, setSyncModalTab] = useState<"sheet" | "youtube" | "paste" | "single" | null>(
     null
   );
@@ -83,6 +99,68 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
   const skipNextAutoSyncRef = useRef(false);
   const cloudReadyRef = useRef(false);
   const lastSavedPayloadRef = useRef("");
+
+  const notesMetaMap = useMemo(() => {
+    const map: Record<string, VideoStudyNoteMeta> = {};
+    for (const meta of notesIndex) {
+      map[meta.id] = meta;
+    }
+    return map;
+  }, [notesIndex]);
+
+  const ensureNoteLoaded = useCallback(
+    async (id: string) => {
+      if (!notesMetaMap[id]) return;
+      if (notesCacheRef.current[id]) return;
+      setLoadingNotes((prev) => ({ ...prev, [id]: true }));
+      try {
+        const res = await fetch(`/notes/${encodeURIComponent(id)}.json`);
+        if (res.ok) {
+          const data = (await res.json()) as VideoStudyNote;
+          notesCacheRef.current[id] = data;
+          setNotesCache((prev) => ({ ...prev, [id]: data }));
+        }
+      } catch (err) {
+        console.error(`Failed to load study note for ${id}:`, err);
+      } finally {
+        setLoadingNotes((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
+    },
+    [notesMetaMap]
+  );
+
+  const toggleExpandNote = useCallback(
+    (id: string) => {
+      setExpandedNoteIds((prev) => {
+        const willOpen = !prev[id];
+        if (willOpen) {
+          void ensureNoteLoaded(id);
+        }
+        return { ...prev, [id]: willOpen };
+      });
+    },
+    [ensureNoteLoaded]
+  );
+
+  const openNotesModal = useCallback(
+    (id: string) => {
+      void ensureNoteLoaded(id);
+      setNotesModalId(id);
+    },
+    [ensureNoteLoaded]
+  );
+
+  const openPlayerModal = useCallback(
+    (id: string, focusNotes = false) => {
+      void ensureNoteLoaded(id);
+      setPlayerState({ id, focusNotes });
+    },
+    [ensureNoteLoaded]
+  );
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -263,6 +341,7 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPlayerState(null);
+        setNotesModalId(null);
         setSyncModalTab(null);
         setBackupOpen(false);
       }
@@ -273,12 +352,12 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
 
   // Lock body scroll when any modal is open
   useEffect(() => {
-    const anyModalOpen = Boolean(playerState || syncModalTab || backupOpen);
+    const anyModalOpen = Boolean(playerState || notesModalId || syncModalTab || backupOpen);
     document.body.style.overflow = anyModalOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [playerState, syncModalTab, backupOpen]);
+  }, [playerState, notesModalId, syncModalTab, backupOpen]);
 
   const allVideos = useMemo(() => {
     const durationByVideoId = new Map<string, string>();
@@ -310,16 +389,21 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
   const filteredVideos = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const list = allVideos.filter((v) => {
+      const meta = notesMetaMap[v.id];
       if (activeTopic !== "All" && v.topic !== activeTopic) return false;
       if (statusFilter === "watched" && !state.watched[v.id]) return false;
       if (statusFilter === "unwatched" && state.watched[v.id]) return false;
       if (statusFilter === "solved" && !state.solved[v.id]) return false;
       if (statusFilter === "revision" && !state.starred[v.id]) return false;
       if (platformFilter !== "all" && v.platform !== platformFilter) return false;
+      if (difficultyFilter !== "all" && meta?.difficulty !== difficultyFilter) return false;
 
       if (query) {
         const note = (state.notes[v.id] || "").toLowerCase();
-        const searchable = `${v.title} part ${v.part} ${v.topic} ${v.subtopic || ""} ${v.platform} ${note}`.toLowerCase();
+        const metaText = meta
+          ? `${meta.pattern} ${meta.difficulty} ${meta.quickSummary}`
+          : "";
+        const searchable = `${v.title} part ${v.part} ${v.topic} ${v.subtopic || ""} ${v.platform} ${metaText} ${note}`.toLowerCase();
         if (!searchable.includes(query)) return false;
       }
       return true;
@@ -346,9 +430,11 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     return list;
   }, [
     allVideos,
+    notesMetaMap,
     activeTopic,
     statusFilter,
     platformFilter,
+    difficultyFilter,
     searchQuery,
     sortBy,
     state.watched,
@@ -366,7 +452,8 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     activeTopic !== "All" ||
     searchQuery.trim() !== "" ||
     statusFilter !== "all" ||
-    platformFilter !== "all";
+    platformFilter !== "all" ||
+    difficultyFilter !== "all";
 
   const toggleWatched = (id: string) => {
     setState((prev) => {
@@ -437,7 +524,7 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     if (pool.length === 0) pool = allVideos;
     if (pool.length === 0) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    setPlayerState({ id: pick.id, focusNotes: false });
+    openPlayerModal(pick.id, false);
     showToast(`Random Pick: Part ${pick.part} — ${pick.title}`);
   };
 
@@ -446,6 +533,7 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     setSearchQuery("");
     setStatusFilter("all");
     setPlatformFilter("all");
+    setDifficultyFilter("all");
     setSortBy("part-asc");
     setDisplayLimit(48);
   };
@@ -620,6 +708,13 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
     ? allVideos.find((v) => v.id === playerState.id) || null
     : null;
 
+  const activeNotesVideo = notesModalId
+    ? allVideos.find((v) => v.id === notesModalId) || null
+    : null;
+  const activeNotesIdx = activeNotesVideo
+    ? filteredVideos.findIndex((v) => v.id === activeNotesVideo.id)
+    : -1;
+
   const remainingCount = filteredVideos.length - visibleVideos.length;
 
   return (
@@ -666,6 +761,7 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
           searchQuery={searchQuery}
           statusFilter={statusFilter}
           platformFilter={platformFilter}
+          difficultyFilter={difficultyFilter}
           sortBy={sortBy}
           viewMode={state.viewMode}
           activeTopic={activeTopic}
@@ -684,6 +780,10 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
           }}
           onPlatformChange={(p) => {
             setPlatformFilter(p);
+            setDisplayLimit(48);
+          }}
+          onDifficultyChange={(d) => {
+            setDifficultyFilter(d);
             setDisplayLimit(48);
           }}
           onSortChange={(s) => {
@@ -729,19 +829,33 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
           <VideoGrid
             videos={visibleVideos}
             state={state}
-            onOpenPlayer={(id, focusNotes = false) => setPlayerState({ id, focusNotes })}
+            notesMetaMap={notesMetaMap}
+            notesCache={notesCache}
+            loadingNotes={loadingNotes}
+            expandedIds={expandedNoteIds}
+            onToggleExpandNote={toggleExpandNote}
+            onOpenNotesModal={openNotesModal}
+            onOpenPlayer={openPlayerModal}
             onToggleWatched={toggleWatched}
             onToggleSolved={toggleSolved}
             onToggleStar={toggleStar}
+            onShowToast={showToast}
           />
         ) : (
           <VideoTable
             videos={visibleVideos}
             state={state}
-            onOpenPlayer={(id, focusNotes = false) => setPlayerState({ id, focusNotes })}
+            notesMetaMap={notesMetaMap}
+            notesCache={notesCache}
+            loadingNotes={loadingNotes}
+            expandedIds={expandedNoteIds}
+            onToggleExpandNote={toggleExpandNote}
+            onOpenNotesModal={openNotesModal}
+            onOpenPlayer={openPlayerModal}
             onToggleWatched={toggleWatched}
             onToggleSolved={toggleSolved}
             onToggleStar={toggleStar}
+            onShowToast={showToast}
           />
         )}
 
@@ -767,6 +881,8 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
 
       <PlayerModal
         video={activePlayerVideo}
+        studyNote={activePlayerVideo ? notesCache[activePlayerVideo.id] || null : null}
+        studyNoteLoading={activePlayerVideo ? !!loadingNotes[activePlayerVideo.id] : false}
         focusNotes={playerState?.focusNotes ?? false}
         isWatched={activePlayerVideo ? !!state.watched[activePlayerVideo.id] : false}
         isSolved={activePlayerVideo ? !!state.solved[activePlayerVideo.id] : false}
@@ -777,6 +893,36 @@ export function TrackerApp({ initialVideos }: { initialVideos: VideoItem[] }) {
         onToggleSolved={toggleSolved}
         onToggleStar={toggleStar}
         onSaveNote={saveNote}
+        onShowToast={showToast}
+      />
+
+      <NotesModal
+        video={activeNotesVideo}
+        note={activeNotesVideo ? notesCache[activeNotesVideo.id] || null : null}
+        loading={activeNotesVideo ? !!loadingNotes[activeNotesVideo.id] : false}
+        isWatched={activeNotesVideo ? !!state.watched[activeNotesVideo.id] : false}
+        isSolved={activeNotesVideo ? !!state.solved[activeNotesVideo.id] : false}
+        isStarred={activeNotesVideo ? !!state.starred[activeNotesVideo.id] : false}
+        personalNote={activeNotesVideo ? state.notes[activeNotesVideo.id] || "" : ""}
+        hasPrev={activeNotesIdx > 0}
+        hasNext={activeNotesIdx >= 0 && activeNotesIdx < filteredVideos.length - 1}
+        onPrev={() => {
+          if (activeNotesIdx > 0) openNotesModal(filteredVideos[activeNotesIdx - 1].id);
+        }}
+        onNext={() => {
+          if (activeNotesIdx >= 0 && activeNotesIdx < filteredVideos.length - 1) {
+            openNotesModal(filteredVideos[activeNotesIdx + 1].id);
+          }
+        }}
+        onClose={() => setNotesModalId(null)}
+        onOpenPlayer={(id) => {
+          setNotesModalId(null);
+          openPlayerModal(id, false);
+        }}
+        onToggleWatched={toggleWatched}
+        onToggleSolved={toggleSolved}
+        onToggleStar={toggleStar}
+        onSavePersonalNote={saveNote}
         onShowToast={showToast}
       />
 

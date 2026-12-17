@@ -1,0 +1,53 @@
+{
+  "id": "VgmNapc5ycQ",
+  "part": 112,
+  "difficulty": "Medium",
+  "pattern": "Sliding Window",
+  "quickSummary": "Keep a non-shrinking sliding window where left shifts by at most 1 whenever zeros exceed k for a strict O(n) single pass.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a binary array nums and integer k, return the maximum length of a contiguous subarray containing only 1s after flipping at most k 0s to 1s.\nInput: nums = [1,1,1,0,0,0,1,1,1,1,0], k = 2 -> Output: 6.\nConstraints: 1 <= len(nums) <= 10^5; nums[i] in {0, 1}; 0 <= k <= len(nums).",
+  "approaches": [
+    {
+      "label": "Optimal — Non-Shrinking Sliding Window",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Since we only care about the maximum window length, never let the window shrink below the best size found so far. When zeros > k, advance left by 1 (using `if` instead of `while`) so the window slides forward without reducing its width.",
+      "code": "class Solution:\n    def longestOnes(self, nums: list[int], k: int) -> int:\n        left = 0\n        zeros = 0\n        max_len = 0\n\n        for right, val in enumerate(nums):\n            if val == 0:\n                zeros += 1\n            # Shift window by 1 instead of while-shrinking; preserves max width\n            if zeros > k:\n                if nums[left] == 0:\n                    zeros -= 1\n                left += 1\n            if zeros <= k:\n                max_len = max(max_len, right - left + 1)\n\n        return max_len"
+    },
+    {
+      "label": "Better — Sliding Window with Shrink Loop",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Expand right and count zeros; whenever zeros exceed k, use an inner while loop to advance left until zeros <= k again, then update the maximum valid window length.",
+      "code": "class Solution:\n    def longestOnes(self, nums: list[int], k: int) -> int:\n        left = 0\n        zeros = 0\n        max_len = 0\n\n        for right, val in enumerate(nums):\n            if val == 0:\n                zeros += 1\n            while zeros > k:\n                if nums[left] == 0:\n                    zeros -= 1\n                left += 1\n            max_len = max(max_len, right - left + 1)\n\n        return max_len"
+    },
+    {
+      "label": "Brute Force — Check All Subarrays",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Try every starting index i and expand j while counting zeros. Break out of the inner loop as soon as zeros exceeds k.",
+      "code": "class Solution:\n    def longestOnes(self, nums: list[int], k: int) -> int:\n        n = len(nums)\n        max_len = 0\n\n        for i in range(n):\n            zeros = 0\n            for j in range(i, n):\n                if nums[j] == 0:\n                    zeros += 1\n                if zeros <= k:\n                    max_len = max(max_len, j - i + 1)\n                else:\n                    break\n\n        return max_len"
+    }
+  ],
+  "keyTakeaways": [
+    "Reframe 'flip at most k zeros' as 'find the longest subarray containing at most k zeros'.",
+    "The `while` loop version visits each element at most twice (O(2n) = O(n)), while the `if` version visits each index strictly once per loop step.",
+    "Because `if zeros > k` shifts left by 1 when right shifts by 1, the window width never shrinks and invalid windows cannot inflate max_len.",
+    "Both O(n) variants use only O(1) extra space."
+  ],
+  "dryRun": "nums = [1,1,0,0,0,1,1], k = 1\n-> right=0 (1): zeros=0, len=1, max=1\n-> right=1 (1): zeros=0, len=2, max=2\n-> right=2 (0): zeros=1, len=3, max=3\n-> right=3 (0): zeros=2 > 1 -> nums[0]=1, left=1, zeros=2 (invalid, no max update)\n-> right=4 (0): zeros=3 > 1 -> nums[1]=1, left=2, zeros=3 (invalid)\n-> right=5 (1): zeros=3 > 1 -> nums[2]=0, zeros=2, left=3 (invalid)\n-> right=6 (1): zeros=2 > 1 -> nums[3]=0, zeros=1, left=4 -> zeros<=1, len=6-4+1=3, max=3\nReturn 3.",
+  "edgeCases": [
+    "k = 0 -> reduces to finding the longest contiguous run of 1s.",
+    "k >= total zeros in nums -> entire array length is returned.",
+    "Array of all 0s with k = 0 -> returns 0.",
+    "Single-element array ([0], k=0 -> 0; [0], k=1 -> 1)."
+  ],
+  "pythonTips": [
+    "Use `list[int]` (Python 3.9+) to match LeetCode's modern starter signature without needing `from typing import List`.",
+    "Remember to check `if zeros <= k:` before updating `max_len` in the `if`-based non-shrinking optimization, or simply notice `len(nums) - left` at loop end also equals the answer."
+  ]
+}

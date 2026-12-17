@@ -1,0 +1,59 @@
+{
+  "id": "cB8jXLNCN9Y",
+  "part": 210,
+  "difficulty": "Medium",
+  "pattern": "Grid DP (Variable Start & End)",
+  "quickSummary": "Find the minimum falling path sum from row 0 to row n - 1 with 3 downward moves using a rolling 1D row array in O(n^2) time and O(n) space.",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an n x n integer matrix, return the minimum sum of any falling path starting at any cell in row 0 and ending at any cell in row n - 1, moving from (r, c) to (r + 1, c - 1), (r + 1, c), or (r + 1, c + 1).\nExample: matrix = [[2,1,3],[6,5,4],[7,8,9]] -> 13 (1 -> 5 -> 7 or 1 -> 4 -> 8).\nConstraints: 1 <= n <= 100; -100 <= matrix[i][j] <= 100.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized Tabulation",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Seed prev with row 0, compute each row's minimum over the 3 upper neighbors (down-left, straight-up, down-right), and return min(prev) at the end.",
+      "code": "class Solution:\n    def minFallingPathSum(self, matrix: list[list[int]]) -> int:\n        rows, cols = len(matrix), len(matrix[0])\n        prev = matrix[0][:]  # Base case: any start in first row\n\n        for i in range(1, rows):\n            curr = [0] * cols\n            for j in range(cols):\n                left = prev[j - 1] if j > 0 else float(\"inf\")\n                up = prev[j]\n                right = prev[j + 1] if j < cols - 1 else float(\"inf\")\n                curr[j] = matrix[i][j] + min(left, up, right)\n            prev = curr\n        return min(prev)"
+    },
+    {
+      "label": "Tabulation (Bottom-Up DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Copy row 0 into dp[0], fill rows 1..n-1 from the 3 valid cells above, and take the minimum value in the final DP row.",
+      "code": "class Solution:\n    def minFallingPathSum(self, matrix: list[list[int]]) -> int:\n        rows, cols = len(matrix), len(matrix[0])\n        dp = [[0] * cols for _ in range(rows)]\n        dp[0] = matrix[0][:]\n\n        for i in range(1, rows):\n            for j in range(cols):\n                left = dp[i - 1][j - 1] if j > 0 else float(\"inf\")\n                up = dp[i - 1][j]\n                right = dp[i - 1][j + 1] if j < cols - 1 else float(\"inf\")\n                dp[i][j] = matrix[i][j] + min(left, up, right)\n\n        return min(dp[rows - 1])"
+    },
+    {
+      "label": "Memoization (Top-Down DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Run top-down DP from every column in the last row toward row 0 using a shared None-initialized DP table to avoid recomputing overlapping subpaths.",
+      "code": "class Solution:\n    def solve(self, i: int, j: int, matrix: list[list[int]], dp: list[list[int | None]]) -> float:\n        if j < 0 or j >= len(matrix[0]):\n            return float(\"inf\")\n        if i == 0:\n            return matrix[0][j]\n        if dp[i][j] is not None:\n            return dp[i][j]\n\n        left = self.solve(i - 1, j - 1, matrix, dp)\n        up = self.solve(i - 1, j, matrix, dp)\n        right = self.solve(i - 1, j + 1, matrix, dp)\n        dp[i][j] = matrix[i][j] + min(left, up, right)\n        return int(dp[i][j])\n\n    def minFallingPathSum(self, matrix: list[list[int]]) -> int:\n        rows, cols = len(matrix), len(matrix[0])\n        dp: list[list[int | None]] = [[None] * cols for _ in range(rows)]\n        return int(min(self.solve(rows - 1, j, matrix, dp) for j in range(cols)))"
+    },
+    {
+      "label": "Brute Force — Recursion",
+      "isOptimal": false,
+      "timeComplexity": "O(n * 3^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "From every column in the bottom row, recursively branch to all 3 upper positions until reaching row 0 and return the overall minimum.",
+      "code": "class Solution:\n    def solve(self, i: int, j: int, matrix: list[list[int]]) -> float:\n        if j < 0 or j >= len(matrix[0]):\n            return float(\"inf\")\n        if i == 0:\n            return matrix[0][j]\n        left = self.solve(i - 1, j - 1, matrix)\n        up = self.solve(i - 1, j, matrix)\n        right = self.solve(i - 1, j + 1, matrix)\n        return matrix[i][j] + min(left, up, right)\n\n    def minFallingPathSum(self, matrix: list[list[int]]) -> int:\n        rows, cols = len(matrix), len(matrix[0])\n        return int(min(self.solve(rows - 1, j, matrix) for j in range(cols)))"
+    }
+  ],
+  "keyTakeaways": [
+    "Variable start AND variable end: iterate over all columns at the boundary (min over row 0 in base case, min over row n - 1 at the end).",
+    "For Maximum Falling Path Sum, simply swap `min` -> `max` and `float('inf')` -> `float('-inf')`.",
+    "Always check column bounds (`j < 0 or j >= cols`) before checking `i == 0` in recursion so corner-diagonal calls don't index out of bounds."
+  ],
+  "dryRun": "matrix = [[2,1,3],[6,5,4],[7,8,9]]:\n- Base: prev = [2, 1, 3]\n- i = 1: j=0 -> 6+min(inf,2,1)=7; j=1 -> 5+min(2,1,3)=6; j=2 -> 4+min(1,3,inf)=5 -> prev = [7, 6, 5]\n- i = 2: j=0 -> 7+min(inf,7,6)=13; j=1 -> 8+min(7,6,5)=13; j=2 -> 9+min(6,5,inf)=14 -> prev = [13, 13, 14]\n-> Return min(prev) = 13",
+  "edgeCases": [
+    "1 x 1 matrix (`[[42]]`): loop `range(1, 1)` skips; returns `min([42]) = 42`.",
+    "Negative cell values (`[[-19,57],[-40,-5]]`): must use `None` instead of `-1` in memoization so `-1` path sums aren't recomputed.",
+    "Leftmost (`j == 0`) and rightmost (`j == cols - 1`) columns have only 2 valid parent cells, not 3."
+  ],
+  "pythonTips": [
+    "Using `min(prev)` at the end is cleaner and faster in CPython than a manual `for` loop tracking `mini`.",
+    "In memoization, size `dp` as `[[None] * cols for _ in range(rows)]` (not `range(cols)` twice) so it also works for rectangular matrices."
+  ]
+}

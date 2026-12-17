@@ -1,0 +1,41 @@
+{
+  "id": "R2wbmFgbQMY",
+  "part": 211,
+  "difficulty": "Hard",
+  "pattern": "3D Dynamic Programming (Two-Agent Grid)",
+  "quickSummary": "Move both robots together row-by-row with state dp[row][col1][col2]; sum 9 move combinations and collapse row dimension to two 2D tables.",
+  "optimalTime": "O(R * C^2 * 9)",
+  "optimalSpace": "O(C^2)",
+  "problemSummary": "Given an R x C grid of cherries, Robot 1 starts at (0, 0) and Robot 2 starts at (0, C - 1). Each step both move down 1 row and can shift column by -1, 0, or +1. If both land on the same cell, cherries are counted once. Return max total cherries collected.\nExample: grid = [[3,1,1],[2,5,1],[1,5,5],[2,1,1]] -> 24\nConstraints: 2 <= R, C <= 70.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized 2D Rolling DP",
+      "isOptimal": true,
+      "timeComplexity": "O(R * C^2)",
+      "spaceComplexity": "O(C^2)",
+      "intuition": "Both robots always stay on the same row `i`, so state is `(i, j1, j2)`. Build bottom-up from the last row `R - 1` up to row `0`, keeping only the next row's `C x C` matrix `front` to compute `curr`, and return `front[0][cols - 1]`.",
+      "code": "from typing import List\n\nclass Solution:\n    def cherryPickup(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n\n        # Base case: fill last row (rows - 1)\n        front = [[0] * cols for _ in range(cols)]\n        for j1 in range(cols):\n            for j2 in range(cols):\n                if j1 == j2:\n                    front[j1][j2] = grid[rows - 1][j1]\n                else:\n                    front[j1][j2] = grid[rows - 1][j1] + grid[rows - 1][j2]\n\n        # Fill bottom-up from row (rows - 2) up to 0\n        for i in range(rows - 2, -1, -1):\n            curr = [[0] * cols for _ in range(cols)]\n            for j1 in range(cols):\n                for j2 in range(cols):\n                    cherries = grid[i][j1] if j1 == j2 else grid[i][j1] + grid[i][j2]\n                    best_next = 0\n                    for d1 in (-1, 0, 1):\n                        for d2 in (-1, 0, 1):\n                            nj1, nj2 = j1 + d1, j2 + d2\n                            if 0 <= nj1 < cols and 0 <= nj2 < cols:\n                                best_next = max(best_next, front[nj1][nj2])\n                    curr[j1][j2] = cherries + best_next\n            front = curr\n\n        # Robot 1 starts at col 0, Robot 2 starts at col (cols - 1)\n        return front[0][cols - 1]\n"
+    },
+    {
+      "label": "Memoization — Top-Down 3D DP",
+      "isOptimal": false,
+      "timeComplexity": "O(R * C^2)",
+      "spaceComplexity": "O(R * C^2)",
+      "intuition": "Recurse from `(0, 0, cols - 1)` down to row `rows - 1`, caching `(i, j1, j2)` in a 3D table.",
+      "code": "from typing import List\n\nclass Solution:\n    def cherryPickup(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        dp = [[[-1] * cols for _ in range(cols)] for _ in range(rows)]\n\n        def solve(i: int, j1: int, j2: int) -> int:\n            if j1 < 0 or j1 >= cols or j2 < 0 or j2 >= cols:\n                return float(\"-inf\")\n            if i == rows - 1:\n                return grid[i][j1] if j1 == j2 else grid[i][j1] + grid[i][j2]\n            if dp[i][j1][j2] != -1:\n                return dp[i][j1][j2]\n\n            cherries = grid[i][j1] if j1 == j2 else grid[i][j1] + grid[i][j2]\n            best_next = float(\"-inf\")\n            for d1 in (-1, 0, 1):\n                for d2 in (-1, 0, 1):\n                    best_next = max(best_next, solve(i + 1, j1 + d1, j2 + d2))\n\n            dp[i][j1][j2] = cherries + best_next\n            return dp[i][j1][j2]\n\n        return solve(0, 0, cols - 1)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always distinguish `rows = len(grid)` and `cols = len(grid[0])` — the grid is NOT guaranteed to be square!",
+    "At the end, return `front[0][cols - 1]` (Robot 1 at left corner `0`, Robot 2 at right corner `cols - 1`).",
+    "Moving both robots simultaneously on row `i` keeps the state 3D `(i, j1, j2)` instead of 4D `(r1, c1, r2, c2)`."
+  ],
+  "dryRun": "grid = [[3,1,1],[2,5,1],[1,5,5],[2,1,1]] (4x3)\nRow 3 base: front[j1][j2] = grid[3][j1] + grid[3][j2] (or once if j1==j2)\nWalking upward, Robot 1 takes 3->2->5->2 (12) and Robot 2 takes 1->5->5->1 (12).\nAt row 0: front[0][2] = 24",
+  "edgeCases": [
+    "Non-square grid (e.g. 4 rows x 2 cols): `cols = len(grid[0])` must be used for column bounds and Robot 2 start.",
+    "Both robots land on the same cell (`j1 == j2`): count `grid[i][j1]` only once."
+  ],
+  "pythonTips": [
+    "Using `for d1 in (-1, 0, 1):` with tuples is cleaner and avoids `range(-1, 2)` off-by-one confusion."
+  ]
+}

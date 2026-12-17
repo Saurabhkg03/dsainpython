@@ -1,0 +1,43 @@
+{
+  "id": "mnNsoWg2IO0",
+  "part": 105,
+  "difficulty": "Easy",
+  "pattern": "Stack",
+  "quickSummary": "Push opening brackets onto a stack and verify every closing bracket matches and pops the top opening bracket; valid iff the stack ends empty.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a string `s` containing only `'('`, `')'`, `'{'`, `'}'`, `'['`, `']'`, determine if every open bracket is closed by the same type in the correct LIFO order.\nExample: `s = \"()[]{}\"` -> `True`; `s = \"([)]\"` -> `False`.\nConstraints: `1 <= len(s) <= 10^4`, `s` consists only of `'()[]{}'`.",
+  "approaches": [
+    {
+      "label": "Optimal — Stack with Closing-to-Opening Map",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "The most recently opened bracket must close first (LIFO). Map each closing bracket to its matching opener so checking a match is a single O(1) dictionary lookup.",
+      "code": "class Solution:\n    def isValid(self, s: str) -> bool:\n        # Quick parity check: odd-length strings can never be balanced\n        if len(s) % 2 == 1:\n            return False\n\n        pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n        stack = []\n\n        for ch in s:\n            if ch in pairs:  # Closing bracket\n                if not stack or stack[-1] != pairs[ch]:\n                    return False\n                stack.pop()\n            else:            # Opening bracket\n                stack.append(ch)\n\n        return not stack  # Valid only if no unmatched openers remain\n"
+    },
+    {
+      "label": "Alternative — Stack with Explicit Pair Checks",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Push every opening bracket onto a stack; on a closing bracket, fail if the stack is empty or if the popped character does not form a valid pair.",
+      "code": "class Solution:\n    def isValid(self, s: str) -> bool:\n        stack = []\n\n        for bracket in s:\n            if bracket in \"([{\":\n                stack.append(bracket)\n            else:\n                if len(stack) == 0:\n                    return False\n                ch = stack.pop()\n                if (\n                    (bracket == \")\" and ch == \"(\")\n                    or (bracket == \"]\" and ch == \"[\")\n                    or (bracket == \"}\" and ch == \"{\")\n                ):\n                    continue\n                return False\n\n        return len(stack) == 0\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Nested brackets follow LIFO: the innermost unclosed opener must match the next closing bracket.",
+    "A closing-to-opening dictionary replaces verbose multi-branch `if/or` checks.",
+    "Always verify `not stack` at the end — unclosed openers like `\"((\"` would otherwise return True."
+  ],
+  "dryRun": "s = \"([{}])\" -> '(' push -> ['('] -> '[' push -> ['(','['] -> '{' push -> ['(','[','{'] -> '}' matches '{', pop -> ['(','['] -> ']' matches '[', pop -> ['('] -> ')' matches '(', pop -> [] -> stack empty -> True.",
+  "edgeCases": [
+    "Starts with a closing bracket like `\")(\"`: `stack` is empty on first character -> immediately return False.",
+    "Odd-length string like `\"(\"` or `\"()[\"`: cannot balance -> early return False.",
+    "Only opening brackets like `\"(((\"` or leftover openers `\"()[\"` -> loop finishes with non-empty stack -> return False."
+  ],
+  "pythonTips": [
+    "Checking `if ch in pairs:` is O(1) hash lookup and avoids scanning a string like `ch in \"([{\"`.",
+    "An odd-length guard `if len(s) % 2 == 1: return False` prunes half of invalid inputs in O(1) time."
+  ]
+}

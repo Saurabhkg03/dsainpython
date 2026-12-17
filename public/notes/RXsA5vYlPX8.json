@@ -1,0 +1,41 @@
+{
+  "id": "RXsA5vYlPX8",
+  "part": 221,
+  "difficulty": "Medium",
+  "pattern": "2D DP on Strings (LPS = LCS(s, rev(s)))",
+  "quickSummary": "The Longest Palindromic Subsequence of s is simply the Longest Common Subsequence of s and reversed(s).",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a string `s`, return the length of the longest palindromic subsequence in `s`.\nExample: s = \"bbbab\" -> 4 (\"bbbb\")\nConstraints: 1 <= len(s) <= 1000, lowercase English letters.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized LCS(s, s[::-1])",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "A palindrome reads the same forwards and backwards, so any palindromic subsequence of `s` is a subsequence present in both `s` and its reverse `s[::-1]`. Thus `LPS(s) == LCS(s, s[::-1])`.",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        rev = s[::-1]\n        n = len(s)\n        prev = [0] * (n + 1)\n\n        for i in range(1, n + 1):\n            curr = [0] * (n + 1)\n            for j in range(1, n + 1):\n                if s[i - 1] == rev[j - 1]:\n                    curr[j] = 1 + prev[j - 1]\n                else:\n                    curr[j] = max(prev[j], curr[j - 1])\n            prev = curr\n\n        return prev[n]\n"
+    },
+    {
+      "label": "Tabulation — 2D LCS(s, s[::-1])",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Compute the 2D `(n + 1) x (n + 1)` LCS DP table between `s` and `s[::-1]`.",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        rev = s[::-1]\n        n = len(s)\n        dp = [[0] * (n + 1) for _ in range(n + 1)]\n\n        for i in range(1, n + 1):\n            for j in range(1, n + 1):\n                if s[i - 1] == rev[j - 1]:\n                    dp[i][j] = 1 + dp[i - 1][j - 1]\n                else:\n                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n\n        return dp[n][n]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Reversing `s` converts a palindrome problem directly into standard `LCS(s, s[::-1])`.",
+    "Once you know `LPS(s)`, you immediately solve Minimum Insertions / Deletions to make a string palindrome (`len(s) - LPS(s)`).",
+    "Space optimization drops memory from O(n^2) (~10^6 ints) down to O(n) (~1000 ints)."
+  ],
+  "dryRun": "s = \"bbbab\", rev = \"babbb\"\nCommon subsequences: \"bbbb\" has length 4 (skipping 'a' in both).\nLCS(\"bbbab\", \"babbb\") = 4",
+  "edgeCases": [
+    "Single character (`\"a\"`): returns `1`.",
+    "All distinct characters (`\"abcd\"`): returns `1` (any single letter is a palindrome)."
+  ],
+  "pythonTips": [
+    "`s[::-1]` creates a reversed copy in O(n) time in Python."
+  ]
+}

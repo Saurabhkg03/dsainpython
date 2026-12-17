@@ -1,0 +1,45 @@
+{
+  "id": "tRhWzxU-oH0",
+  "part": 126,
+  "difficulty": "Medium",
+  "pattern": "BFS (Queue / Level Order)",
+  "quickSummary": "Traverse a binary tree level by level in O(n) time using collections.deque and snapshot len(queue) before each level.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given the root of a binary tree, return the level-order traversal of its node values from left to right, grouped level by level.\nExample: root = [3,9,20,null,null,15,7] -> [[3],[9,20],[15,7]]\nConstraints: 0 <= nodes <= 2000; -1000 <= Node.val <= 1000.",
+  "approaches": [
+    {
+      "label": "Optimal — BFS with Deque (Level-by-Level)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Use a FIFO queue seeded with root. At each iteration, snapshot len(queue) so the inner loop processes only the current level while enqueueing left and right children for the next level.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def levelOrder(self, root: TreeNode | None) -> list[list[int]]:\n        if not root:\n            return []\n\n        result = []\n        queue = deque([root])\n\n        while queue:\n            level_size = len(queue)  # Freeze count of nodes at current depth\n            current_level = []\n\n            for _ in range(level_size):\n                node = queue.popleft()\n                current_level.append(node.val)\n                if node.left:\n                    queue.append(node.left)\n                if node.right:\n                    queue.append(node.right)\n\n            result.append(current_level)\n\n        return result"
+    },
+    {
+      "label": "Variant — Flat BFS Traversal (Single List Output)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "When level boundaries are not needed (as shown in the flat print walkthrough), omit the inner level_size loop and pop/enqueue nodes until the queue empties.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def levelOrderFlat(self, root: TreeNode | None) -> list[int]:\n        if not root:\n            return []\n\n        result = []\n        queue = deque([root])\n\n        while queue:\n            node = queue.popleft()\n            result.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "Snapshot level_size = len(queue) before the inner for-loop so newly appended children are not mixed into the current level.",
+    "Always use collections.deque for O(1) popleft(); list.pop(0) degrades to O(n) per pop and O(n^2) overall.",
+    "Each node enters and leaves the queue exactly once, giving O(n) time.",
+    "Queue space peaks at the widest level (up to ~n/2 nodes in a full binary tree), which is O(n)."
+  ],
+  "dryRun": "Tree: [1, 2, 3, 4, 5, null, 6]\nStart: queue = [1], result = []\nLevel 0: level_size = 1 -> pop 1, enqueue 2, 3 -> current_level = [1] -> result = [[1]]\nLevel 1: queue = [2, 3], level_size = 2 -> pop 2 (enqueue 4, 5), pop 3 (enqueue 6) -> result = [[1], [2, 3]]\nLevel 2: queue = [4, 5, 6], level_size = 3 -> pop 4, 5, 6 (no children) -> result = [[1], [2, 3], [4, 5, 6]]\nQueue empty -> return [[1], [2, 3], [4, 5, 6]]",
+  "edgeCases": [
+    "Empty tree (root is None) -> must return [] immediately without putting None into the queue.",
+    "Single-node tree [1] -> returns [[1]].",
+    "Completely skewed tree (left-only or right-only) -> queue size stays 1, but result holds n single-element lists."
+  ],
+  "pythonTips": [
+    "Initialize deque([root]) with a list containing root; passing root directly fails because TreeNode is not iterable.",
+    "Avoid queue = [] with queue.pop(0) in interviews, since shifting a Python list costs O(n) time.",
+    "Use `for _ in range(level_size):` to clearly signal an unused loop index."
+  ]
+}

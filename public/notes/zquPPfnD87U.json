@@ -1,0 +1,52 @@
+{
+  "id": "zquPPfnD87U",
+  "part": 123,
+  "difficulty": "Easy",
+  "pattern": "Binary Tree Basics",
+  "quickSummary": "Learn binary tree terminology and types (Full, Complete, Perfect, Balanced, Degenerate) and compute max nodes at level i as 2^(i-1) via 1 << (i - 1).",
+  "optimalTime": "O(1)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Introduction to Binary Trees covers core terminology (root, parent, child, leaf, subtree, ancestors, height, level) and the 5 standard tree types, paired with GFG's problem: given a 1-based level i, return the maximum number of nodes possible on level i.\nExample: i = 5 -> 16; i = 1 -> 1.\nConstraints: 1 <= i <= 20.",
+  "approaches": [
+    {
+      "label": "Optimal — Bitwise Power of 2 (GFG Solution)",
+      "isOptimal": true,
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Level 1 has 1 root node and every next level can double the node count at most; therefore level i holds at most 2^(i - 1) nodes, computed directly via bit shift 1 << (i - 1).",
+      "code": "class Solution:\n    def countNodes(self, i: int) -> int:\n        # Level 1 -> 2^0 = 1, Level 2 -> 2^1 = 2, ..., Level i -> 2^(i-1)\n        return 1 << (i - 1)"
+    },
+    {
+      "label": "Iterative — Level Doubling Simulation",
+      "isOptimal": false,
+      "timeComplexity": "O(i)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Start with 1 node at level 1 and multiply by 2 for each subsequent level up to i.",
+      "code": "class Solution:\n    def countNodes(self, i: int) -> int:\n        nodes = 1\n        for _ in range(1, i):\n            nodes *= 2\n        return nodes"
+    },
+    {
+      "label": "Concept Demo — Binary Tree Types & Property Checks",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Illustrates the 5 binary tree types taught in the lecture—Full (0 or 2 children), Complete (all levels full except last packed left), Perfect (all leaves at same depth, all internal nodes have 2 children), Balanced (|left_h - right_h| <= 1 at every node), and Degenerate (every internal node has 1 child).",
+      "code": "from collections import deque\n\n\nclass Node:\n    def __init__(self, val: int):\n        self.val = val\n        self.left: Node | None = None\n        self.right: Node | None = None\n\n\ndef is_full(root: Node | None) -> bool:\n    if not root:\n        return True\n    if (root.left is None) != (root.right is None):\n        return False\n    return is_full(root.left) and is_full(root.right)\n\n\ndef is_complete(root: Node | None) -> bool:\n    if not root:\n        return True\n    q = deque([root])\n    seen_none = False\n    while q:\n        curr = q.popleft()\n        if curr is None:\n            seen_none = True\n        else:\n            if seen_none:\n                return False\n            q.append(curr.left)\n            q.append(curr.right)\n    return True\n\n\ndef is_balanced(root: Node | None) -> bool:\n    def height(node: Node | None) -> int:\n        if not node:\n            return 0\n        lh = height(node.left)\n        rh = height(node.right)\n        if lh == -1 or rh == -1 or abs(lh - rh) > 1:\n            return -1\n        return 1 + max(lh, rh)\n\n    return height(root) != -1"
+    }
+  ],
+  "keyTakeaways": [
+    "A binary tree node can have at most 2 children (0, 1, or 2); nodes with 0 children are leaf nodes.",
+    "Level i (1-indexed) holds at most 2^(i - 1) nodes, and a perfect binary tree of height h has 2^h - 1 total nodes.",
+    "Balanced check must hold for EVERY node's left and right subtrees (|h_left - h_right| <= 1), not just the root.",
+    "Complete binary trees pack the last level strictly from the extreme left (basis for binary heaps)."
+  ],
+  "dryRun": "GFG countNodes(i = 5):\ni = 5 -> i - 1 = 4 -> 1 << 4 = 16\nLevel 1: 1 | Level 2: 2 | Level 3: 4 | Level 4: 8 | Level 5: 16\nCheck balanced vs skewed:\nPerfect tree [1, 2, 3]: |h(2)-h(3)| = |1-1| = 0 <= 1 -> Balanced & Full & Complete & Perfect.",
+  "edgeCases": [
+    "Minimum level i = 1: 1 << 0 evaluates to 1 (just the root node).",
+    "Empty tree (root is None): trivially satisfies Full, Complete, and Balanced definitions.",
+    "Degenerate (skewed) tree: height becomes n, degrading O(log n) tree operations to O(n)."
+  ],
+  "pythonTips": [
+    "Prefer integer bit shift `1 << (i - 1)` or `2 ** (i - 1)` over `math.pow(2, i - 1)`, which returns a float.",
+    "Python's arbitrary-precision ints prevent overflow even if i exceeds 64."
+  ]
+}

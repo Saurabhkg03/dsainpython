@@ -1,0 +1,44 @@
+{
+  "id": "i7N07gXrqh0",
+  "part": 108,
+  "difficulty": "Medium",
+  "pattern": "Monotonic Stack",
+  "quickSummary": "Scan right-to-left with a decreasing monotonic stack so each element pops smaller/equal values and reads its NGE from top.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an integer array arr, find the Next Greater Element (nearest strictly larger element to the right, or -1 if none) for every element.\nExample: arr = [1, 3, 2, 4] -> [3, 4, 4, -1]; arr = [6, 8, 0, 1, 3] -> [8, -1, 1, 3, -1].\nConstraints: 1 <= n <= 10^6, 0 <= arr[i] <= 10^9.",
+  "approaches": [
+    {
+      "label": "Optimal — Monotonic Decreasing Stack (Right-to-Left)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Traverse from right to left keeping a stack of useful future candidates in strictly decreasing order from bottom to top; any stack element <= arr[i] is shadowed by arr[i] and can never be the NGE for elements further left.",
+      "code": "class Solution:\n    def nextLargerElement(self, arr: list[int]) -> list[int]:\n        n = len(arr)\n        result = [-1] * n\n        stack: list[int] = []\n\n        # Traverse right-to-left so elements to the right are already in the stack\n        for i in range(n - 1, -1, -1):\n            # Pop elements that are smaller than or equal to arr[i]\n            while stack and stack[-1] <= arr[i]:\n                stack.pop()\n\n            if stack:\n                result[i] = stack[-1]\n\n            stack.append(arr[i])\n\n        return result\n"
+    },
+    {
+      "label": "Brute Force — Nested Loops",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "For each index i, scan rightward from i + 1 to n - 1 and break at the first element strictly greater than arr[i].",
+      "code": "class Solution:\n    def nextLargerElement(self, arr: list[int]) -> list[int]:\n        n = len(arr)\n        ans = [-1] * n\n\n        for i in range(n):\n            for j in range(i + 1, n):\n                if arr[j] > arr[i]:\n                    ans[i] = arr[j]\n                    break\n\n        return ans\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Even though there is a while loop inside the for loop, each element is pushed once and popped at most once, giving amortized O(2n) = O(n) time.",
+    "Pop condition must be `<=` (not `<`) because Next Greater Element requires a strictly greater value.",
+    "Pre-filling `result = [-1] * n` avoids writing an explicit `else: result[i] = -1` branch.",
+    "The rightmost element always has NGE = -1 since nothing lies to its right."
+  ],
+  "dryRun": "arr = [4, 5, 2, 25]\ni=3 (25): stack=[] -> res[3]=-1, push 25 -> stack=[25]\ni=2 (2):  25 > 2 -> res[2]=25, push 2 -> stack=[25, 2]\ni=1 (5):  pop 2 (2<=5); 25 > 5 -> res[1]=25, push 5 -> stack=[25, 5]\ni=0 (4):  5 > 4 -> res[0]=5, push 4 -> stack=[25, 5, 4]\nOutput: [5, 25, 25, -1]",
+  "edgeCases": [
+    "Strictly decreasing array like [50, 40, 30, 10]: stack never pops, all outputs are -1.",
+    "Strictly increasing array like [10, 20, 30, 50]: each element pops the previous one, output is [20, 30, 50, -1].",
+    "Duplicate elements like [3, 3, 4]: `<=` ensures 3 does not report the second 3 as its NGE; both get 4."
+  ],
+  "pythonTips": [
+    "Iterate backwards cleanly with `for i in range(n - 1, -1, -1):`.",
+    "Check truthiness with `while stack:` instead of `while len(stack) != 0:` for idiomatic, slightly faster Python."
+  ]
+}

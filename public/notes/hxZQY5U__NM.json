@@ -1,0 +1,44 @@
+{
+  "id": "hxZQY5U__NM",
+  "part": 165,
+  "difficulty": "Hard",
+  "pattern": "BFS Shortest Path (State-Space)",
+  "quickSummary": "Treat each word as a node and run BFS from beginWord, trying a-z at every position and removing matched words from a set for O(1) visited tracking.",
+  "optimalTime": "O(N * L^2 * 26)",
+  "optimalSpace": "O(N * L)",
+  "problemSummary": "Given beginWord, endWord, and wordList, return the number of words in the shortest transformation sequence from beginWord to endWord where each step changes exactly one letter and every intermediate word must exist in wordList. Return 0 if impossible.\nExample: beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"] -> 5 (\"hit\" -> \"hot\" -> \"dot\" -> \"dog\" -> \"cog\").\nConstraints: 1 <= L <= 10, 1 <= wordList.length <= 5000, lowercase English letters, beginWord != endWord.",
+  "approaches": [
+    {
+      "label": "Optimal — BFS with Word Set & Character Substitution",
+      "isOptimal": true,
+      "timeComplexity": "O(N * L^2 * 26)",
+      "spaceComplexity": "O(N * L)",
+      "intuition": "Model valid words as unweighted graph nodes connected by 1-character edits. Converting wordList to a hash set lets us test all 26*L candidate single-letter mutations in O(1) per lookup and remove visited words immediately so BFS returns the shortest path length.",
+      "code": "from collections import deque\n\nclass Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: list[str]) -> int:\n        # Set allows O(1) membership checks and acts as an unvisited pool\n        word_set = set(wordList)\n        if endWord not in word_set:\n            return 0\n\n        queue = deque([(beginWord, 1)])\n        # Remove beginWord if present so we never cycle back to it\n        word_set.discard(beginWord)\n\n        while queue:\n            curr_word, level = queue.popleft()\n            if curr_word == endWord:\n                return level\n\n            for i in range(len(curr_word)):\n                for ch in \"abcdefghijklmnopqrstuvwxyz\":\n                    if ch == curr_word[i]:\n                        continue\n                    new_word = curr_word[:i] + ch + curr_word[i + 1:]\n                    if new_word in word_set:\n                        queue.append((new_word, level + 1))\n                        # Delete on enqueue so no longer path visits it again\n                        word_set.remove(new_word)\n\n        return 0"
+    },
+    {
+      "label": "Alternative — Bidirectional BFS (Two-End Search)",
+      "isOptimal": false,
+      "timeComplexity": "O(N * L^2 * 26)",
+      "spaceComplexity": "O(N * L)",
+      "intuition": "Expand simultaneously from beginWord and endWord, always advancing the smaller frontier set to drastically cut the search space when the dictionary is dense.",
+      "code": "class Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: list[str]) -> int:\n        word_set = set(wordList)\n        if endWord not in word_set:\n            return 0\n\n        front = {beginWord}\n        back = {endWord}\n        word_set.discard(beginWord)\n        word_set.discard(endWord)\n        level = 1\n\n        while front and back:\n            # Always expand the smaller frontier for fewer branches\n            if len(front) > len(back):\n                front, back = back, front\n\n            next_front = set()\n            for word in front:\n                for i in range(len(word)):\n                    for ch in \"abcdefghijklmnopqrstuvwxyz\":\n                        if ch == word[i]:\n                            continue\n                        nxt = word[:i] + ch + word[i + 1:]\n                        if nxt in back:\n                            return level + 1\n                        if nxt in word_set:\n                            next_front.add(nxt)\n                            word_set.remove(nxt)\n            front = next_front\n            level += 1\n\n        return 0"
+    }
+  ],
+  "keyTakeaways": [
+    "Unweighted shortest transformation sequence is a textbook BFS problem disguised as a string question.",
+    "Always fail fast: if endWord is not in word_set, immediately return 0.",
+    "Generating 26 * L mutations per popped word beats O(N^2 * L) pairwise graph construction when N <= 5000 and L <= 10.",
+    "Remove new_word from word_set as soon as it is enqueued (not when popped) to avoid duplicate work at the same BFS level."
+  ],
+  "dryRun": "begin=\"hit\", end=\"cog\", word_set={\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"}\nPop (\"hit\", 1) -> mutate i->o gives \"hot\" in set -> enqueue (\"hot\", 2), remove \"hot\"\nPop (\"hot\", 2) -> \"dot\", \"lot\" in set -> enqueue (\"dot\", 3), (\"lot\", 3), remove both\nPop (\"dot\", 3) -> \"dog\" in set -> enqueue (\"dog\", 4), remove \"dog\"\nPop (\"lot\", 3) -> \"log\" in set -> enqueue (\"log\", 4), remove \"log\"\nPop (\"dog\", 4) -> \"cog\" in set -> enqueue (\"cog\", 5), remove \"cog\"\nPop (\"cog\", 5) == endWord -> return 5.",
+  "edgeCases": [
+    "endWord missing from wordList: must return 0 immediately.",
+    "beginWord is inside wordList: discarding it upfront prevents redundant revisiting.",
+    "Disconnected dictionary where endWord is present in wordList but unreachable: queue empties and returns 0."
+  ],
+  "pythonTips": [
+    "Use `word_set.discard(beginWord)` rather than `remove()` so it does not raise `KeyError` when `beginWord` is absent from `wordList`.",
+    "You can iterate `string.ascii_lowercase` (or the literal `'abcdefghijklmnopqrstuvwxyz'`) and slice `curr_word[:i] + ch + curr_word[i + 1:]` since strings are immutable in Python."
+  ]
+}

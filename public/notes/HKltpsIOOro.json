@@ -1,0 +1,43 @@
+{
+  "id": "HKltpsIOOro",
+  "part": 13,
+  "difficulty": "Easy",
+  "pattern": "Functional Recursion / Iteration",
+  "quickSummary": "Multiply integers from 1 to n in O(1) space iteratively, or express n! = n * (n - 1)! via functional recursion.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a non-negative integer n, return its factorial n! = n * (n - 1) * ... * 1 (with 0! = 1 and 1! = 1).\nExample: n = 5 -> 120; n = 4 -> 24; n = 0 -> 1.\nConstraints: 0 <= n <= 18 (fits in 64-bit integer; Python supports arbitrary precision).",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Loop (O(1) Space)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Multiply an accumulator by each integer from 2 to n in a loop, achieving the same O(n) time without recursion stack overhead.",
+      "code": "class Solution:\n    def factorial(self, n: int) -> int:\n        ans = 1\n        for i in range(2, n + 1):\n            ans *= i\n        return ans\n"
+    },
+    {
+      "label": "Functional Recursion (Taught in Video)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Model factorial directly from its mathematical recurrence f(n) = n * f(n - 1) with base case f(0) = f(1) = 1.",
+      "code": "class Solution:\n    def factorial(self, n: int) -> int:\n        if n <= 1:  # base case: 0! = 1! = 1\n            return 1\n        return n * self.factorial(n - 1)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Functional recurrence: factorial(n) = n * factorial(n - 1) with base cases 0! = 1 and 1! = 1.",
+    "Recursive version takes O(n) time and O(n) call-stack space; explain to interviewers that the O(n) space is stack space.",
+    "Replacing the tail-like linear recursion with a simple for loop cuts auxiliary space from O(n) to O(1)."
+  ],
+  "dryRun": "factorial(4) [Recursive]:\n  f(4) = 4 * f(3)\n  f(3) = 3 * f(2)\n  f(2) = 2 * f(1)\n  f(1) = 1 (base case)\n  Unwind: f(2) = 2 * 1 = 2 -> f(3) = 3 * 2 = 6 -> f(4) = 4 * 6 = 24",
+  "edgeCases": [
+    "n = 0: must return 1 (by mathematical definition 0! = 1), so check n <= 1 rather than only n == 1.",
+    "n = 1: returns 1 immediately without extra recursive calls.",
+    "Negative n: undefined for standard factorial; n <= 1 avoids infinite recursion if accidentally passed."
+  ],
+  "pythonTips": [
+    "Python ints have arbitrary precision, so 20! (2432902008176640000) or even 100! never overflows unlike C++/Java 64-bit integers.",
+    "In standard library code, math.factorial(n) computes factorials in C with fast binary-splitting."
+  ]
+}

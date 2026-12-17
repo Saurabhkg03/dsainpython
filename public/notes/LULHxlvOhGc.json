@@ -1,0 +1,43 @@
+{
+  "id": "LULHxlvOhGc",
+  "part": 191,
+  "difficulty": "Medium",
+  "pattern": "All-Pairs Shortest Path (Floyd-Warshall)",
+  "quickSummary": "Iterate every intermediate vertex `via` in the outer loop and relax `dist[i][j] = min(dist[i][j], dist[i][via] + dist[via][j])` in place.",
+  "optimalTime": "O(V^3)",
+  "optimalSpace": "O(1) extra",
+  "problemSummary": "Given an n x n adjacency matrix `dist` where `dist[i][j] = 10^8` denotes no direct edge (may contain negative weights, no negative cycles), update `dist` in place with all-pairs shortest path distances.\nExample: 5-node matrix -> shortest distance for every `(i, j)` pair.\nConstraints: 1 <= n <= 100.",
+  "approaches": [
+    {
+      "label": "Optimal — Floyd-Warshall In-Place Matrix DP",
+      "isOptimal": true,
+      "timeComplexity": "O(V^3)",
+      "spaceComplexity": "O(1) extra",
+      "intuition": "Try every vertex `via` as a stepping stone between `i` and `j`. Because `via` is the OUTERMOST loop, by the time we test `via = k`, `dist[i][j]` already holds the shortest paths using intermediate nodes `0..k-1`. Checking `!= INF` prevents overflow/bad updates on unreachable pairs.",
+      "code": "class Solution:\n    def floydWarshall(self, dist):\n        n = len(dist)\n        INF = 10**8\n\n        # 'via' MUST be the outermost loop\n        for via in range(n):\n            for i in range(n):\n                # Skip row if i cannot reach 'via'\n                if dist[i][via] == INF:\n                    continue\n                for j in range(n):\n                    if dist[via][j] == INF:\n                        continue\n                    through_via = dist[i][via] + dist[via][j]\n                    if through_via < dist[i][j]:\n                        dist[i][j] = through_via\n\n        return dist\n"
+    },
+    {
+      "label": "Alternative — Multi-Source Dijkstra (Non-Negative Weights Only)",
+      "isOptimal": false,
+      "timeComplexity": "O(V * (V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "If all edge weights are non-negative and the graph is sparse, running Dijkstra from each vertex `0..n-1` can be faster than O(V^3). Note: fails if negative edges exist.",
+      "code": "import heapq\n\nclass Solution:\n    def floydWarshall(self, dist):\n        n = len(dist)\n        INF = 10**8\n\n        # Build adjacency list from matrix\n        adj = [[] for _ in range(n)]\n        for u in range(n):\n            for v, w in enumerate(dist[u]):\n                if u != v and w != INF:\n                    adj[u].append((v, w))\n\n        # Run Dijkstra from every source\n        for src in range(n):\n            best = [INF] * n\n            best[src] = 0\n            pq = [(0, src)]\n\n            while pq:\n                d, u = heapq.heappop(pq)\n                if d > best[u]:\n                    continue\n                for v, w in adj[u]:\n                    if d + w < best[v]:\n                        best[v] = d + w\n                        heapq.heappush(pq, (best[v], v))\n\n            dist[src][:] = best\n\n        return dist\n"
+    }
+  ],
+  "keyTakeaways": [
+    "`via` (intermediate vertex) MUST be the outermost loop — putting `i` or `j` outside gives wrong answers!",
+    "Guard against `INF` (`dist[i][via] == INF` or `dist[via][j] == INF`), especially when negative weights exist (`INF + (-2) < INF` would corrupt unreachable cells!).",
+    "To detect a negative cycle after Floyd-Warshall, check if any diagonal `dist[i][i] < 0`."
+  ],
+  "dryRun": "dist = [[0, 4, 11], [10, 0, 2], [5, INF, 0]]\nvia=0: 1->0->2 = 10+11=21 (no), 2->0->1 = 5+4=9 < INF -> dist[2][1]=9\nvia=1: 0->1->2 = 4+2=6 < 11 -> dist[0][2]=6\nvia=2: 1->2->0 = 2+5=7 < 10 -> dist[1][0]=7\nFinal: [[0, 4, 6], [7, 0, 2], [5, 9, 0]]",
+  "edgeCases": [
+    "Negative edge weights with unreachable pairs: `if dist[i][via] == INF` guard prevents `INF - w` false relaxations.",
+    "Single-node matrix `[[0]]`: loops once and returns `[[0]]`.",
+    "Negative weight cycle detection: `any(dist[i][i] < 0 for i in range(n))`."
+  ],
+  "pythonTips": [
+    "Skipping the inner `j` loop early when `dist[i][via] == INF` speeds up sparse graphs significantly.",
+    "Note the problem's exact `INF` sentinel (`10**8` on GFG vs `-1` in older GFG versions)."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "Zo1d2EqX45U",
+  "part": 33,
+  "difficulty": "Easy",
+  "pattern": "Math (Gauss Sum)",
+  "quickSummary": "Compute the expected sum n*(n+1)//2 for [0..n] and subtract sum(nums) to find the single missing number in O(1) space.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an array `nums` containing `n` distinct integers taken from the range `[0, n]`, return the only number in `[0, n]` missing from `nums`.\nExample: `nums = [3, 0, 1]` -> `2` (since `n = 3`, range is `[0, 3]`, and `2` is absent).\nConstraints: `1 <= nums.length <= 10^4`, `0 <= nums[i] <= n`, all numbers in `nums` are unique.",
+  "approaches": [
+    {
+      "label": "Optimal — Gauss Sum Formula",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "The sum of all integers from `0` to `n` is `n * (n + 1) // 2`. Subtracting the actual `sum(nums)` cancels every present number and leaves only the missing number.",
+      "code": "class Solution:\n    def missingNumber(self, nums: list[int]) -> int:\n        n = len(nums)\n        # Expected sum of 0..n using Gauss's arithmetic series formula\n        expected_total = (n * (n + 1)) // 2\n        return expected_total - sum(nums)\n"
+    },
+    {
+      "label": "Better — Frequency Hash Map",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Pre-populate a dictionary with keys `0..n` initialized to `0`, mark every element seen in `nums`, and return the sole key whose count stays `0`.",
+      "code": "class Solution:\n    def missingNumber(self, nums: list[int]) -> int:\n        freq = {i: 0 for i in range(len(nums) + 1)}\n        for num in nums:\n            freq[num] += 1\n        for k, v in freq.items():\n            if v == 0:\n                return k\n        return -1\n"
+    },
+    {
+      "label": "Brute Force — Sequential Membership Check",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Test every candidate integer `i` from `0` to `n` inclusive and check whether `i not in nums`; each list membership scan takes `O(n)` time.",
+      "code": "class Solution:\n    def missingNumber(self, nums: list[int]) -> int:\n        for i in range(len(nums) + 1):\n            # Linear scan in list makes each check O(n)\n            if i not in nums:\n                return i\n        return -1\n"
+    }
+  ],
+  "keyTakeaways": [
+    "An array of length `n` holding unique values from `[0, n]` (which has `n + 1` numbers) always misses exactly one value.",
+    "Gauss sum `n * (n + 1) // 2 - sum(nums)` solves it in O(n) time and O(1) space.",
+    "`i not in nums` on a Python `list` is O(n) per check, causing the brute-force loop to degrade to O(n^2).",
+    "In fixed-width integer languages (C++/Java), XORing all indices `0..n` with all `nums[i]` avoids potential `n * (n + 1)` overflow."
+  ],
+  "dryRun": "nums = [9, 6, 4, 2, 3, 5, 7, 0, 1] -> n = 9 -> expected_total = 9 * 10 // 2 = 45 -> sum(nums) = 37 -> return 45 - 37 = 8.",
+  "edgeCases": [
+    "Missing `0` (e.g., `nums = [1, 2, 3]`): `n = 3`, `6 - 6 = 0`.",
+    "Missing `n` (e.g., `nums = [0, 1]`): `n = 2`, `3 - 1 = 2`.",
+    "Single-element array (`nums = [1]` -> `0`, or `nums = [0]` -> `1`)."
+  ],
+  "pythonTips": [
+    "Use integer floor division `// 2` instead of `/ 2` so the result stays an `int` rather than a `float`.",
+    "Python integers have arbitrary precision, so `(n * (n + 1)) // 2` never overflows for large `n`."
+  ]
+}

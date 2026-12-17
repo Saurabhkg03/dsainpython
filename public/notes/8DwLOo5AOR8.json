@@ -1,0 +1,52 @@
+{
+  "id": "8DwLOo5AOR8",
+  "part": 45,
+  "difficulty": "Medium",
+  "pattern": "Sorting + Two Pointers",
+  "quickSummary": "Sort the array, fix two elements with duplicate skips, and squeeze two inner pointers to find unique quadruplets summing to target.",
+  "optimalTime": "O(n^3)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an integer array nums and an integer target, return all unique quadruplets [nums[a], nums[b], nums[c], nums[d]] with distinct indices summing to target.\nExample: nums = [1,0,-1,0,-2,2], target = 0 -> [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]].\nConstraints: 1 <= nums.length <= 200; -10^9 <= nums[i], target <= 10^9.",
+  "approaches": [
+    {
+      "label": "Optimal — Sorting + Two Pointers",
+      "isOptimal": true,
+      "timeComplexity": "O(n^3)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Extend 3Sum by sorting nums, fixing two outer indices i and j (each skipping duplicates), and using converging pointers k and l on the remaining suffix to hit target without extra hashing space.",
+      "code": "class Solution:\n    def fourSum(self, nums: list[int], target: int) -> list[list[int]]:\n        n = len(nums)\n        if n < 4:\n            return []\n\n        ans = []\n        nums.sort()\n\n        for i in range(n - 3):\n            if i > 0 and nums[i] == nums[i - 1]:  # Skip duplicate 1st element\n                continue\n            for j in range(i + 1, n - 2):\n                if j > i + 1 and nums[j] == nums[j - 1]:  # Skip duplicate 2nd element\n                    continue\n\n                k, l = j + 1, n - 1\n                while k < l:\n                    total = nums[i] + nums[j] + nums[k] + nums[l]\n                    if total == target:\n                        ans.append([nums[i], nums[j], nums[k], nums[l]])\n                        k += 1\n                        l -= 1\n                        while k < l and nums[k] == nums[k - 1]:\n                            k += 1\n                        while k < l and nums[l] == nums[l + 1]:\n                            l -= 1\n                    elif total < target:\n                        k += 1\n                    else:\n                        l -= 1\n\n        return ans\n"
+    },
+    {
+      "label": "Better — Hash Set Inside Two Loops",
+      "isOptimal": false,
+      "timeComplexity": "O(n^3)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Fix indices i and j, then scan k from j + 1 to n - 1 while maintaining a hash set of visited elements between j and k to look up the needed fourth value in O(1).",
+      "code": "class Solution:\n    def fourSum(self, nums: list[int], target: int) -> list[list[int]]:\n        n = len(nums)\n        if n < 4:\n            return []\n\n        unique_quads = set()\n        for i in range(n):\n            for j in range(i + 1, n):\n                seen = set()\n                for k in range(j + 1, n):\n                    fourth = target - (nums[i] + nums[j] + nums[k])\n                    if fourth in seen:\n                        quad = tuple(sorted((nums[i], nums[j], nums[k], fourth)))\n                        unique_quads.add(quad)\n                    seen.add(nums[k])\n\n        return [list(q) for q in unique_quads]\n"
+    },
+    {
+      "label": "Brute Force — Four Nested Loops",
+      "isOptimal": false,
+      "timeComplexity": "O(n^4)",
+      "spaceComplexity": "O(q)",
+      "intuition": "Test every distinct 4-index combination i < j < k < l, sort any quadruplet summing to target, and store it as a tuple in a set to eliminate duplicates.",
+      "code": "class Solution:\n    def fourSum(self, nums: list[int], target: int) -> list[list[int]]:\n        n = len(nums)\n        if n < 4:\n            return []\n\n        unique_quads = set()\n        for i in range(n):\n            for j in range(i + 1, n):\n                for k in range(j + 1, n):\n                    for l in range(k + 1, n):\n                        if nums[i] + nums[j] + nums[k] + nums[l] == target:\n                            quad = tuple(sorted((nums[i], nums[j], nums[k], nums[l])))\n                            unique_quads.add(quad)\n\n        return [list(q) for q in unique_quads]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "4Sum reduces to two fixed loops (i, j) around a 2-pointer scan (k, l), yielding O(n^3) time (the O(n log n) sort is negligible).",
+    "Skip duplicates on `j` only when `j > i + 1` (not `j > 0`), otherwise valid pairs where `nums[j] == nums[i]` like `[0,0,0,0]` get skipped.",
+    "Do NOT reuse the `nums[i] > 0` early-break from 3Sum here because `target` can be negative (e.g., `nums = [-5,-4,-3,-2], target = -11`).",
+    "Both Better and Optimal are O(n^3), but Optimal avoids per-pair hash set allocations and achieves O(1) auxiliary space."
+  ],
+  "dryRun": "Input: [1,0,-1,0,-2,2], target=0 -> sorted: [-2,-1,0,0,1,2]\n-> i=0 (-2), j=1 (-1): k=2 (0), l=5 (2) -> sum=-1 < 0 -> k=3 (0), l=5 (2) -> sum=-1 -> k=4 (1), l=5 (2) -> sum=0 -> record [-2,-1,1,2]\n-> i=0 (-2), j=2 (0): k=3 (0), l=5 (2) -> sum=0 -> record [-2,0,0,2]\n-> i=1 (-1), j=2 (0): k=3 (0), l=4 (1) -> sum=0 -> record [-1,0,0,1]\n-> Remaining pairs yield no new sums; Output: [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]",
+  "edgeCases": [
+    "Array length < 4 (constraints allow n >= 1) — guard with `if n < 4: return []`.",
+    "Negative target with negative numbers (e.g., target = -11) — never assume positive anchor means impossible sum.",
+    "All identical elements (e.g., [2,2,2,2,2], target = 8) — must return [[2,2,2,2]] exactly once."
+  ],
+  "pythonTips": [
+    "Python integers have arbitrary precision, so `nums[i] + nums[j] + nums[k] + nums[l]` never overflows even when values reach ±10^9 (unlike C++/Java 32-bit int).",
+    "For k-Sum generalizations, remember `j > i + 1` checks against the previous iteration of the inner loop, not the outer loop element at `i`."
+  ]
+}

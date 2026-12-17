@@ -1,0 +1,41 @@
+{
+  "id": "JBShufRNGzw",
+  "part": 226,
+  "difficulty": "Hard",
+  "pattern": "3D DP on Stocks (Capped at k Transactions)",
+  "quickSummary": "Generalize Stock III from limit=2 to limit=k transactions using a 2 x (k+1) rolling DP table (plus fast greedy shortcut if k >= n // 2).",
+  "optimalTime": "O(n * k)",
+  "optimalSpace": "O(k)",
+  "problemSummary": "Given integer `k` and array `prices`, return the maximum profit achievable with at most `k` buy-sell transactions.\nExample: k = 2, prices = [3, 2, 6, 5, 0, 3] -> 7 (2->6 + 0->3)\nConstraints: 1 <= k <= 100, 1 <= len(prices) <= 1000.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized 2 x (k+1) Rolling DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * k)",
+      "spaceComplexity": "O(k)",
+      "intuition": "Identical to Stock III except `cap` runs from `1` to `k`. Note: if `k >= len(prices) // 2`, you can buy/sell on every upward slope just like Stock II in O(n) time and O(1) space.",
+      "code": "from typing import List\n\nclass Solution:\n    def maxProfit(self, k: int, prices: List[int]) -> int:\n        n = len(prices)\n        if n <= 1 or k == 0:\n            return 0\n\n        # Shortcut: if k >= n // 2, unlimited transactions are possible (Stock II)\n        if k >= n // 2:\n            return sum(max(0, prices[i] - prices[i - 1]) for i in range(1, n))\n\n        ahead = [[0] * (k + 1) for _ in range(2)]\n\n        for price in reversed(prices):\n            curr = [[0] * (k + 1) for _ in range(2)]\n            for cap in range(1, k + 1):\n                curr[1][cap] = max(-price + ahead[0][cap], ahead[1][cap])\n                curr[0][cap] = max(price + ahead[1][cap - 1], ahead[0][cap])\n            ahead = curr\n\n        return ahead[1][k]\n"
+    },
+    {
+      "label": "Tabulation — Full 3D DP Table",
+      "isOptimal": false,
+      "timeComplexity": "O(n * k)",
+      "spaceComplexity": "O(n * k)",
+      "intuition": "Store `dp[i][can_buy][cap]` for all days `0..n` and capacities `0..k`.",
+      "code": "from typing import List\n\nclass Solution:\n    def maxProfit(self, k: int, prices: List[int]) -> int:\n        n = len(prices)\n        dp = [[[0] * (k + 1) for _ in range(2)] for _ in range(n + 1)]\n\n        for i in range(n - 1, -1, -1):\n            for cap in range(1, k + 1):\n                dp[i][1][cap] = max(-prices[i] + dp[i + 1][0][cap], dp[i + 1][1][cap])\n                dp[i][0][cap] = max(prices[i] + dp[i + 1][1][cap - 1], dp[i + 1][0][cap])\n\n        return dp[0][1][k]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Stock III (`k = 2`) and Stock IV (general `k`) share the exact same recurrence.",
+    "Adding `if k >= n // 2:` avoids O(n * k) work when `k` is huge compared to `n`.",
+    "All base cases (`i == n` and `cap == 0`) naturally equal `0`, so zero-initializing the array handles them cleanly."
+  ],
+  "dryRun": "k = 2, prices = [3, 2, 6, 5, 0, 3]\nBuy at 2, sell at 6 -> profit 4 (cap drops 2->1)\nBuy at 0, sell at 3 -> profit 3 (cap drops 1->0)\nTotal = 7",
+  "edgeCases": [
+    "`k == 0` or `len(prices) <= 1`: returns `0`.",
+    "`k > len(prices)`: handled safely in O(n) via the `k >= n // 2` check."
+  ],
+  "pythonTips": [
+    "An alternative 2D state `transaction_no` in `0..2*k` (even = buy, odd = sell) reduces 3D DP to 2D!"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "uLv4UGQi-1U",
+  "part": 147,
+  "difficulty": "Concept",
+  "pattern": "Binary Heap / Heapify",
+  "quickSummary": "Restore a single violated node in a binary heap via O(log n) heapify_down (sift down) or heapify_up (bubble up).",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a binary heap (0-indexed array) where one element at index ind was modified and violates the heap property, restore the heap invariant using heapify_down (sift down) or heapify_up (bubble up).\nExample: Max Heap [10, 7, 6, 4, 5], update index 0 to 1 -> [1, 7, 6, 4, 5] -> heapify_down(0) -> [7, 5, 6, 4, 1].\nConstraints: Only node ind may violate the heap invariant; all other subtrees are already valid heaps.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Max-Heap Heapify Down, Up & Update Key",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "If a Max-Heap key decreases, sift it down by repeatedly swapping with its larger child; if it increases, bubble it up by swapping with its parent. An iterative loop avoids recursion stack overhead.",
+      "code": "def heapify_down_max(arr: list[int], n: int, ind: int) -> None:\n    \"\"\"Push element at ind downward until max-heap property holds.\"\"\"\n    while True:\n        largest = ind\n        left = 2 * ind + 1\n        right = 2 * ind + 2\n\n        # Pick the largest among parent, left child, and right child\n        if left < n and arr[left] > arr[largest]:\n            largest = left\n        if right < n and arr[right] > arr[largest]:\n            largest = right\n\n        if largest == ind:\n            break  # Already larger than both children\n        arr[ind], arr[largest] = arr[largest], arr[ind]\n        ind = largest\n\n\ndef heapify_up_max(arr: list[int], ind: int) -> None:\n    \"\"\"Bubble element at ind upward while it is larger than its parent.\"\"\"\n    while ind > 0:\n        parent = (ind - 1) // 2\n        if arr[ind] > arr[parent]:\n            arr[ind], arr[parent] = arr[parent], arr[ind]\n            ind = parent\n        else:\n            break\n\n\ndef update_key_max(arr: list[int], ind: int, new_val: int) -> None:\n    \"\"\"Update value at ind and restore max-heap order in O(log n).\"\"\"\n    old_val = arr[ind]\n    arr[ind] = new_val\n    if new_val > old_val:\n        heapify_up_max(arr, ind)      # Increased -> may violate parent\n    elif new_val < old_val:\n        heapify_down_max(arr, len(arr), ind)  # Decreased -> may violate children\n"
+    },
+    {
+      "label": "Recursive Max-Heap Heapify (Video Walkthrough)",
+      "isOptimal": false,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(log n) recursion stack",
+      "intuition": "Direct recursive translation of the tree traversal: swap with the larger child (or larger parent) and recurse on that new index until the heap property holds.",
+      "code": "def heapify_down_recursive(arr: list[int], n: int, ind: int) -> None:\n    largest = ind\n    left = 2 * ind + 1\n    right = 2 * ind + 2\n\n    if left < n and arr[left] > arr[largest]:\n        largest = left\n    if right < n and arr[right] > arr[largest]:\n        largest = right\n\n    if largest != ind:\n        arr[ind], arr[largest] = arr[largest], arr[ind]\n        heapify_down_recursive(arr, n, largest)\n\n\ndef heapify_up_recursive(arr: list[int], ind: int) -> None:\n    if ind <= 0:\n        return\n    parent = (ind - 1) // 2\n    if arr[ind] > arr[parent]:\n        arr[ind], arr[parent] = arr[parent], arr[ind]\n        heapify_up_recursive(arr, parent)"
+    },
+    {
+      "label": "Min-Heap Heapify Down, Up & Update Key",
+      "isOptimal": false,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Min-Heap reverses every comparison: sift down toward the smaller child when a key increases, and bubble up toward the smaller parent when a key decreases.",
+      "code": "def heapify_down_min(arr: list[int], n: int, ind: int) -> None:\n    while True:\n        smallest = ind\n        left = 2 * ind + 1\n        right = 2 * ind + 2\n\n        if left < n and arr[left] < arr[smallest]:\n            smallest = left\n        if right < n and arr[right] < arr[smallest]:\n            smallest = right\n\n        if smallest == ind:\n            break\n        arr[ind], arr[smallest] = arr[smallest], arr[ind]\n        ind = smallest\n\n\ndef heapify_up_min(arr: list[int], ind: int) -> None:\n    while ind > 0:\n        parent = (ind - 1) // 2\n        if arr[ind] < arr[parent]:\n            arr[ind], arr[parent] = arr[parent], arr[ind]\n            ind = parent\n        else:\n            break\n\n\ndef update_key_min(arr: list[int], ind: int, new_val: int) -> None:\n    old_val = arr[ind]\n    arr[ind] = new_val\n    if new_val < old_val:\n        heapify_up_min(arr, ind)\n    elif new_val > old_val:\n        heapify_down_min(arr, len(arr), ind)"
+    }
+  ],
+  "keyTakeaways": [
+    "heapify_down restores a Max Heap when a node becomes smaller than its children by swapping down with the larger child.",
+    "heapify_up restores a Max Heap when a node becomes larger than its parent by swapping up toward index 0.",
+    "When bubbling up in heapify_up, the sibling subtree never needs inspection because the displaced parent was already larger than that sibling.",
+    "Worst-case path length is the tree height log2(n), giving O(log n) time and O(1) space iteratively (vs O(log n) stack space recursively)."
+  ],
+  "dryRun": "1) Max-Heap heapify_down on arr = [1, 7, 6, 4, 5], ind = 0:\n   ind=0 (1): left=1 (7), right=2 (6) -> largest=1 (7) -> swap(0, 1) -> [7, 1, 6, 4, 5]\n   ind=1 (1): left=3 (4), right=4 (5) -> largest=4 (5) -> swap(1, 4) -> [7, 5, 6, 4, 1]\n   ind=4 (1): left=9 >= 5 -> stop -> [7, 5, 6, 4, 1]\n2) Max-Heap heapify_up on arr = [10, 7, 6, 4, 5, 2, 1, 15], ind = 7:\n   parent=(7-1)//2=3 (4) < 15 -> swap(7, 3)\n   parent=(3-1)//2=1 (7) < 15 -> swap(3, 1)\n   parent=(1-1)//2=0 (10) < 15 -> swap(1, 0)\n   ind=0 -> stop -> 15 is now at root",
+  "edgeCases": [
+    "ind == 0 has no parent: always guard heapify_up with ind > 0.",
+    "A node with only a left child (2*ind + 1 < n and 2*ind + 2 == n): check bounds independently for left and right.",
+    "Updating arr[ind] to the same value or one that already satisfies parent/child bounds terminates in O(1)."
+  ],
+  "pythonTips": [
+    "Pass n explicitly to heapify_down(arr, n, ind) so the same function works when Heap Sort shrinks the active heap prefix.",
+    "Use Python's tuple swap arr[i], arr[j] = arr[j], arr[i] instead of a temporary variable."
+  ]
+}

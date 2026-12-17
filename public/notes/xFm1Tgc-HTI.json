@@ -1,0 +1,44 @@
+{
+  "id": "xFm1Tgc-HTI",
+  "part": 38,
+  "difficulty": "Medium",
+  "pattern": "Two Pointers / Parity Placement",
+  "quickSummary": "Place positives at even indices (0, 2, 4...) and negatives at odd indices (1, 3, 5...) in a result array in one pass.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an even-length array `nums` with equal counts of positive and negative integers, return an array alternating positive then negative while preserving relative order for each sign.\nExample: `nums = [3, 1, -2, -5, 2, -4]` -> `[3, -2, 1, -5, 2, -4]`.\nConstraints: `2 <= len(nums) <= 2 * 10^5`, `len(nums)` is even, `1 <= |nums[i]| <= 10^5`.",
+  "approaches": [
+    {
+      "label": "Optimal — Two Index Pointers (Single Pass)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Create a result array `ans` of size `n` with `pos_idx = 0` and `neg_idx = 1`. Scan `nums` once and write each number straight to its next even or odd slot, incrementing that pointer by `2`.",
+      "code": "class Solution:\n    def rearrangeArray(self, nums: list[int]) -> list[int]:\n        n = len(nums)\n        ans = [0] * n\n        pos_idx, neg_idx = 0, 1\n\n        for num in nums:\n            if num > 0:\n                ans[pos_idx] = num\n                pos_idx += 2  # next even slot\n            else:\n                ans[neg_idx] = num\n                neg_idx += 2  # next odd slot\n\n        return ans"
+    },
+    {
+      "label": "Brute Force — Separate Pos & Neg Lists",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Collect positive and negative integers into two separate lists `pos` and `neg` while preserving order, then place `pos[i]` at `2 * i` and `neg[i]` at `2 * i + 1`.",
+      "code": "class Solution:\n    def rearrangeArray(self, nums: list[int]) -> list[int]:\n        pos, neg = [], []\n        for num in nums:\n            if num > 0:\n                pos.append(num)\n            else:\n                neg.append(num)\n\n        ans = [0] * len(nums)\n        for i in range(len(pos)):\n            ans[2 * i] = pos[i]\n            ans[2 * i + 1] = neg[i]\n\n        return ans"
+    }
+  ],
+  "keyTakeaways": [
+    "Equal numbers of positives and negatives guarantee `pos_idx` and `neg_idx` never exceed `n - 1`.",
+    "Scanning left-to-right and advancing each pointer by `2` naturally preserves original relative order.",
+    "Single-pass direct placement cuts passes from two to one and avoids allocating two intermediate lists.",
+    "In interviews, clarify whether the returned `ans` list counts as `O(n)` auxiliary space."
+  ],
+  "dryRun": "nums = [3, 1, -2, -5, 2, -4]\ninit: ans = [0, 0, 0, 0, 0, 0], pos_idx = 0, neg_idx = 1\nnum=3  -> ans[0]=3, pos_idx=2\nnum=1  -> ans[2]=1, pos_idx=4\nnum=-2 -> ans[1]=-2, neg_idx=3\nnum=-5 -> ans[3]=-5, neg_idx=5\nnum=2  -> ans[4]=2, pos_idx=6\nnum=-4 -> ans[5]=-4, neg_idx=7\nreturn [3, -2, 1, -5, 2, -4]",
+  "edgeCases": [
+    "Minimum valid input `[-1, 1]` -> returns `[1, -1]`.",
+    "All positives before all negatives `[5, 10, -3, -1]` -> returns `[5, -3, 10, -1]`.",
+    "Variant with unequal positive/negative counts -> fall back to separating `pos` and `neg` lists, interleaving up to `min(len(pos), len(neg))`, then appending the remaining elements."
+  ],
+  "pythonTips": [
+    "Pre-allocating `ans = [0] * n` lets you write directly by index without repeated `.append()` resizing.",
+    "Return a new `ans` list instead of mutating `nums` in-place unless the caller explicitly asks for in-place modification."
+  ]
+}

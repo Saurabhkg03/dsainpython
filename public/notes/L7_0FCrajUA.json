@@ -1,0 +1,43 @@
+{
+  "id": "L7_0FCrajUA",
+  "part": 77,
+  "difficulty": "Medium",
+  "pattern": "Linked List Fast & Slow Pointers",
+  "quickSummary": "Advance a fast pointer n steps ahead of slow, then move both together until fast reaches the tail so slow lands just before the target node.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the head of a linked list and an integer n, remove the nth node from the end of the list in one pass and return its head.\nExample: head = [1, 2, 3, 4, 5], n = 2 -> [1, 2, 3, 5]\nConstraints: 1 <= sz <= 30, 1 <= n <= sz.",
+  "approaches": [
+    {
+      "label": "Optimal — One-Pass Fast & Slow Pointers",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "If `fast` starts `n` steps ahead of `slow`, then when `fast` hits the last node (`fast.next is None`), `slow` is at position `length - n` — right before the node to delete. If `fast` becomes `None` after the initial `n` steps, the head itself is the nth node from the end.",
+      "code": "from typing import Optional\n\nclass Solution:\n    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:\n        fast = head\n        slow = head\n\n        # Move fast pointer n steps ahead to create a fixed gap of size n\n        for _ in range(n):\n            fast = fast.next\n\n        # If fast reached None, n equals the list length -> delete the head node\n        if fast is None:\n            return head.next\n\n        # Move both pointers together until fast reaches the very last node\n        while fast.next is not None:\n            fast = fast.next\n            slow = slow.next\n\n        # slow now points to the node right before the target; bypass target\n        slow.next = slow.next.next\n        return head\n"
+    },
+    {
+      "label": "Brute Force — Two-Pass Length Calculation",
+      "isOptimal": false,
+      "timeComplexity": "O(2n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "First traverse the list to count total length `L`. Then walk `L - n` steps from head to land on the node preceding the target and bypass `curr.next`.",
+      "code": "from typing import Optional\n\nclass Solution:\n    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:\n        if head is None:\n            return None\n\n        # Pass 1: count total number of nodes\n        length = 0\n        curr = head\n        while curr is not None:\n            length += 1\n            curr = curr.next\n\n        # If removing the first node (nth from end == length)\n        if length == n:\n            return head.next\n\n        # Pass 2: stop at the (length - n)-th node (1-based) right before target\n        steps_to_predecessor = length - n - 1\n        curr = head\n        for _ in range(steps_to_predecessor):\n            curr = curr.next\n\n        curr.next = curr.next.next\n        return head\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Maintaining a fixed gap of `n` nodes between `fast` and `slow` lets us find the predecessor in a single pass.",
+    "Always check `if fast is None: return head.next` right after advancing `fast` by `n` steps — that cleanly handles deleting the head.",
+    "Stop the second loop on `fast.next is not None` (not `fast is not None`) so `slow` stops BEFORE the deleted node rather than ON it."
+  ],
+  "dryRun": "head = [1, 2, 3, 4, 5], n = 2\nMove fast 2 steps: fast = 3, slow = 1\nBoth advance while fast.next != None:\n  fast=4, slow=2 -> fast=5, slow=3 (fast.next is None, stop)\nslow.next = slow.next.next (3.next = 5, skipping 4)\nResult: [1, 2, 3, 5]",
+  "edgeCases": [
+    "Single-node list (`[1], n = 1`): `fast` becomes `None`, returns `head.next` which is `None` (`[]`).",
+    "Deleting the head (`[1, 2], n = 2`): `fast` becomes `None`, returns node `2`.",
+    "Deleting the tail (`[1, 2], n = 1`): `fast` starts at `2`, `fast.next` is `None`, loop skips, `1.next = None`."
+  ],
+  "pythonTips": [
+    "Using a `dummy = ListNode(0, head)` node is an alternative trick that removes the `if fast is None` special case.",
+    "In Python, skipped nodes are automatically garbage collected once no references point to them."
+  ]
+}

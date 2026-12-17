@@ -1,0 +1,33 @@
+{
+  "id": "s57L65SYkHc",
+  "part": 213,
+  "difficulty": "Medium",
+  "pattern": "Subset Sum DP Reduction",
+  "quickSummary": "If total sum is odd, return False; otherwise check if a subset sums to total // 2 using 1D boolean DP.",
+  "optimalTime": "O(n * (sum / 2))",
+  "optimalSpace": "O(sum / 2)",
+  "problemSummary": "Given an integer array `nums`, return True if you can partition it into two subsets with equal sums, else False.\nExample: nums = [1, 5, 11, 5] -> True ([1, 5, 5] and [11])\nConstraints: 1 <= len(nums) <= 200, 1 <= nums[i] <= 100.",
+  "approaches": [
+    {
+      "label": "Optimal — Subset Sum(total // 2) with 1D Rolling DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * k)",
+      "spaceComplexity": "O(k)",
+      "intuition": "If two subsets have equal sum `k`, then `total = 2 * k`, which is impossible when `total` is odd. When `total` is even, finding ONE subset with sum `k = total // 2` guarantees the remaining elements also sum to `k`.",
+      "code": "from typing import List\n\nclass Solution:\n    def canPartition(self, nums: List[int]) -> bool:\n        total = sum(nums)\n        # Odd total can never be split into two equal integer subsets\n        if total % 2 == 1:\n            return False\n\n        target = total // 2\n        dp = [False] * (target + 1)\n        dp[0] = True\n\n        for num in nums:\n            # Iterate backwards so each number is used at most once\n            for t in range(target, num - 1, -1):\n                if dp[t - num]:\n                    dp[t] = True\n            if dp[target]:\n                return True  # Early exit once target is reachable\n\n        return dp[target]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Checking `if total % 2 == 1: return False` immediately eliminates half of impossible inputs in O(n).",
+    "Iterating `t` backwards (`range(target, num - 1, -1)`) uses a single 1D array without overwriting states needed for the same item.",
+    "Early exit `if dp[target]: return True` often finishes much faster in practice."
+  ],
+  "dryRun": "nums = [1, 5, 11, 5] -> total = 22 (even), target = 11\nInit: dp[0] = True\nnum=1: dp[1] = True\nnum=5: dp[6] = True, dp[5] = True\nnum=11: dp[11] = dp[11] or dp[0] = True -> Early return True!",
+  "edgeCases": [
+    "Single element (`[4]`): `total = 4`, `target = 2`, `num = 4 > target`, returns `False`.",
+    "Odd total (`[1, 2, 3, 5]`): `total = 11` -> returns `False` immediately."
+  ],
+  "pythonTips": [
+    "Backwards loop `for t in range(target, num - 1, -1)` avoids allocating `curr` on every iteration and automatically skips `num > t`."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "reJOd6ZjDn8",
+  "part": 94,
+  "difficulty": "Medium",
+  "pattern": "Recursion (Pick / Skip Running Sum)",
+  "quickSummary": "Compute all 2^n subset sums in O(2^n) time by passing a running sum down include/exclude recursion instead of slicing or summing lists at leaves.",
+  "optimalTime": "O(2^n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an integer array `arr`, return a list containing the sum of every possible subset (including 0 for the empty subset), in any order (or sorted).\nExample: Input: arr = [2, 3] -> Output: [0, 2, 3, 5]\nConstraints: 1 <= len(arr) <= 15, 0 <= arr[i] <= 10^4",
+  "approaches": [
+    {
+      "label": "Optimal — Recursion with Running Sum",
+      "isOptimal": true,
+      "timeComplexity": "O(2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Because only sums are needed (not the subsets themselves), pass `total` by value down two branches—add `arr[index]` or keep `total` unchanged—making every recursive node O(1) with zero list backtracking.",
+      "code": "class Solution:\n    def solve(self, arr: list[int], total: int, index: int, result: list[int]) -> None:\n        # Leaf reached: all elements decided\n        if index >= len(arr):\n            result.append(total)\n            return\n\n        # Choice 1: Include arr[index] in the running sum\n        self.solve(arr, total + arr[index], index + 1, result)\n\n        # Choice 2: Exclude arr[index] (keep total unchanged)\n        self.solve(arr, total, index + 1, result)\n\n    def subsetSums(self, arr: list[int]) -> list[int]:\n        result: list[int] = []\n        self.solve(arr, 0, 0, result)\n        result.sort()  # Optional if any order is accepted; keeps output deterministic\n        return result"
+    },
+    {
+      "label": "Brute Force — Explicit Subset List",
+      "isOptimal": false,
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Maintain the actual `subset` list using `append`/`pop` during pick/exclude recursion, and call `sum(subset)` at every leaf.",
+      "code": "class Solution:\n    def solve(self, arr: list[int], index: int, subset: list[int], result: list[int]) -> None:\n        if index >= len(arr):\n            result.append(sum(subset))  # O(n) leaf summation\n            return\n\n        # Choice 1: Include arr[index]\n        subset.append(arr[index])\n        self.solve(arr, index + 1, subset, result)\n        subset.pop()\n\n        # Choice 2: Exclude arr[index]\n        self.solve(arr, index + 1, subset, result)\n\n    def subsetSums(self, arr: list[int]) -> list[int]:\n        result: list[int] = []\n        self.solve(arr, 0, [], result)\n        result.sort()\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "Passing a running integer `total` eliminates `sum(subset)` at each of the `2^n` leaves, cutting work from `O(n * 2^n)` down to `O(2^n)` (or `O(n * 2^n)` only if sorting the `2^n` output).",
+    "Integers in Python are immutable, so passing `total + arr[index]` creates a new value for the child call without needing explicit undo/backtracking in the parent.",
+    "Always expect exactly `2^n` entries in the output (including `0` for the empty subset, and duplicate sums when elements repeat or equal subsets share sums).",
+    "Auxiliary recursion stack depth is `O(n)`, while the output list itself requires `O(2^n)` space."
+  ],
+  "dryRun": "arr=[2,3] -> solve(total=0, idx=0) -> Include 2: (2, idx=1) -> Include 3: (5, idx=2) -> append 5; Exclude 3: (2, idx=2) -> append 2 -> Back to (0, idx=0) -> Exclude 2: (0, idx=1) -> Include 3: (3, idx=2) -> append 3; Exclude 3: (0, idx=2) -> append 0 -> sort -> [0, 2, 3, 5]",
+  "edgeCases": [
+    "Array contains zeros (e.g., [0, 1]): empty subset and `{0}` both produce sum `0`, so `0` must appear twice: `[0, 0, 1, 1]`.",
+    "Duplicate values (e.g., [1, 2, 1]): every index choice is distinct, so all `2^3 = 8` subset sums are returned, including duplicates.",
+    "Single element `[5]`: returns `[0, 5]` (empty subset + single element)."
+  ],
+  "pythonTips": [
+    "Because Python `int` is immutable, `total + arr[index]` does not mutate `total` in the caller frame—unlike a `list`, you don't need a subtract/undo step.",
+    "If the judge accepts any order (GFG returns any order), omitting `result.sort()` avoids the `O(2^n log(2^n)) = O(n * 2^n)` sort cost and keeps total runtime strictly `O(2^n)`.",
+    "An iterative alternative `[s + x for x in arr ...]` doubles a list `result = [0]` with `result += [s + x for s in result]` per element, also running in `O(2^n)` time without recursion."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "YS4FmJBHHDI",
+  "part": 154,
+  "difficulty": "Easy",
+  "pattern": "Graph Representation",
+  "quickSummary": "Store sparse graphs in an O(V + E) adjacency list `[[] for _ in range(V)]` instead of an O(V^2) matrix; append both directions for undirected edges.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given `V` vertices (0-indexed) and an edge list `edges`, construct and return the undirected adjacency list where `adj[u]` lists all neighbors of `u`.\nExample: `V = 4, edges = [[0,3], [0,2], [2,1]]` -> `[[3, 2], [2], [0, 1], [0]]`.\nConstraints: `1 <= V, E <= 10^5` (an `O(V^2)` adjacency matrix exceeds memory limits for large `V`).",
+  "approaches": [
+    {
+      "label": "Optimal — Adjacency List (List of Lists)",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Allocate V independent empty lists and append both endpoints (adj[u].append(v) and adj[v].append(u)) for every undirected edge. Total stored entries equal 2 * E, keeping space linear in V + E.",
+      "code": "class Solution:\n    def printGraph(self, V: int, edges: list[list[int]]) -> list[list[int]]:\n        # Must use list comprehension so each vertex gets its own list object\n        adj = [[] for _ in range(V)]\n        for u, v in edges:\n            adj[u].append(v)\n            adj[v].append(u)  # Omit this line for a directed graph\n        return adj\n\n\nif __name__ == \"__main__\":\n    sol = Solution()\n    print(sol.printGraph(4, [[0, 3], [0, 2], [2, 1]]))  # [[3, 2], [2], [0, 1], [0]]"
+    },
+    {
+      "label": "Alternative — Adjacency Dictionary (1-Based / Weighted Support)",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Use a dictionary mapping each node ID (1..V or arbitrary labels) to its list of neighbors or (neighbor, weight) pairs, matching the dictionary representation shown for 1-based graphs.",
+      "code": "def build_adj_dict(n: int, edges: list[tuple[int, int]], one_based: bool = True) -> dict[int, list[int]]:\n    start = 1 if one_based else 0\n    end = n + 1 if one_based else n\n    adj = {i: [] for i in range(start, end)}\n    for u, v in edges:\n        adj[u].append(v)\n        adj[v].append(u)\n    return adj\n\n\ndef build_weighted_adj_list(n: int, weighted_edges: list[tuple[int, int, int]]) -> list[list[tuple[int, int]]]:\n    adj = [[] for _ in range(n + 1)]  # 1-based indexed\n    for u, v, w in weighted_edges:\n        adj[u].append((v, w))\n        adj[v].append((u, w))\n    return adj\n\n\nif __name__ == \"__main__\":\n    print(build_adj_dict(5, [(1, 2), (2, 4), (3, 4), (1, 3), (3, 5), (5, 4)]))\n    print(build_weighted_adj_list(4, [(1, 2, 3), (2, 4, 8)]))"
+    },
+    {
+      "label": "Alternative — Adjacency Matrix (2D Grid)",
+      "isOptimal": false,
+      "timeComplexity": "O(V^2 + E)",
+      "spaceComplexity": "O(V^2)",
+      "intuition": "Allocate a V x V zero matrix and set matrix[u][v] = matrix[v][u] = 1 (or edge weight). Offers O(1) edge-existence lookup at the cost of O(V^2) memory.",
+      "code": "def build_adj_matrix(V: int, edges: list[list[int]]) -> list[list[int]]:\n    matrix = [[0] * V for _ in range(V)]\n    for u, v in edges:\n        matrix[u][v] = 1\n        matrix[v][u] = 1  # Remove for directed; store weight instead of 1 if weighted\n    return matrix\n\n\nif __name__ == \"__main__\":\n    for row in build_adj_matrix(4, [[0, 3], [0, 2], [2, 1]]):\n        print(row)"
+    }
+  ],
+  "keyTakeaways": [
+    "Adjacency List takes O(V + E) space (specifically V buckets + 2E entries for undirected graphs) and is the default choice for sparse graphs.",
+    "Adjacency Matrix takes O(V^2) space regardless of edge count; only use it when V is small (<= 1000) or O(1) edge queries are critical.",
+    "For 1-based graphs (nodes 1..n), allocate size n + 1 for lists/matrices or use a dict keyed from 1 to n.",
+    "For weighted graphs, store (neighbor, weight) tuples in adjacency lists or store the weight directly in matrix[u][v]."
+  ],
+  "dryRun": "V = 4, edges = [[0, 3], [0, 2], [2, 1]]\nInit: adj = [[], [], [], []]\n[0, 3] -> adj[0].append(3), adj[3].append(0) -> [[3], [], [], [0]]\n[0, 2] -> adj[0].append(2), adj[2].append(0) -> [[3, 2], [], [0], [0]]\n[2, 1] -> adj[2].append(1), adj[1].append(2) -> [[3, 2], [2], [0, 1], [0]]",
+  "edgeCases": [
+    "Isolated vertices with degree 0: pre-creating all V lists guarantees isolated nodes remain present as [].",
+    "1-based vs 0-based input: accessing adj[n] on a size-n list raises IndexError if 1-based indexing wasn't accounted for.",
+    "Empty edge list (edges = []): returns V empty lists [[], ..., []]."
+  ],
+  "pythonTips": [
+    "Never initialize an adjacency list with `[[]] * V` — all elements reference the exact same list object! Always use `[[] for _ in range(V)]`.",
+    "Similarly, build a 2D matrix with `[[0] * V for _ in range(V)]`, never `[[0] * V] * V`."
+  ]
+}

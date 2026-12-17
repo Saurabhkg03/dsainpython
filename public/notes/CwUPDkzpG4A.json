@@ -1,0 +1,53 @@
+{
+  "id": "CwUPDkzpG4A",
+  "part": 88,
+  "difficulty": "Medium",
+  "pattern": "DP / Backtracking (Subset Sum)",
+  "quickSummary": "Check if any subsequence sums to K: use 1D DP in O(N * K) time and O(K) space, or backtracking with immediate True short-circuit.",
+  "optimalTime": "O(n * K)",
+  "optimalSpace": "O(K)",
+  "problemSummary": "Given an array `arr` of size `N` and target sum `K`, return `True` if any subsequence sums to `K`, otherwise `False`.\nExample: Input: `arr = [10, 1, 2, 7, 6, 1, 5], K = 8` -> Output: `True` (e.g. `[2, 6]` or `[1, 7]`).\nConstraints: `1 <= N <= 2000`, `1 <= arr[i] <= 1000`, `1 <= K <= 2000`.",
+  "approaches": [
+    {
+      "label": "Optimal — 1D DP (Space-Optimized Subset Sum)",
+      "isOptimal": true,
+      "timeComplexity": "O(n * K)",
+      "spaceComplexity": "O(K)",
+      "intuition": "Maintain a boolean array `dp[s]` indicating whether sum `s` is achievable so far. Iterate sums backwards from `K` down to `num` for each element so each element is used at most once, returning `True` as soon as `dp[K]` becomes `True`.",
+      "code": "class Solution:\n    def checkSubsequenceSum(self, N: int, arr: list[int], K: int) -> bool:\n        dp = [False] * (K + 1)\n        dp[0] = True\n\n        for num in arr:\n            if num > K:\n                continue\n            # Traverse backwards so each element is counted at most once (0/1 choice)\n            for s in range(K, num - 1, -1):\n                if dp[s - num]:\n                    dp[s] = True\n            if dp[K]:\n                return True\n\n        return dp[K]\n"
+    },
+    {
+      "label": "Better — Memoization (Top-Down DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(n * K)",
+      "spaceComplexity": "O(n * K)",
+      "intuition": "Cache `(index, total)` pairs in the pick/not-pick recursion so overlapping subproblems with the same index and running sum are solved at most once.",
+      "code": "from functools import lru_cache\nimport sys\n\nsys.setrecursionlimit(10000)\n\n\nclass Solution:\n    def checkSubsequenceSum(self, N: int, arr: list[int], K: int) -> bool:\n        @lru_cache(maxsize=None)\n        def solve(index: int, total: int) -> bool:\n            if total == K:\n                return True\n            if total > K or index == N:\n                return False\n            return solve(index + 1, total + arr[index]) or solve(index + 1, total)\n\n        return solve(0, 0)\n"
+    },
+    {
+      "label": "Recursion / Backtracking with Early Exit (Taught in Video)",
+      "isOptimal": false,
+      "timeComplexity": "O(2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Try picking `arr[index]` first; if that branch returns `True`, immediately propagate `True` without exploring the not-pick branch. Since only existence is needed, no `subset` list has to be maintained.",
+      "code": "class Solution:\n    def checkSubsequenceSum(self, N: int, arr: list[int], K: int) -> bool:\n        def backtrack(index: int, total: int) -> bool:\n            if total == K:\n                return True\n            if total > K or index >= N:\n                return False\n\n            # Short-circuit: if pick succeeds, skip the not-pick branch\n            if backtrack(index + 1, total + arr[index]):\n                return True\n\n            return backtrack(index + 1, total)\n\n        return backtrack(0, 0)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "To check existence only, return a boolean and short-circuit (`if pick: return True`) instead of exploring the entire 2^n tree.",
+    "You can drop the `subset` list completely when only `True/False` is required—only track `(index, total)`.",
+    "Pure O(2^n) backtracking TLEs when `N <= 2000`; adding DP/memoization brings time down to O(N * K) and 1D DP cuts space to O(K).",
+    "In 1D subset-sum DP, looping `s` downwards (`K` down to `num`) prevents reusing the same element multiple times."
+  ],
+  "dryRun": "1D DP on arr = [2, 3, 7], K = 5:\nInit: dp = [T, F, F, F, F, F]\nnum = 2: s=5..2 -> dp[2] = dp[0] = T -> dp = [T, F, T, F, F, F]\nnum = 3: s=5 -> dp[5] = dp[2] = T -> dp[5] is True -> early return True!",
+  "edgeCases": [
+    "Target unreachable (e.g., `arr = [2, 3, 5], K = 100`) -> worst case explores full state space and returns `False`.",
+    "Single element `arr = [8], K = 8` -> `dp[8]` becomes `True` on the first iteration.",
+    "Elements larger than `K` (e.g., `arr = [50, 2], K = 2`) -> skipped cleanly with `if num > K: continue`."
+  ],
+  "pythonTips": [
+    "For `N = 2000` in top-down memoized recursion, raise Python's default recursion limit (`1000`) via `sys.setrecursionlimit(10000)` to avoid `RecursionError`.",
+    "Python's `or` operator short-circuits automatically: `solve(index + 1, total + arr[index]) or solve(index + 1, total)` skips the second call if the first returns `True`.",
+    "1D `dp` with backward iteration `range(K, num - 1, -1)` avoids `RecursionError` and uses O(K) memory."
+  ]
+}

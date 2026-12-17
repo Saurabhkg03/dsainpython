@@ -1,0 +1,43 @@
+{
+  "id": "KRMSZ8-vQcE",
+  "part": 132,
+  "difficulty": "Medium",
+  "pattern": "BFS + Horizontal Distance",
+  "quickSummary": "Run level-order BFS with horizontal distance (HD) and overwrite hd_map[hd] at every visit so the deepest, rightmost node remains.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a binary tree, return its bottom view from leftmost to rightmost horizontal distance.\nIf multiple bottom-most nodes share the same HD, the node encountered later in level-order traversal (rightmost at that depth) wins.\nExample: root = [1, 2, 3, 4, 5, null, 6] -> [4, 2, 5, 3, 6].\nConstraints: 1 <= N <= 10^5, 0 <= node.data <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — BFS Overwrite + Min/Max HD Bounds",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Unlike Top View where we keep the first node at each HD, Bottom View keeps the last node seen in level-order BFS by unconditionally overwriting hd_map[hd]. Tracking min_hd and max_hd lets us assemble the result in O(n) without sorting.",
+      "code": "from collections import deque\n\n\n# class Node:\n#     def __init__(self, val):\n#         self.data = val\n#         self.left = None\n#         self.right = None\nclass Solution:\n    def bottomView(self, root):\n        if not root:\n            return []\n\n        hd_map = {}\n        min_hd = max_hd = 0\n        q = deque([(root, 0)])  # (node, horizontal_distance)\n\n        while q:\n            node, hd = q.popleft()\n\n            # Unconditionally overwrite so deeper/later BFS nodes win\n            hd_map[hd] = node.data\n            min_hd = min(min_hd, hd)\n            max_hd = max(max_hd, hd)\n\n            if node.left:\n                q.append((node.left, hd - 1))\n            if node.right:\n                q.append((node.right, hd + 1))\n\n        return [hd_map[hd] for hd in range(min_hd, max_hd + 1)]"
+    },
+    {
+      "label": "Video Approach — BFS Overwrite + Sorted HD Keys",
+      "isOptimal": false,
+      "timeComplexity": "O(n log k)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Same BFS traversal as Top View with the `if hd not in hd_map:` guard removed, then sorting the k unique HD keys left-to-right.",
+      "code": "from collections import deque\n\n\n# class Node:\n#     def __init__(self, val):\n#         self.data = val\n#         self.left = None\n#         self.right = None\nclass Solution:\n    def bottomView(self, root):\n        if not root:\n            return []\n\n        hd_map = {}\n        q = deque([(root, 0)])\n\n        while q:\n            node, hd = q.popleft()\n\n            # Always update so the last node in level order stays\n            hd_map[hd] = node.data\n\n            if node.left:\n                q.append((node.left, hd - 1))\n            if node.right:\n                q.append((node.right, hd + 1))\n\n        return [hd_map[key] for key in sorted(hd_map.keys())]"
+    }
+  ],
+  "keyTakeaways": [
+    "Top View vs Bottom View is a single-line difference: Top View inserts only if `hd not in hd_map`; Bottom View always overwrites `hd_map[hd]`.",
+    "Because BFS visits left-to-right within each level, a tie at the same HD and depth is automatically broken in favor of the later (right-side) node.",
+    "Using min_hd and max_hd turns key extraction from O(k log k) sorting into O(k) linear lookup."
+  ],
+  "dryRun": "Tree: 20 -> (8, 22); 8 -> (5, 3); 22 -> (None, 25); 3 -> (10, 14)\nPop (20, 0) -> hd_map = {0: 20}\nPop (8, -1) -> hd_map = {-1: 8, 0: 20}\nPop (22, 1) -> hd_map = {-1: 8, 0: 20, 1: 22}\nPop (5, -2) -> hd_map[-2] = 5\nPop (3, 0) -> overwrite hd_map[0] = 3\nPop (25, 2) -> hd_map[2] = 25\nPop (10, -1) -> overwrite hd_map[-1] = 10\nPop (14, 1) -> overwrite hd_map[1] = 14\nRange -2..2 -> [5, 10, 3, 14, 25]",
+  "edgeCases": [
+    "Empty tree (root is None) -> return [].",
+    "Two nodes at the exact same depth and HD (e.g., left-child's right child and right-child's left child) -> the latter in BFS order overwrites the former.",
+    "Skewed tree (all left or all right) -> every node has a distinct HD, so all nodes appear in the bottom view."
+  ],
+  "pythonTips": [
+    "In Python, `min_hd = min(min_hd, hd)` inside the loop is cheap and avoids `sorted(hd_map.keys())` afterward.",
+    "Queue tuples `(node, hd)` remain lightweight and avoid mutating tree nodes."
+  ]
+}

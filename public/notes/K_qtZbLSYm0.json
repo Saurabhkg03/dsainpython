@@ -1,0 +1,38 @@
+{
+  "id": "K_qtZbLSYm0",
+  "part": 116,
+  "difficulty": "Easy",
+  "pattern": "Greedy + Sorting",
+  "quickSummary": "Sort items by value-to-weight ratio descending, greedily take whole items while they fit, then take a fraction of the next item.",
+  "optimalTime": "O(n log n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given arrays `val[]` and `wt[]` for `n` items and a knapsack `capacity`, maximize total value placed in the knapsack.\nUnlike 0/1 Knapsack, you can break items and take fractions of them (return result as a float).\nExample: `val = [60, 100, 120]`, `wt = [10, 20, 30]`, `capacity = 50` -> `240.0` (take 10 + 20 + 2/3 of 30).\nConstraints: items have non-negative values and positive weights; `capacity >= 0`.",
+  "approaches": [
+    {
+      "label": "Optimal — Greedy (Sort by Value/Weight Ratio)",
+      "isOptimal": true,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Because items are divisible, every unit of capacity should go to the remaining item with the highest value per unit weight (`v / w`). Sorting by `v / w` descending and greedily filling capacity guarantees the maximum total value.",
+      "code": "class Solution:\n    def fractionalknapsack(self, val: list[int], wt: list[int], capacity: int) -> float:\n        items = []\n        total_value = 0.0\n\n        for v, w in zip(val, wt):\n            if w == 0:\n                # Zero-weight item consumes no capacity\n                total_value += v\n            else:\n                items.append((v / w, v, w))\n\n        # Greedily prioritize highest value per unit weight\n        items.sort(key=lambda x: x[0], reverse=True)\n\n        for ratio, v, w in items:\n            if capacity == 0:\n                break\n            if w <= capacity:\n                # Take the full item\n                capacity -= w\n                total_value += v\n            else:\n                # Take only the fraction that fills remaining capacity\n                total_value += ratio * capacity\n                capacity = 0\n                break\n\n        return round(total_value, 6)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always sort by value-to-weight ratio (`v / w`) descending—sorting by raw value or raw weight alone fails.",
+    "Greedy works here ONLY because items can be split; 0/1 Knapsack requires Dynamic Programming.",
+    "Once you take a fractional piece of an item, the knapsack is completely full, so `break` immediately.",
+    "Guard against `w == 0` before computing `v / w` to prevent `ZeroDivisionError`."
+  ],
+  "dryRun": "val=[60, 100, 120], wt=[10, 20, 30], capacity=50\n-> ratios: (6.0, 60, 10), (5.0, 100, 20), (4.0, 120, 30)\n-> item (6.0, 60, 10): 10 <= 50 -> take whole, total=60.0, capacity=40\n-> item (5.0, 100, 20): 20 <= 40 -> take whole, total=160.0, capacity=20\n-> item (4.0, 120, 30): 30 > 20 -> take fraction 20/30 -> total=160.0 + 4.0*20 = 240.0, break\n-> return 240.0",
+  "edgeCases": [
+    "`capacity == 0`: loop exits immediately and returns `0.0` (unless zero-weight positive-value items exist).",
+    "Total weight of all items <= `capacity`: all items fit completely without taking any fraction.",
+    "First item alone exceeds `capacity` (e.g. `val=[500], wt=[30], capacity=10`): take `10/30` fraction -> `166.666667`.",
+    "An item has `wt[i] == 0`: avoid `ZeroDivisionError` by adding its value directly."
+  ],
+  "pythonTips": [
+    "`zip(val, wt)` pairs values and weights cleanly without manual index bookkeeping.",
+    "Sorting tuples `(v / w, v, w)` with `key=lambda x: x[0]` avoids recomputing `v / w` on every comparison.",
+    "Use `round(total_value, 6)` (or float formatting) when exact 6-decimal output is expected."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "CLdBM8j_J3c",
+  "part": 139,
+  "difficulty": "Medium",
+  "pattern": "BST Insertion",
+  "quickSummary": "Traverse down the BST comparing val with each node and insert TreeNode(val) at the first matching None leaf slot.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the root of a BST and a value val guaranteed not to exist in the tree, insert val into the BST while preserving the BST property and return the root.\nExample: root = [4,2,7,1,3], val = 5 -> Output: [4,2,7,1,3,5]\nConstraints: 0 <= nodes <= 10^4; -10^8 <= Node.val, val <= 10^8; all values unique.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Leaf Insertion",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Among all valid BST shapes after insertion, attaching the new node at a leaf position requires zero restructuring of existing nodes. Walk left or right until hitting a None child pointer, attach TreeNode(val) there, and break.",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def insertIntoBST(self, root: TreeNode | None, val: int) -> TreeNode | None:\n        # Edge case: empty tree becomes a single-node BST\n        if root is None:\n            return TreeNode(val)\n\n        temp = root\n        while True:\n            if val < temp.val:\n                if temp.left is None:\n                    temp.left = TreeNode(val)\n                    break\n                temp = temp.left\n            else:\n                # Guaranteed val != temp.val since all values are unique\n                if temp.right is None:\n                    temp.right = TreeNode(val)\n                    break\n                temp = temp.right\n\n        return root\n"
+    },
+    {
+      "label": "Recursive — BST Insertion",
+      "isOptimal": false,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(h)",
+      "intuition": "Recursively assign root.left or root.right to the result of inserting val into that subtree, creating TreeNode(val) when reaching None.",
+      "code": "class Solution:\n    def insertIntoBST(self, root: TreeNode | None, val: int) -> TreeNode | None:\n        if root is None:\n            return TreeNode(val)\n        if val < root.val:\n            root.left = self.insertIntoBST(root.left, val)\n        else:\n            root.right = self.insertIntoBST(root.right, val)\n        return root\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Leaf insertion is the cleanest valid BST insertion strategy: existing node relationships stay completely intact.",
+    "Always handle root is None first by returning TreeNode(val) as the new root.",
+    "Since val is guaranteed unique, every comparison deterministically routes left (val < temp.val) or right (val > temp.val).",
+    "Iterative insertion matches recursive O(h) time while improving space complexity from O(h) to O(1)."
+  ],
+  "dryRun": "BST: 5 -> left 3 (children 2, 4), right 8; val = 6\nStep 1: temp = 5, 6 > 5 -> temp.right is 8 (not None) -> temp = 8\nStep 2: temp = 8, 6 < 8 -> temp.left is None -> attach temp.left = TreeNode(6) and break\nReturn root (5)",
+  "edgeCases": [
+    "Empty tree (root is None, 0 nodes): must return TreeNode(val) as the new root.",
+    "Inserting a new global minimum or maximum: walks down to the leftmost or rightmost leaf.",
+    "Unbalanced/skewed BST: height h equals n, giving O(n) worst-case time."
+  ],
+  "pythonTips": [
+    "Use `TreeNode(val)` (LeetCode's node class) rather than `Node(val)`.",
+    "Iterate with `temp = root` so the original `root` pointer remains intact for the final `return root`."
+  ]
+}

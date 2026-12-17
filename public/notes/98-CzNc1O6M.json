@@ -1,0 +1,45 @@
+{
+  "id": "98-CzNc1O6M",
+  "part": 92,
+  "difficulty": "Medium",
+  "pattern": "Backtracking (Pick / Skip with Reuse)",
+  "quickSummary": "Find all unique combinations summing to target with unlimited reuse by sorting candidates and backtracking at the same index with early break.",
+  "optimalTime": "O(N^(T/M))",
+  "optimalSpace": "O(T/M)",
+  "problemSummary": "Given distinct integers `candidates` and `target`, return all unique combinations where chosen numbers sum to `target`. Each number may be used unlimited times.\nExample: Input: candidates = [2,3,6,7], target = 7 -> Output: [[2,2,3], [7]]\nConstraints: 1 <= len(candidates) <= 30, 2 <= candidates[i] <= 40, 1 <= target <= 40",
+  "approaches": [
+    {
+      "label": "Optimal — Sorted Backtracking with Early Break",
+      "isOptimal": true,
+      "timeComplexity": "O(N^(T/M))",
+      "spaceComplexity": "O(T/M)",
+      "intuition": "Sort candidates, then loop from `start` onward so combinations stay non-decreasing (no order permutations); stay at index `i` on pick for reuse and break once `candidates[i] > remaining`.",
+      "code": "class Solution:\n    def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:\n        candidates.sort()\n        result: list[list[int]] = []\n        subset: list[int] = []\n\n        def backtrack(start: int, remaining: int) -> None:\n            if remaining == 0:\n                result.append(subset.copy())\n                return\n\n            for i in range(start, len(candidates)):\n                val = candidates[i]\n                # Sorted order guarantees all later candidates also exceed remaining\n                if val > remaining:\n                    break\n                subset.append(val)\n                backtrack(i, remaining - val)  # Stay at i to allow unlimited reuse\n                subset.pop()\n\n        backtrack(0, target)\n        return result"
+    },
+    {
+      "label": "Alternative — Pick / Skip Backtracking (Video Approach)",
+      "isOptimal": false,
+      "timeComplexity": "O(N^(T/M))",
+      "spaceComplexity": "O(T/M)",
+      "intuition": "At each index, either pick `candidates[index]` and stay at `index` (reuse allowed) or skip it and advance to `index + 1`, pruning whenever `total > target`.",
+      "code": "class Solution:\n    def solve(self, index: int, total: int, subset: list[int], nums: list[int], target: int, result: list[list[int]]) -> None:\n        if total == target:\n            result.append(subset.copy())\n            return\n        if total > target or index >= len(nums):\n            return\n\n        # Choice 1: Include nums[index] and stay at the same index\n        subset.append(nums[index])\n        self.solve(index, total + nums[index], subset, nums, target, result)\n        subset.pop()\n\n        # Choice 2: Skip nums[index] and move to index + 1\n        self.solve(index + 1, total, subset, nums, target, result)\n\n    def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:\n        result: list[list[int]] = []\n        self.solve(0, 0, [], candidates, target, result)\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "Staying at `index` (or `i`) when picking allows unlimited reuse; advancing to `index + 1` on skip prevents generating duplicate permutations like [2,3,2] vs [2,2,3].",
+    "Sorting `candidates` enables `if val > remaining: break`, pruning entire subtrees early without changing worst-case asymptotics.",
+    "Max recursion depth is `T / M` where `T = target` and `M = min(candidates)` because every positive candidate adds at least `M`.",
+    "Always append `subset.copy()` (or `list(subset)`) so later `.pop()` mutations do not wipe saved results."
+  ],
+  "dryRun": "candidates=[2,3,6,7], target=7 -> start=0, rem=7 -> pick 2: [2], rem=5 -> pick 2: [2,2], rem=3 -> pick 2: [2,2,2], rem=1 -> 2 > 1 break, pop -> pick 3: [2,2,3], rem=0 -> save [2,2,3] -> backtrack to [], rem=7 -> pick 3: [3], rem=4 -> pick 3: [3,3], rem=1 -> break -> pick 6: [6], rem=1 -> break -> pick 7: [7], rem=0 -> save [7] -> Result: [[2,2,3], [7]]",
+  "edgeCases": [
+    "No combination sums to target (e.g., candidates=[2], target=1): returns `[]`.",
+    "Single element larger than target (e.g., candidates=[10], target=5): immediately prunes and returns `[]`.",
+    "Repeated use of smallest candidate: e.g., candidates=[2,3,5], target=8 must include [2,2,2,2]."
+  ],
+  "pythonTips": [
+    "Always copy mutable lists (`subset.copy()` or `subset[:]`) before appending to `result`; appending `subset` directly stores a reference that ends up empty `[]`.",
+    "Pass `total + nums[index]` (or `remaining - val`) directly as a function argument instead of mutating and restoring a separate sum variable.",
+    "In the sorted loop approach, `break` stops the current loop cleanly, whereas `continue` would waste iterations checking even larger elements."
+  ]
+}

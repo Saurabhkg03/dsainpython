@@ -1,0 +1,43 @@
+{
+  "id": "kOiapvrtjo0",
+  "part": 58,
+  "difficulty": "Easy",
+  "pattern": "Greedy / Right-to-Left Scan",
+  "quickSummary": "An integer is odd iff its last digit is odd; scan right-to-left for the first odd digit and return the prefix ending there.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1) auxiliary (O(n) output slice)",
+  "problemSummary": "Given a numeric string num representing a large integer, return the largest-valued odd integer (as a string) that is a non-empty substring of num, or \"\" if none exists.\nExample: num = \"52\" -> \"5\"; num = \"4206\" -> \"\".\nConstraints: 1 <= len(num) <= 10^5, digits only, no leading zeros.",
+  "approaches": [
+    {
+      "label": "Optimal — Greedy Right-to-Left Scan",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1) auxiliary (O(n) for returned slice)",
+      "intuition": "Since num has no leading zeros, longer prefixes always represent larger integers. A number is odd iff its last digit is odd, so the rightmost odd digit gives the longest—and therefore largest—odd prefix.",
+      "code": "class Solution:\n    def largestOddNumber(self, num: str) -> str:\n        # Scan from the rightmost digit toward index 0\n        for i in range(len(num) - 1, -1, -1):\n            if int(num[i]) % 2 == 1:\n                # Prefix up to and including the rightmost odd digit\n                return num[: i + 1]\n        return \"\"\n"
+    },
+    {
+      "label": "Alternative — Pythonic rstrip()",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Stripping all trailing even digits ('0', '2', '4', '6', '8') from the right leaves a string whose last character is guaranteed to be the rightmost odd digit, or \"\" if none exist.",
+      "code": "class Solution:\n    def largestOddNumber(self, num: str) -> str:\n        # Remove all trailing even digits in one C-level pass\n        return num.rstrip(\"02468\")\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Parity depends solely on the last digit, so keeping the full prefix up to the rightmost odd digit maximizes length and value.",
+    "Do not convert the entire string to int()—constraints allow up to 10^5 digits, which exceeds Python's 4300-digit int conversion limit.",
+    "Check parity per character using int(num[i]) % 2 == 1 or num[i] in \"13579\"."
+  ],
+  "dryRun": "num = \"42056\"\ni=4 ('6'): even -> continue\ni=3 ('5'): odd -> return num[:4] = \"4205\"",
+  "edgeCases": [
+    "All even digits: num = \"4206\" -> returns \"\".",
+    "Already odd: num = \"35427\" -> returns \"35427\" immediately at i = len(num) - 1.",
+    "Only first digit is odd: num = \"52\" -> scans to i=0 and returns \"5\"."
+  ],
+  "pythonTips": [
+    "Python 3.11+ raises ValueError if int(s) exceeds 4,300 digits; always inspect individual digits num[i] instead of converting the whole string.",
+    "num[i] in \"13579\" avoids even single-character int() conversion."
+  ]
+}

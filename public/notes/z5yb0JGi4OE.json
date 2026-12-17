@@ -1,0 +1,44 @@
+{
+  "id": "z5yb0JGi4OE",
+  "part": 122,
+  "difficulty": "Medium",
+  "pattern": "Greedy + Two Pointers",
+  "quickSummary": "Sort arrival and departure times independently and sweep with two pointers to track peak concurrent trains in O(n log n) time.",
+  "optimalTime": "O(n log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given arrival arr[] and departure dep[] times (24-hour HHMM integers) of n trains on the same day, find the minimum number of railway platforms needed so no train waits.\nExample: arr = [900, 940, 950, 1100, 1500, 1800], dep = [910, 1200, 1120, 1130, 1900, 2000] -> 3.\nNote: If a train arrives at the exact departure time of another (arr[i] <= dep[j]), an extra platform is required.",
+  "approaches": [
+    {
+      "label": "Optimal — Sort + Two-Pointer Sweep",
+      "isOptimal": true,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because we only care about how many trains are simultaneously at the station (not which specific train is on which platform), sorting arrivals and departures separately lets a two-pointer event sweep track concurrent occupancy.",
+      "code": "class Solution:\n    def minimumPlatform(self, arr: list[int], dep: list[int]) -> int:\n        if not arr:\n            return 0\n\n        arr.sort()\n        dep.sort()\n\n        ans = 1\n        count = 1\n        i = 1  # Next arrival index\n        j = 0  # Next departure index\n\n        while i < len(arr) and j < len(dep):\n            # Use <= because arrival == departure still requires a separate platform\n            if arr[i] <= dep[j]:\n                count += 1\n                i += 1\n            else:\n                count -= 1\n                j += 1\n            ans = max(ans, count)\n\n        return ans"
+    },
+    {
+      "label": "Brute Force — Pairwise Overlap Count",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Peak platform usage always occurs at some train's arrival time arr[i]; for every train i, count all trains j whose stay [arr[j], dep[j]] covers arr[i] and return the maximum.",
+      "code": "class Solution:\n    def minimumPlatform(self, arr: list[int], dep: list[int]) -> int:\n        n = len(arr)\n        ans = 0\n\n        for i in range(n):\n            concurrent = 0\n            for j in range(n):\n                if arr[j] <= arr[i] <= dep[j]:\n                    concurrent += 1\n            ans = max(ans, concurrent)\n\n        return ans"
+    }
+  ],
+  "keyTakeaways": [
+    "Sorting arr and dep independently breaks train pairings intentionally—only total active count at each timestamp matters.",
+    "Tie-breaking matters: arr[i] <= dep[j] increments count first so simultaneous arrival and departure cannot reuse the same platform.",
+    "Once i reaches len(arr), no more trains can arrive so count can only decrease; stopping the loop early is safe.",
+    "Minimum platforms equals the maximum number of overlapping intervals at any single point in time."
+  ],
+  "dryRun": "arr = [900, 940, 950, 1100, 1500, 1800], dep = [910, 1200, 1120, 1130, 1900, 2000]\nSorted dep = [910, 1120, 1130, 1200, 1900, 2000]\nStart: count=1, ans=1, i=1 (940), j=0 (910)\n940 > 910 -> depart: count=0, j=1 (1120), ans=1\n940 <= 1120 -> arrive: count=1, i=2 (950), ans=1\n950 <= 1120 -> arrive: count=2, i=3 (1100), ans=2\n1100 <= 1120 -> arrive: count=3, i=4 (1500), ans=3\n1500 > 1120 -> depart: count=2, j=2 (1130)\n...remaining events never exceed 3 -> return 3",
+  "edgeCases": [
+    "Train arrives at exact departure time of another (arr[i] == dep[j]): condition arr[i] <= dep[j] ensures 2 platforms are counted.",
+    "Single train or completely disjoint intervals: returns 1.",
+    "All trains overlap simultaneously (e.g., all arrive before earliest departure): returns n."
+  ],
+  "pythonTips": [
+    "list.sort() sorts in place with O(1) extra reference space; use sorted(arr) instead if the caller must not see mutated inputs.",
+    "Because HHMM integers (like 900, 0940 -> 940, 1800) preserve chronological order numerically, direct integer comparison works without time parsing."
+  ]
+}

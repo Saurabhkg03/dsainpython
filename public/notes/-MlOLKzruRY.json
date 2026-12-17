@@ -1,0 +1,35 @@
+{
+  "id": "-MlOLKzruRY",
+  "part": 177,
+  "difficulty": "Medium",
+  "pattern": "Directed Graph Cycle Detection (DFS)",
+  "quickSummary": "Run 3-state DFS (visited + current recursion path); a node is safe if and only if no cycle is encountered from it.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V)",
+  "problemSummary": "Given a directed graph `graph` of n nodes, find all nodes from which every possible path leads to a terminal node (no cycles reachable), sorted in ascending order.\nExample: graph = [[1,2],[2,3],[5],[0],[5],[],[]] -> [2, 4, 5, 6]\nConstraints: 1 <= n <= 10^4; graph may have self-loops or cycles.",
+  "approaches": [
+    {
+      "label": "Optimal — DFS with Path-Visited Cycle Check",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "intuition": "Track `visited` and `on_path` (recursion stack). During DFS, if we hit a neighbor still `on_path`, or a neighbor whose DFS returns `False` (cycle found), we return `False` immediately without clearing `on_path` so every node on that path remains marked unsafe. Only if all neighbors succeed do we mark `is_safe[node] = True`.",
+      "code": "from typing import List\n\nclass Solution:\n    def eventualSafeNodes(self, graph: List[List[int]]) -> List[int]:\n        n = len(graph)\n        visited = [False] * n\n        on_path = [False] * n\n        is_safe = [False] * n\n\n        def dfs_is_safe(node: int) -> bool:\n            visited[node] = True\n            on_path[node] = True\n\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    if not dfs_is_safe(neighbor):\n                        return False  # Unsafe neighbor -> current node is also unsafe\n                elif on_path[neighbor]:\n                    return False      # Back-edge found -> cycle detected\n                elif not is_safe[neighbor]:\n                    return False      # Visited earlier and proven unsafe\n\n            on_path[node] = False     # Backtrack off current recursion stack\n            is_safe[node] = True      # All outgoing paths are cycle-free\n            return True\n\n        for i in range(n):\n            if not visited[i]:\n                dfs_is_safe(i)\n\n        return [i for i in range(n) if is_safe[i]]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Reusing `is_safe[i]` avoids an extra sort step because `[i for i in range(n) if is_safe[i]]` is already in ascending order.",
+    "Notice the third check (`elif not is_safe[neighbor]: return False`): if a neighbor was already explored earlier and ended up unsafe, we immediately return `False` in O(1).",
+    "Unlike the reversed-graph BFS approach, DFS needs NO extra reversed adjacency list — saving O(V + E) graph memory."
+  ],
+  "dryRun": "graph = [[1,2],[2,3],[5],[0],[5],[],[]]\nStart i=0: vis[0]=T, path[0]=T -> go 1 -> go 2 -> go 5 (no edges) -> is_safe[5]=T -> is_safe[2]=T\nBack at 1: go 3 -> neighbor 0 has path[0]=T -> cycle! Returns False up to 3, 1, 0.\ni=4: go 5 (already visited & is_safe[5]=T) -> is_safe[4]=T.\ni=6: no edges -> is_safe[6]=T.\nSafe nodes: [2, 4, 5, 6]",
+  "edgeCases": [
+    "Self-loop `graph[i] = [i]`: `visited[i]` and `on_path[i]` are both True -> returns `False` immediately.",
+    "Graph with no edges `[[], [], []]`: every node has empty neighbor list -> all nodes safe.",
+    "Deep linear chain of length 10^4: in Python, set `sys.setrecursionlimit` if needed for very deep graphs."
+  ],
+  "pythonTips": [
+    "In Python, you can also unify `visited`/`on_path`/`is_safe` into a single `state` array (`0 = unvisited, 1 = visiting, 2 = safe`).",
+    "For graphs up to 10^4 depth in Python, `sys.setrecursionlimit(20000)` prevents RecursionError on skewed chain inputs."
+  ]
+}

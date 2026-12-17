@@ -1,0 +1,52 @@
+{
+  "id": "sfVzamPfIrw",
+  "part": 40,
+  "difficulty": "Concept",
+  "pattern": "2D Matrix / Grid Fundamentals",
+  "quickSummary": "Master creating, indexing, traversing, printing triangular/diagonal patterns, and transposing 2D lists (matrices) in Python.",
+  "optimalTime": "O(R * C)",
+  "optimalSpace": "O(R * C)",
+  "problemSummary": "Foundational guide to 2D lists (matrices) of dimensions `R x C` in Python (`rows = len(grid)`, `cols = len(grid[0])`), covering safe allocation, row/column traversals, diagonal/triangle patterns, and matrix transposition.\nExample: Transpose `[[5, 9, 1], [2, 3, 7]]` (`2x3`) -> `[[5, 2], [9, 3], [1, 7]]` (`3x2`).\nEssential prerequisite for LeetCode matrix problems (Set Matrix Zeroes, Rotate Image, Spiral Matrix).",
+  "approaches": [
+    {
+      "label": "Core 2D Matrix Operations & Transpose",
+      "isOptimal": true,
+      "timeComplexity": "O(R * C)",
+      "spaceComplexity": "O(R * C)",
+      "intuition": "Represent an `R x C` matrix as a list of `R` row lists of length `C`. To transpose, allocate a `C x R` grid and map each `matrix[r][c]` to `result[c][r]`.",
+      "code": "def matrix_stats(matrix: list[list[int]]) -> tuple[int, int, int]:\n    if not matrix or not matrix[0]:\n        return 0, 0, 0\n    rows, cols = len(matrix), len(matrix[0])\n    total = 0\n    for r in range(rows):          # row-wise traversal\n        for c in range(cols):\n            total += matrix[r][c]\n    return rows, cols, total\n\n\ndef transpose(matrix: list[list[int]]) -> list[list[int]]:\n    if not matrix or not matrix[0]:\n        return []\n    rows, cols = len(matrix), len(matrix[0])\n    # Flip dimensions: R x C -> C x R\n    result = [[0] * rows for _ in range(cols)]\n    for r in range(rows):\n        for c in range(cols):\n            result[c][r] = matrix[r][c]\n    return result\n\n\nif __name__ == \"__main__\":\n    grid = [[5, 9, 1], [2, 3, 7]]\n    assert matrix_stats(grid) == (2, 3, 27)\n    assert transpose(grid) == [[5, 2], [9, 3], [1, 7]]"
+    },
+    {
+      "label": "Square Matrix Triangles & Diagonals",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "For an `n x n` matrix, index conditions isolate regions: `r == c` is the main diagonal, `r + c == n - 1` is the anti-diagonal, `c >= r` is the upper triangle, and `c <= r` is the lower triangle.",
+      "code": "def extract_regions(matrix: list[list[int]]) -> dict[str, list[int]]:\n    n = len(matrix)\n    main_diag = [matrix[i][i] for i in range(n)]\n    anti_diag = [matrix[i][n - 1 - i] for i in range(n)]\n    upper_tri = [matrix[r][c] for r in range(n) for c in range(r, n)]\n    lower_tri = [matrix[r][c] for r in range(n) for c in range(r + 1)]\n    return {\n        \"main_diag\": main_diag,\n        \"anti_diag\": anti_diag,\n        \"upper_tri\": upper_tri,\n        \"lower_tri\": lower_tri,\n    }\n\n\nif __name__ == \"__main__\":\n    sq = [\n        [5, 20, 3],\n        [7, -10, 9],\n        [1, -52, 6],\n    ]\n    regions = extract_regions(sq)\n    assert regions[\"main_diag\"] == [5, -10, 6]\n    assert regions[\"anti_diag\"] == [3, -10, 1]"
+    },
+    {
+      "label": "Safe 2D List Initialization (Avoiding Row Aliasing)",
+      "isOptimal": false,
+      "timeComplexity": "O(R * C)",
+      "spaceComplexity": "O(R * C)",
+      "intuition": "Using `[[0] * cols] * rows` creates `rows` references to the exact same inner list, causing edits in one row to mutate all rows. Always use a list comprehension to allocate independent rows.",
+      "code": "def safe_grid(rows: int, cols: int, fill: int = 0) -> list[list[int]]:\n    # Each inner list is a fresh object in memory\n    return [[fill] * cols for _ in range(rows)]\n\n\nif __name__ == \"__main__\":\n    broken = [[0] * 3] * 2\n    broken[0][0] = 99\n    assert broken[1][0] == 99  # pitfall: row 1 also mutated!\n\n    clean = safe_grid(2, 3)\n    clean[0][0] = 99\n    assert clean[1][0] == 0    # independent rows"
+    }
+  ],
+  "keyTakeaways": [
+    "Get matrix dimensions with `rows = len(grid)` and `cols = len(grid[0])` after checking `if not grid:`.",
+    "Index cells as `grid[row][col]` (0-indexed); row-major iteration (`for r ... for c ...`) matches Python's memory layout.",
+    "Transposing an `R x C` matrix produces a `C x R` matrix via `result[c][r] = matrix[r][c]`.",
+    "Square matrix patterns: main diagonal (`r == c`), anti-diagonal (`r + c == n - 1`), upper (`c >= r`), lower (`c <= r`)."
+  ],
+  "dryRun": "grid = [[5, 9, 1], [2, 3, 7]] (rows=2, cols=3)\ninit res = [[0, 0], [0, 0], [0, 0]] (3x2)\nr=0, c=0 -> res[0][0] = 5\nr=0, c=1 -> res[1][0] = 9\nr=0, c=2 -> res[2][0] = 1\nr=1, c=0 -> res[0][1] = 2\nr=1, c=1 -> res[1][1] = 3\nr=1, c=2 -> res[2][1] = 7\n-> return [[5, 2], [9, 3], [1, 7]]",
+  "edgeCases": [
+    "Empty grid `[]` or `[[]]` -> accessing `grid[0]` without a guard raises `IndexError`.",
+    "Rectangular matrices (`rows != cols`) -> transpose changes shape from `R x C` to `C x R` (cannot transpose in-place cleanly without resizing).",
+    "Shallow-copied rows via `[[0] * cols] * rows` silently corrupt state across all rows on any write."
+  ],
+  "pythonTips": [
+    "Always create zero-initialized grids with `[[0] * cols for _ in range(rows)]`, never `[[0] * cols] * rows`.",
+    "Pythonic shortcut for transpose: `[list(row) for row in zip(*matrix)]`."
+  ]
+}

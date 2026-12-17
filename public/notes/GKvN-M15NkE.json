@@ -1,0 +1,45 @@
+{
+  "id": "GKvN-M15NkE",
+  "part": 140,
+  "difficulty": "Medium",
+  "pattern": "BST Deletion",
+  "quickSummary": "Locate key's parent, promote its left child, and attach its right subtree to the rightmost node of the left subtree.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given the root of a BST and an integer key, delete the node with value key (if present) while preserving the BST property, and return the possibly updated root.\nExample: root = [5,3,6,2,4,null,7], key = 3 -> Output: [5,4,6,2,null,null,7]\nConstraints: 0 <= nodes <= 10^4; -10^5 <= Node.val, key <= 10^5; unique values; follow-up O(height) time.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative Parent-Bypass & Subtree Reattachment",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "First handle root deletion; otherwise walk down to the parent of key. When deleting a node with two children, every value in its right subtree is larger than every value in its left subtree, so attaching node.right to the rightmost node of node.left and returning node.left preserves the BST invariant in O(1) space.",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def findLastRight(self, node: TreeNode) -> TreeNode:\n        while node.right is not None:\n            node = node.right\n        return node\n\n    def deletion(self, node: TreeNode) -> TreeNode | None:\n        if node.left is None:\n            return node.right\n        if node.right is None:\n            return node.left\n\n        # Both children exist: attach right subtree to the largest node of the left subtree\n        right_child = node.right\n        last_right = self.findLastRight(node.left)\n        last_right.right = right_child\n        return node.left\n\n    def deleteNode(self, root: TreeNode | None, key: int) -> TreeNode | None:\n        if root is None:\n            return None\n        if root.val == key:\n            return self.deletion(root)\n\n        temp = root\n        while temp is not None:\n            if temp.val > key:\n                if temp.left is not None and temp.left.val == key:\n                    temp.left = self.deletion(temp.left)\n                    break\n                temp = temp.left\n            else:\n                if temp.right is not None and temp.right.val == key:\n                    temp.right = self.deletion(temp.right)\n                    break\n                temp = temp.right\n\n        return root\n"
+    },
+    {
+      "label": "Recursive — Inorder Successor Replacement",
+      "isOptimal": false,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(h)",
+      "intuition": "Recursively locate key; for a node with two children, copy the minimum value from its right subtree (inorder successor) into the node and recursively delete that successor from root.right.",
+      "code": "class Solution:\n    def deleteNode(self, root: TreeNode | None, key: int) -> TreeNode | None:\n        if root is None:\n            return None\n\n        if key < root.val:\n            root.left = self.deleteNode(root.left, key)\n        elif key > root.val:\n            root.right = self.deleteNode(root.right, key)\n        else:\n            if root.left is None:\n                return root.right\n            if root.right is None:\n                return root.left\n\n            # Find inorder successor (leftmost node in right subtree)\n            succ = root.right\n            while succ.left is not None:\n                succ = succ.left\n            root.val = succ.val\n            root.right = self.deleteNode(root.right, succ.val)\n\n        return root\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Split deletion into two clean steps: find the parent of the target node, then rewire the subtree via a helper.",
+    "If the deleted node has 0 or 1 child, simply return node.right (when left is None) or node.left (when right is None).",
+    "If both children exist, attach node.right to the rightmost node of node.left (or symmetrically attach node.left to the leftmost node of node.right).",
+    "Check root.val == key before the parent-search loop because the root has no parent pointer to update."
+  ],
+  "dryRun": "BST: 9 -> left 6 (left 3 [left 2, right 5], right 8 [left 7, right 9b]), key = 6\nStep 1: root.val (9) != 6 -> temp = 9; 9 > 6 and temp.left.val == 6 -> call deletion(6)\nStep 2: node 6 has both children -> right_child = 8(7,9b); findLastRight(3) walks right to 5\nStep 3: attach 5.right = 8(7,9b), return 3 -> set 9.left = 3, break, return root (9)",
+  "edgeCases": [
+    "Empty tree (root is None): return None immediately.",
+    "Deleting the root node itself (root.val == key): handled prior to the loop so the promoted subtree becomes the new root.",
+    "Key not found in BST: temp eventually becomes None, exits the loop, and returns the unchanged root.",
+    "Deleting a leaf node: both node.left and node.right are None, so deletion() returns None."
+  ],
+  "pythonTips": [
+    "Always check `temp.left is not None` before accessing `temp.left.val` (and likewise for `temp.right`) to prevent `AttributeError`.",
+    "Using iterative parent rewiring guarantees `O(1)` auxiliary space without Python recursion stack overhead."
+  ]
+}

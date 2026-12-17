@@ -1,0 +1,33 @@
+{
+  "id": "qKFGIJLE3mA",
+  "part": 227,
+  "difficulty": "Medium",
+  "pattern": "Trie (Prefix Tree) Implementation",
+  "quickSummary": "Each TrieNode holds a children dict and an is_end boolean; insert/search/startsWith walk character-by-character in O(L) time.",
+  "optimalTime": "O(L) per op",
+  "optimalSpace": "O(total chars)",
+  "problemSummary": "Implement a `Trie` class with `insert(word)`, `search(word)` (exact match), and `startsWith(prefix)` (prefix match).\nExample: insert(\"apple\") -> search(\"apple\")=True, search(\"app\")=False, startsWith(\"app\")=True\nConstraints: 1 <= word.length <= 2000; up to 3 * 10^4 calls.",
+  "approaches": [
+    {
+      "label": "Optimal — Dictionary-Backed TrieNode",
+      "isOptimal": true,
+      "timeComplexity": "O(L) per operation",
+      "spaceComplexity": "O(total inserted characters)",
+      "intuition": "Every TrieNode maps each character to a child TrieNode via a Python `dict` and stores `is_end` to distinguish complete inserted words from mere prefixes. `search` checks `node.is_end`, whereas `startsWith` returns `True` as soon as the prefix path exists.",
+      "code": "class TrieNode:\n    def __init__(self):\n        self.children = {}    # char -> TrieNode\n        self.is_end = False   # True if a complete word ends at this node\n\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word: str) -> None:\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n        node.is_end = True\n\n    def search(self, word: str) -> bool:\n        node = self._traverse(word)\n        return node is not None and node.is_end\n\n    def startsWith(self, prefix: str) -> bool:\n        return self._traverse(prefix) is not None\n\n    def _traverse(self, text: str):\n        node = self.root\n        for ch in text:\n            if ch not in node.children:\n                return None\n            node = node.children[ch]\n        return node\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Using a shared `_traverse(text)` helper eliminates duplicate loops across `search` and `startsWith`.",
+    "Dictionary `children = {}` is much more memory-efficient in Python than a 26-element `[None] * 26` array when nodes are sparse, and works for any character set.",
+    "Difference between `search` and `startsWith`: `search` requires `node.is_end == True`; `startsWith` only requires the path to exist."
+  ],
+  "dryRun": "insert(\"apple\"): root -> a -> p -> p -> l -> e (is_end=True)\nsearch(\"app\"): reaches second 'p', is_end is False -> False\nstartsWith(\"app\"): reaches second 'p', path exists -> True\ninsert(\"app\"): marks second 'p' with is_end=True\nsearch(\"app\"): now True!",
+  "edgeCases": [
+    "Inserting a prefix of an existing word (`\"apple\"` then `\"app\"`): sets `is_end = True` on `'p'` without disturbing `'l' -> 'e'`.",
+    "Duplicate inserts: idempotent (`is_end` stays `True`)."
+  ],
+  "pythonTips": [
+    "Alternatively `node = node.children.setdefault(ch, TrieNode())` creates and fetches in one line, though `if ch not in` is more explicit and slightly faster."
+  ]
+}

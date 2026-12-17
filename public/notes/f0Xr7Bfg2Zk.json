@@ -1,0 +1,45 @@
+{
+  "id": "f0Xr7Bfg2Zk",
+  "part": 181,
+  "difficulty": "Medium",
+  "pattern": "Shortest Path (Dijkstra + Min-Heap)",
+  "quickSummary": "Compute single-source shortest paths in non-negative weighted graphs in O((V + E) log V) using a min-heap (heapq) and stale-entry skipping.",
+  "optimalTime": "O((V + E) log V)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given V vertices, weighted edges (non-negative weights), and a source vertex src, find the shortest distance from src to every vertex (unreachable vertices remain inf).\nExample: V = 5, src = 0, edges = [[0,1,4],[0,2,1],[2,1,2],[1,3,1],[2,3,5],[3,4,3]] -> [0, 3, 1, 4, 7].\nConstraints: Non-negative edge weights only; 0 <= src < V.",
+  "approaches": [
+    {
+      "label": "Optimal — Priority Queue (Min-Heap with heapq) from Edge List",
+      "isOptimal": true,
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Greedily pop the unvisited vertex with the smallest tentative distance from a min-heap and relax its outgoing edges. Because weights are non-negative, the first non-stale pop of any vertex locks its true shortest distance.",
+      "code": "import heapq\n\n\nclass Solution:\n    def dijkstra(self, V: int, edges: list[list[int]], src: int) -> list[float]:\n        # Build adjacency list: adj[u] stores (neighbor, weight)\n        # Note: for undirected graphs, also append (u, w) to adj[v]\n        adj = [[] for _ in range(V)]\n        for u, v, w in edges:\n            adj[u].append((v, w))\n\n        dist = [float(\"inf\")] * V\n        dist[src] = 0\n\n        # Min-heap entries: (current_distance, node)\n        pq = [(0, src)]\n\n        while pq:\n            curr_dist, node = heapq.heappop(pq)\n\n            # Skip outdated heap entries whose distance was already improved\n            if curr_dist > dist[node]:\n                continue\n\n            for adj_node, weight in adj[node]:\n                new_dist = curr_dist + weight\n                if new_dist < dist[adj_node]:\n                    dist[adj_node] = new_dist\n                    heapq.heappush(pq, (new_dist, adj_node))\n\n        return dist\n\n\nif __name__ == \"__main__\":\n    edges = [(0, 1, 4), (0, 2, 1), (2, 1, 2), (1, 3, 1), (2, 3, 5), (3, 4, 3)]\n    print(Solution().dijkstra(5, edges, 0))  # [0, 3, 1, 4, 7]\n"
+    },
+    {
+      "label": "Alternative — Min-Heap Directly on GFG Adjacency List",
+      "isOptimal": false,
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "When the input is already provided as an adjacency list adj[u] = [[v, wt], ...] (standard GFG signature), skip building the graph and run the exact same min-heap relaxation loop.",
+      "code": "import heapq\n\n\nclass Solution:\n    def dijkstra_adj(self, adj: list[list[list[int]]], src: int) -> list[int]:\n        V = len(adj)\n        dist = [float(\"inf\")] * V\n        dist[src] = 0\n        pq = [(0, src)]\n\n        while pq:\n            curr_dist, node = heapq.heappop(pq)\n            if curr_dist > dist[node]:\n                continue\n\n            for adj_node, weight in adj[node]:\n                new_dist = curr_dist + weight\n                if new_dist < dist[adj_node]:\n                    dist[adj_node] = new_dist\n                    heapq.heappush(pq, (new_dist, adj_node))\n\n        return dist\n\n\nif __name__ == \"__main__\":\n    adj = [[[1, 1], [2, 6]], [[0, 1], [2, 3]], [[0, 6], [1, 3]]]\n    print(Solution().dijkstra_adj(adj, 2))  # [4, 3, 0]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always place distance FIRST in the heap tuple `(dist, node)` so `heapq` orders by minimum distance.",
+    "Skip stale entries (`if curr_dist > dist[node]: continue`) instead of deleting old entries from the heap.",
+    "Dijkstra fails on negative edge weights because a popped vertex's distance can still decrease later (and negative cycles cause infinite loops).",
+    "Converting an edge list or matrix to an adjacency list avoids O(V^2) neighbor scans on sparse graphs."
+  ],
+  "dryRun": "V=5, src=0, edges=[(0,1,4),(0,2,1),(2,1,2),(1,3,1),(2,3,5),(3,4,3)] -> init dist=[0,inf,inf,inf,inf], pq=[(0,0)] -> pop (0,0): relax 1->4, 2->1; dist=[0,4,1,inf,inf], pq=[(1,2),(4,1)] -> pop (1,2): relax 1->3 (1+2<4), 3->6; dist=[0,3,1,6,inf], pq=[(3,1),(4,1),(6,3)] -> pop (3,1): relax 3->4 (3+1<6); dist=[0,3,1,4,inf], pq=[(4,1),(4,3),(6,3)] -> pop (4,1): 4 > dist[1]=3, skip stale -> pop (4,3): relax 4->7; dist=[0,3,1,4,7] -> pop (6,3): stale, skip -> pop (7,4): no neighbors -> done: [0,3,1,4,7].",
+  "edgeCases": [
+    "Negative edge weights or negative cycles: Dijkstra gives wrong answers or loops infinitely (use Bellman-Ford instead).",
+    "Disconnected / unreachable vertices: distance stays `float('inf')` (or `sys.maxsize` / `-1` if required by platform).",
+    "Undirected vs directed edges: remember to add both `(u -> v)` and `(v -> u)` when the graph is undirected."
+  ],
+  "pythonTips": [
+    "Prefer tuples `(dist, node)` over lists `[dist, node]` in `heapq`—tuples are slightly faster and smaller in memory.",
+    "If `dist` ties occur, Python compares `node` next; ensure `node` is comparable (integers work natively).",
+    "Use `float('inf')` or `sys.maxsize` for infinity; `float('inf')` reads cleanly and never overflows."
+  ]
+}

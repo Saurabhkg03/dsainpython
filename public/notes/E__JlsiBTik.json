@@ -1,0 +1,34 @@
+{
+  "id": "E__JlsiBTik",
+  "part": 195,
+  "difficulty": "Medium",
+  "pattern": "Disjoint Set Union (Union by Rank + Path Compression)",
+  "quickSummary": "Maintain parent[] and rank[] arrays; find() flattens trees via path compression and union_by_rank() attaches the shorter tree under the taller root in O(alpha(N)).",
+  "optimalTime": "O(alpha(N)) per op",
+  "optimalSpace": "O(N)",
+  "problemSummary": "Implement a Disjoint Set (Union-Find) data structure supporting two operations in near-constant amortized time: `find(x)` (find group representative) and `union(x, y)` (merge two groups using Union by Rank + Path Compression).\nExample: n = 5, union(0, 2), union(4, 2), find(0) == find(4) -> True\nConstraints: Dynamic graph queries where connectivity changes over time.",
+  "approaches": [
+    {
+      "label": "Optimal — Disjoint Set with Path Compression & Union by Rank",
+      "isOptimal": true,
+      "timeComplexity": "O(alpha(N)) ~ O(1)",
+      "spaceComplexity": "O(N)",
+      "intuition": "Each element initially points to itself (`parent[i] = i`) with `rank[i] = 0`. `find(x)` recursively attaches every visited node straight to the root (Path Compression). `union_by_rank(u, v)` attaches the tree with smaller rank under the larger rank root so tree height stays nearly flat.",
+      "code": "class DisjointSet:\n    def __init__(self, n: int):\n        # Support both 0-based (0..n-1) and 1-based (1..n) indexing\n        self.parent = list(range(n + 1))\n        self.rank = [0] * (n + 1)\n\n    def find_parent(self, node: int) -> int:\n        # Base case: root points to itself\n        if self.parent[node] == node:\n            return node\n        # Path compression: flatten tree on the way back\n        self.parent[node] = self.find_parent(self.parent[node])\n        return self.parent[node]\n\n    def union_by_rank(self, u: int, v: int) -> None:\n        root_u = self.find_parent(u)\n        root_v = self.find_parent(v)\n\n        # Already in the same component\n        if root_u == root_v:\n            return\n\n        # Attach smaller-rank tree under larger-rank tree\n        if self.rank[root_u] < self.rank[root_v]:\n            self.parent[root_u] = root_v\n        elif self.rank[root_v] < self.rank[root_u]:\n            self.parent[root_v] = root_u\n        else:\n            # Equal rank: pick one as root and increment its rank by 1\n            self.parent[root_v] = root_u\n            self.rank[root_u] += 1\n\n# Demo\ndsu = DisjointSet(7)\ndsu.union_by_rank(1, 2)\ndsu.union_by_rank(2, 3)\ndsu.union_by_rank(4, 5)\nprint(dsu.find_parent(1) == dsu.find_parent(3))  # True\nprint(dsu.find_parent(1) == dsu.find_parent(5))  # False\n"
+    }
+  ],
+  "keyTakeaways": [
+    "DSU answers 'Are u and v connected?' on a dynamic graph in O(alpha(N)) (~O(1)) instead of running DFS/BFS each time.",
+    "Always attach the smaller rank under the larger rank so tree height doesn't grow; only increment `rank` when two equal-rank trees merge.",
+    "Note: GFG's `Design Disjoint Set` problem specifies merging `x`'s group into `y`'s group keeping `y`'s root (`parent[find(x)] = find(y)`); standard Union by Rank balances both roots arbitrarily."
+  ],
+  "dryRun": "n=5, rank=[0,0,0,0,0,0]\nunion(1, 2): rank[1]==rank[2]==0 -> parent[2]=1, rank[1]=1\nunion(2, 3): root_u=find(2)=1 (rank 1), root_v=3 (rank 0) -> parent[3]=1 (rank stays 1)\nfind(3) -> 1; find(1) -> 1 (same component!)",
+  "edgeCases": [
+    "Calling `union(u, v)` when `u` and `v` are already in the same set: `if root_u == root_v: return` prevents wrongly incrementing `rank`.",
+    "1-indexed vs 0-indexed nodes: sizing arrays to `n + 1` safely handles both."
+  ],
+  "pythonTips": [
+    "Use `list(range(n + 1))` for clean parent array initialization.",
+    "In Python, iterative path compression (`while node != parent[node]: ...`) avoids recursion overhead for huge N."
+  ]
+}

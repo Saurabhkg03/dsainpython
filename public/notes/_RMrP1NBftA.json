@@ -1,0 +1,53 @@
+{
+  "id": "_RMrP1NBftA",
+  "part": 41,
+  "difficulty": "Medium",
+  "pattern": "Matrix In-Place Markers",
+  "quickSummary": "Reuse the first row and column as in-place zero markers plus one flag for column 0 to achieve O(1) space.",
+  "optimalTime": "O(m * n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an m x n integer matrix, if any cell is 0, set its entire row and column to 0 in-place.\nExample: [[1,1,1],[1,0,1],[1,1,1]] -> [[1,0,1],[0,0,0],[1,0,1]].\nConstraints: 1 <= m, n <= 200; -2^31 <= matrix[i][j] <= 2^31 - 1.",
+  "approaches": [
+    {
+      "label": "Optimal — First Row & Col as Markers",
+      "isOptimal": true,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Use row 0 and col 0 inside the matrix to record which columns and rows must be zeroed, separating the overlapping (0, 0) corner with a single col0 flag so row 0 and col 0 don't corrupt each other.",
+      "code": "class Solution:\n    def setZeroes(self, matrix: list[list[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n        r, c = len(matrix), len(matrix[0])\n        col0 = 1  # Tracks whether column 0 itself must be zeroed\n\n        # Pass 1: Record zeroed rows in col 0 and zeroed cols in row 0\n        for i in range(r):\n            for j in range(c):\n                if matrix[i][j] == 0:\n                    if j == 0:\n                        col0 = 0  # Avoid overwriting matrix[0][0] row-0 flag\n                    else:\n                        matrix[0][j] = 0\n                        matrix[i][0] = 0\n\n        # Pass 2: Zero inner cells (skip row 0 and col 0 so markers stay intact)\n        for i in range(1, r):\n            for j in range(1, c):\n                if matrix[0][j] == 0 or matrix[i][0] == 0:\n                    matrix[i][j] = 0\n\n        # Pass 3: Zero row 0 if matrix[0][0] == 0, then col 0 if col0 == 0\n        if matrix[0][0] == 0:\n            for j in range(1, c):\n                matrix[0][j] = 0\n        if col0 == 0:\n            for i in range(r):\n                matrix[i][0] = 0\n"
+    },
+    {
+      "label": "Better — Row & Column Marker Arrays",
+      "isOptimal": false,
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m + n)",
+      "intuition": "Maintain two auxiliary boolean/marker arrays of sizes m and n to record every row and column containing a 0, then zero out any cell whose row or column is marked.",
+      "code": "class Solution:\n    def setZeroes(self, matrix: list[list[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n        r, c = len(matrix), len(matrix[0])\n        row_track = [0] * r\n        col_track = [0] * c\n\n        # Pass 1: Mark which rows and columns contain at least one 0\n        for i in range(r):\n            for j in range(c):\n                if matrix[i][j] == 0:\n                    row_track[i] = -1\n                    col_track[j] = -1\n\n        # Pass 2: Zero any cell belonging to a marked row or column\n        for i in range(r):\n            for j in range(c):\n                if row_track[i] == -1 or col_track[j] == -1:\n                    matrix[i][j] = 0\n"
+    },
+    {
+      "label": "Brute Force — Mark with Sentinel Value",
+      "isOptimal": false,
+      "timeComplexity": "O((m * n) * (m + n))",
+      "spaceComplexity": "O(1)",
+      "intuition": "Whenever an original 0 is found, temporarily mark non-zero cells in its row and column with float('inf') instead of 0 so cascading zeros aren't triggered; convert all sentinels to 0 in a second pass.",
+      "code": "class Solution:\n    def _mark_infinity(self, matrix: list[list[int]], row: int, col: int) -> None:\n        r, c = len(matrix), len(matrix[0])\n        for i in range(r):\n            if matrix[i][col] != 0:  # Preserve original zeros\n                matrix[i][col] = float(\"inf\")\n        for j in range(c):\n            if matrix[row][j] != 0:\n                matrix[row][j] = float(\"inf\")\n\n    def setZeroes(self, matrix: list[list[int]]) -> None:\n        \"\"\"\n        Do not return anything, modify matrix in-place instead.\n        \"\"\"\n        r, c = len(matrix), len(matrix[0])\n\n        # Pass 1: Mark affected non-zero cells with sentinel\n        for i in range(r):\n            for j in range(c):\n                if matrix[i][j] == 0:\n                    self._mark_infinity(matrix, i, j)\n\n        # Pass 2: Replace sentinels with 0\n        for i in range(r):\n            for j in range(c):\n                if matrix[i][j] == float(\"inf\"):\n                    matrix[i][j] = 0\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Never zero rows/columns immediately during Pass 1, or subsequent iterations will mistake newly zeroed cells for original zeros.",
+    "Using matrix[0][j] and matrix[i][0] eliminates the O(m + n) marker arrays by storing flags inside the input matrix itself.",
+    "Cell (0, 0) overlaps between row 0 and col 0; keeping col0 separate prevents a zero in column 0 from falsely zeroing row 0.",
+    "Process inner cells (1..r-1, 1..c-1) before updating row 0 and col 0, and update row 0 before col 0 so col0 doesn't overwrite matrix[0][0] prematurely."
+  ],
+  "dryRun": "Input: [[0,1,2,0], [3,4,5,2], [1,3,1,5]], col0=1\n-> Pass 1: (0,0)==0 sets col0=0; (0,3)==0 sets matrix[0][3]=0 and matrix[0][0]=0\n-> Pass 2 (i=1..2, j=1..3): col 3 is marked (matrix[0][3]==0) -> matrix[1][3]=0, matrix[2][3]=0\n-> Pass 3a (row 0): matrix[0][0]==0 -> row 0 becomes [0,0,0,0]\n-> Pass 3b (col 0): col0==0 -> matrix[0][0]=0, matrix[1][0]=0, matrix[2][0]=0\n-> Output: [[0,0,0,0], [0,4,5,0], [0,3,1,0]]",
+  "edgeCases": [
+    "Single row (1 x n) or single column (m x 1) matrices where the inner loop range(1, r) or range(1, c) does not execute.",
+    "Zero located specifically at (0, 0), or in column 0 only (e.g., [[1,2],[0,4]]) where row 0 must stay untouched.",
+    "Negative integers in the matrix (valid up to -2^31) — avoid using -1 as a sentinel in brute force; float('inf') is safe for ints."
+  ],
+  "pythonTips": [
+    "In Python, matrix[:] = ... replaces list contents in-place, though modifying matrix[i][j] directly avoids any extra allocation.",
+    "Use [0] * r instead of [[0] * c] * r for 2D arrays; list multiplication on nested lists aliases the same inner row reference.",
+    "float('inf') can be compared safely against any Python int without overflow, unlike fixed 32-bit sentinel integers."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "FfTbMO4o9OI_p2",
+  "part": 48,
+  "difficulty": "Easy",
+  "pattern": "Binary Search (Upper Bound)",
+  "quickSummary": "Find the smallest index where arr[i] > x (or n if none) in O(log n) by changing >= to > in the Lower Bound binary search.",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted array `arr` of length `n` and an integer `x`, return the **upper bound**: the smallest index `i` such that `arr[i] > x`. If no such element exists, return `n`.\nExample: `arr = [1, 2, 4, 4, 6], x = 4` -> `4` (value `6`).\nConstraints: `1 <= n <= 10^5`, `1 <= x, arr[i] <= 10^9`.",
+  "approaches": [
+    {
+      "label": "Optimal — Binary Search",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Initialize `ub = n`. When `arr[mid] > x`, `mid` is a valid upper bound so save `ub = mid` and search left (`high = mid - 1`) for an earlier index; otherwise (`arr[mid] <= x`) discard the left half via `low = mid + 1`.",
+      "code": "def upperBound(arr: list[int], x: int, n: int) -> int:\n    ub = n  # Default when all elements are <= x\n    low, high = 0, n - 1\n\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] > x:\n            ub = mid        # Valid upper bound; look left for a smaller index\n            high = mid - 1\n        else:\n            low = mid + 1   # arr[mid] <= x cannot be strictly greater than x\n\n    return ub\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Scan elements from left to right and return the first index whose value is strictly greater than `x`; return `n` if the loop completes.",
+      "code": "def upperBound(arr: list[int], x: int, n: int) -> int:\n    for i in range(n):\n        if arr[i] > x:\n            return i\n    return n\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Upper Bound is the smallest index `i` with `arr[i] > x` (strictly greater), whereas Lower Bound checks `arr[i] >= x`.",
+    "That single operator change (`>=` to `>`) skips past all duplicates of `x`, landing directly at the first larger element.",
+    "Combining Lower and Upper Bound solves range/frequency problems: count of `x` is `upper_bound(x) - lower_bound(x)`."
+  ],
+  "dryRun": "arr = [1, 2, 4, 4, 6], x = 4, n = 5\nInit: low=0, high=4, ub=5\nStep 1: mid=2 -> arr[2]=4 <= 4 -> low=3\nStep 2: mid=3 -> arr[3]=4 <= 4 -> low=4\nStep 3: mid=4 -> arr[4]=6 > 4 -> ub=4, high=3\nNow low(4) > high(3) -> loop ends -> return ub = 4",
+  "edgeCases": [
+    "`x` is greater than or equal to the maximum element `arr[-1]` -> returns `n` (one past the end).",
+    "`x` is strictly smaller than `arr[0]` -> returns `0`.",
+    "Multiple duplicates equal to `x` -> all are skipped because `arr[mid] == x` falls into `else: low = mid + 1`."
+  ],
+  "pythonTips": [
+    "Python's `bisect.bisect_right(arr, x)` (alias `bisect.bisect`) is the built-in C implementation of Upper Bound.",
+    "Avoid legacy type-hint syntax like `arr: [int]` in Python 3; use `arr: list[int]`."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "OnQlEihg1sA",
+  "part": 119,
+  "difficulty": "Medium",
+  "pattern": "Greedy Interval Scheduling",
+  "quickSummary": "Sort meetings by end time ascending and greedily pick each meeting whose start time is strictly greater than the last end time.",
+  "optimalTime": "O(n log n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given `start[]` and `end[]` arrays for `n` meetings in a single room, find the maximum number of non-overlapping meetings that can be scheduled.\nA meeting can only start if its `start[i]` is strictly greater than the previous meeting's `end` time.\nExample: `start = [1, 3, 0, 5, 8, 5]`, `end = [2, 4, 6, 7, 9, 9]` -> `4` (`(1,2), (3,4), (5,7), (8,9)`).\nConstraints: `1 <= n <= 2 * 10^5`, `0 <= start[i] <= end[i] <= 10^9`.",
+  "approaches": [
+    {
+      "label": "Optimal — Greedy (Sort by End Time with Meeting Class)",
+      "isOptimal": true,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Picking the meeting that finishes earliest frees up the room as soon as possible, leaving the maximum remaining time for subsequent meetings. After sorting by `end` ascending, one linear scan counts all compatible meetings.",
+      "code": "class Meeting:\n    def __init__(self, start: int, end: int, position: int):\n        self.start = start\n        self.end = end\n        self.position = position\n\n\nclass Solution:\n    def maximumMeetings(self, start: list[int], end: list[int]) -> int:\n        if not start:\n            return 0\n\n        n = len(start)\n        meets = [Meeting(start[i], end[i], i + 1) for i in range(n)]\n\n        # Sort by earliest end time (tie-break by start time)\n        meets.sort(key=lambda m: (m.end, m.start))\n\n        count = 1\n        last_end = meets[0].end  # always pick the earliest-finishing meeting\n\n        for i in range(1, n):\n            if meets[i].start > last_end:\n                count += 1\n                last_end = meets[i].end\n\n        return count\n"
+    },
+    {
+      "label": "Pythonic Alternative — Tuple Sort (No Custom Class)",
+      "isOptimal": false,
+      "timeComplexity": "O(n log n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Same greedy end-time sorting strategy, but pairing `(end, start)` tuples via `zip(end, start)` lets Python sort natively in C without instantiating custom `Meeting` objects.",
+      "code": "class Solution:\n    def activitySelection(self, start: list[int], finish: list[int]) -> int:\n        if not start:\n            return 0\n\n        # Put end time first so default tuple sort orders by finish time\n        meetings = sorted(zip(finish, start))\n        count = 1\n        last_end = meetings[0][0]\n\n        for end_t, start_t in meetings[1:]:\n            if start_t > last_end:\n                count += 1\n                last_end = end_t\n\n        return count\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Sort by ending time—sorting by start time or shortest duration fails on cases where a short/early meeting blocks multiple others.",
+    "Condition is strict inequality `start > last_end`: a meeting starting at the exact end time of the previous one overlaps in this problem.",
+    "This is identical to the classic Activity Selection Problem.",
+    "Storing `position` (`i + 1`) lets you easily return the 1-based meeting order if a follow-up asks for the schedule itself."
+  ],
+  "dryRun": "start=[1, 3, 0, 5, 8, 5], end=[2, 4, 6, 7, 9, 9]\n-> sorted by end: (1,2), (3,4), (0,6), (5,7), (8,9), (5,9)\n-> pick (1,2): count=1, last_end=2\n-> (3,4): 3 > 2 -> pick, count=2, last_end=4\n-> (0,6): 0 <= 4 -> skip\n-> (5,7): 5 > 4 -> pick, count=3, last_end=7\n-> (8,9): 8 > 7 -> pick, count=4, last_end=9\n-> (5,9): 5 <= 9 -> skip\n-> return 4",
+  "edgeCases": [
+    "Touch-at-boundary meetings (e.g. `(10, 20)` and `(20, 30)`): `20 > 20` is `False`, so only 1 meeting fits.",
+    "Single meeting (`n == 1`): returns `1`.",
+    "All meetings overlap (e.g. all start at `0`): only the earliest-finishing 1 meeting can be selected."
+  ],
+  "pythonTips": [
+    "Sorting `(end, start)` tuples with `sorted(zip(end, start))` is faster than sorting custom objects with a `lambda` key.",
+    "To avoid slicing copy overhead (`meetings[1:]`), loop with `range(1, len(meetings))` or `itertools.islice`."
+  ]
+}

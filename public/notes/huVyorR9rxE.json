@@ -1,0 +1,60 @@
+{
+  "id": "huVyorR9rxE",
+  "part": 144,
+  "difficulty": "Medium",
+  "pattern": "BST Property (Split Point)",
+  "quickSummary": "Find the LCA in a BST in O(h) time and O(1) space by walking down until p and q split across the current node.",
+  "optimalTime": "O(h)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a BST and two nodes p and q that exist in the tree, find their Lowest Common Ancestor (a node can be a descendant of itself).\nExample: root = [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], p = 2, q = 8 -> 6.\nConstraints: 2 <= nodes <= 10^5, all Node.val unique, p != q.",
+  "approaches": [
+    {
+      "label": "Optimal — Iterative BST Split Point",
+      "isOptimal": true,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(1)",
+      "intuition": "In a BST, if both p and q are smaller than curr, the LCA must be in curr.left; if both are larger, it must be in curr.right. Otherwise they split (or one equals curr), making curr the LCA.",
+      "code": "from __future__ import annotations\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, x):\n#         self.val = x\n#         self.left = None\n#         self.right = None\nclass Solution:\n    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        curr = root\n        while curr is not None:\n            if p.val < curr.val and q.val < curr.val:\n                curr = curr.left\n            elif p.val > curr.val and q.val > curr.val:\n                curr = curr.right\n            else:\n                # Either p and q split to different subtrees, or curr equals p or q\n                return curr\n        return root\n"
+    },
+    {
+      "label": "Alternative — Recursive BST Navigation",
+      "isOptimal": false,
+      "timeComplexity": "O(h)",
+      "spaceComplexity": "O(h)",
+      "intuition": "Applies the same BST split-point logic recursively, using O(h) call-stack space instead of an iterative loop.",
+      "code": "from __future__ import annotations\n\n\nclass Solution:\n    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        if p.val < root.val and q.val < root.val:\n            return self.lowestCommonAncestor(root.left, p, q)\n        if p.val > root.val and q.val > root.val:\n            return self.lowestCommonAncestor(root.right, p, q)\n        return root\n"
+    },
+    {
+      "label": "General Binary Tree — Single-Pass DFS",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "General Binary Tree LCA (first half of the lecture): return root if it matches p or q; recurse left and right, and if both return non-None, root is the LCA.",
+      "code": "from __future__ import annotations\n\n\nclass Solution:\n    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        if root is None or root is p or root is q:\n            return root\n        left = self.lowestCommonAncestor(root.left, p, q)\n        right = self.lowestCommonAncestor(root.right, p, q)\n        if left is not None and right is not None:\n            return root\n        return left if left is not None else right\n"
+    },
+    {
+      "label": "Brute Force (General BT) — Root-to-Node Paths",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Record the path from root to p and from root to q in two lists, then scan both lists from the start and return the last matching node before they diverge.",
+      "code": "from __future__ import annotations\n\n\nclass Solution:\n    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':\n        def find_path(node: 'TreeNode | None', target: 'TreeNode', path: list['TreeNode']) -> bool:\n            if node is None:\n                return False\n            path.append(node)\n            if node is target:\n                return True\n            if find_path(node.left, target, path) or find_path(node.right, target, path):\n                return True\n            path.pop()\n            return False\n\n        path_p: list['TreeNode'] = []\n        path_q: list['TreeNode'] = []\n        find_path(root, p, path_p)\n        find_path(root, q, path_q)\n\n        lca = root\n        for u, v in zip(path_p, path_q):\n            if u is v:\n                lca = u\n            else:\n                break\n        return lca\n"
+    }
+  ],
+  "keyTakeaways": [
+    "A BST lets you decide left vs right at every step in O(1), avoiding the O(n) full-tree search needed in general binary trees.",
+    "The LCA is the first node where p and q split across subtrees, or where curr itself equals p or q.",
+    "Iterative traversal keeps space complexity strictly O(1), whereas recursion uses O(h) stack space.",
+    "Without BST ordering (general Binary Tree), single-pass DFS finds the LCA in O(n) time without storing root-to-node paths."
+  ],
+  "dryRun": "BST root=6, p=2, q=4:\n1. curr=6: 2 < 6 and 4 < 6 -> move left to curr=2\n2. curr=2: neither both < 2 nor both > 2 (curr == p) -> return node 2",
+  "edgeCases": [
+    "One target node is an ancestor of the other (e.g., p=2, q=4) -> returns p as the LCA.",
+    "Root is the LCA when p < root.val < q or when one target is root.",
+    "Skewed BST has height O(n), so iterative loop still runs in O(n) time and O(1) space."
+  ],
+  "pythonTips": [
+    "Compare `p.val` and `q.val` against `curr.val` because `TreeNode` instances do not implement ordering operators `<` or `>`.",
+    "In the general BT approach, use `is` (`root is p`) to compare node references directly."
+  ]
+}

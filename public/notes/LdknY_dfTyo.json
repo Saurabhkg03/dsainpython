@@ -1,0 +1,44 @@
+{
+  "id": "LdknY_dfTyo",
+  "part": 197,
+  "difficulty": "Medium",
+  "pattern": "Greedy + Disjoint Set (MST)",
+  "quickSummary": "Sort all undirected edges by weight and greedily merge distinct components with Disjoint Set to build the MST in O(E log E) time.",
+  "optimalTime": "O(E log E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given a connected, undirected, weighted graph with V vertices as an adjacency list adj[u] = [[v, w], ...], find the total edge weight of its Minimum Spanning Tree (MST).\nExample: V = 3, adj = [[[1, 5], [2, 1]], [[0, 5], [2, 3]], [[0, 1], [1, 3]]] -> Output: 4 (edges 0-2 wt 1 and 1-2 wt 3).\nConstraints: 2 <= V <= 1000, 1 <= E <= V*(V-1)/2.",
+  "approaches": [
+    {
+      "label": "Optimal — Kruskal's Algorithm (Sort Edges + DSU)",
+      "isOptimal": true,
+      "timeComplexity": "O(E log E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Convert the adjacency list into a deduplicated edge list, sort edges by ascending weight, and greedily include each edge (w, u, v) only if u and v belong to different DSU components (no cycle formed).",
+      "code": "class DisjointSet:\n    def __init__(self, n: int) -> None:\n        self.parent = [i for i in range(n)]\n        self.rank = [0] * n\n\n    def find(self, node: int) -> int:\n        if self.parent[node] != node:\n            self.parent[node] = self.find(self.parent[node])\n        return self.parent[node]\n\n    def union(self, u: int, v: int) -> bool:\n        pu, pv = self.find(u), self.find(v)\n        if pu == pv:\n            return False  # Same component -> adding edge creates a cycle\n        if self.rank[pu] < self.rank[pv]:\n            self.parent[pu] = pv\n        elif self.rank[pv] < self.rank[pu]:\n            self.parent[pv] = pu\n        else:\n            self.parent[pv] = pu\n            self.rank[pu] += 1\n        return True\n\n\nclass Solution:\n    def spanningTree(self, V: int, adj: list[list[list[int]]]) -> int:\n        edges = []\n        seen = set()\n\n        # Deduplicate undirected edges from adjacency list\n        for u in range(V):\n            for v, w in adj[u]:\n                edge_key = (min(u, v), max(u, v))\n                if edge_key not in seen:\n                    seen.add(edge_key)\n                    edges.append((w, u, v))\n\n        # Sort edges by weight ascending (0th element of tuple)\n        edges.sort()\n\n        ds = DisjointSet(V)\n        mst_weight = 0\n        edges_used = 0\n\n        for w, u, v in edges:\n            if ds.union(u, v):\n                mst_weight += w\n                edges_used += 1\n                if edges_used == V - 1:\n                    break  # MST complete\n\n        return mst_weight\n"
+    },
+    {
+      "label": "Alternative — Prim's Algorithm (Min-Heap)",
+      "isOptimal": false,
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Grow the MST from node 0 using a min-heap of candidate edges (weight, node). Repeatedly pop the lightest edge leading to an unvisited vertex and push its neighbors.",
+      "code": "import heapq\n\n\nclass Solution:\n    def spanningTree(self, V: int, adj: list[list[list[int]]]) -> int:\n        visited = [False] * V\n        min_heap = [(0, 0)]  # (weight, vertex)\n        mst_weight = 0\n\n        while min_heap:\n            w, u = heapq.heappop(min_heap)\n            if visited[u]:\n                continue\n            visited[u] = True\n            mst_weight += w\n\n            for v, edge_w in adj[u]:\n                if not visited[v]:\n                    heapq.heappush(min_heap, (edge_w, v))\n\n        return mst_weight\n"
+    }
+  ],
+  "keyTakeaways": [
+    "An MST for V vertices always has exactly V - 1 edges and no cycles.",
+    "Store edges as (weight, u, v) tuples so Python's edges.sort() sorts by weight automatically.",
+    "Undirected adjacency lists list every edge twice (u->v and v->u); deduplicate with a seen set of (min(u, v), max(u, v)) or check u < v.",
+    "union(u, v) returns True only when u and v are in separate components, preventing cycles in O(α(V)) time."
+  ],
+  "dryRun": "V=3, adj=[[[1,5],[2,1]], [[0,5],[2,3]], [[0,1],[1,3]]] -> deduplicated edges: [(5,0,1), (1,0,2), (3,1,2)] -> sort by weight: [(1,0,2), (3,1,2), (5,0,1)] -> pop (1,0,2): union(0,2)=True -> mst=1, edges_used=1 -> pop (3,1,2): union(1,2)=True -> mst=4, edges_used=2 == V-1 -> break -> return 4.",
+  "edgeCases": [
+    "Single-vertex graph (V = 1) with no edges -> loop does not add edges, returns 0.",
+    "Duplicate/parallel edges in adj between the same (u, v) -> using `if u < v:` instead of `seen` preserves lighter parallel edges if any exist.",
+    "Cycle edges (find(u) == find(v)) -> must be skipped without adding weight."
+  ],
+  "pythonTips": [
+    "Tuples `(w, u, v)` sort lexicographically by `w` first in Python; if you only care about `w`, `edges.sort(key=lambda x: x[0])` avoids comparing `u` and `v` on ties.",
+    "Stopping early once `edges_used == V - 1` skips remaining heavy edges after the spanning tree is complete."
+  ]
+}

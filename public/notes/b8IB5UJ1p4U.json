@@ -1,0 +1,35 @@
+{
+  "id": "b8IB5UJ1p4U",
+  "part": 180,
+  "difficulty": "Medium",
+  "pattern": "DAG Shortest Path (Topological Sort + Edge Relaxation)",
+  "quickSummary": "Compute topological order via DFS, initialize dist[0] = 0, then relax outgoing edges in topological order in linear O(V + E) time.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given a weighted Directed Acyclic Graph (DAG) with V vertices and E edges `[u, v, wt]`, find the shortest distance from source vertex 0 to every vertex (return `-1` if unreachable).\nExample: V = 4, edges = [[0,1,2], [0,2,1]] -> [0, 2, 1, -1]\nConstraints: Weights may be negative or positive, no cycles exist.",
+  "approaches": [
+    {
+      "label": "Optimal — Topological Sort + Single-Pass Relaxation",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "In a topological ordering, every node `u` is processed only after ALL nodes that can reach `u` have already finalized their shortest distances. Relaxing edges in that order finds shortest paths in O(V + E) — faster than Dijkstra and works even with negative weights.",
+      "code": "from typing import List\n\nclass Solution:\n    def shortestPath(self, V: int, E: int, edges: List[List[int]]) -> List[int]:\n        # 1. Build weighted adjacency list: adj[u] stores (v, weight)\n        adj = [[] for _ in range(V)]\n        for u, v, wt in edges:\n            adj[u].append((v, wt))\n\n        # 2. Compute Topological Sort using post-order DFS\n        visited = [False] * V\n        topo_stack = []\n\n        def dfs(node: int) -> None:\n            visited[node] = True\n            for neighbor, _ in adj[node]:\n                if not visited[neighbor]:\n                    dfs(neighbor)\n            topo_stack.append(node)  # Push after visiting all descendants\n\n        for i in range(V):\n            if not visited[i]:\n                dfs(i)\n\n        # 3. Initialize distances and relax edges in topological order\n        INF = float(\"inf\")\n        dist = [INF] * V\n        dist[0] = 0\n\n        while topo_stack:\n            u = topo_stack.pop()\n            if dist[u] == INF:\n                continue  # Unreachable from source 0\n            for v, wt in adj[u]:\n                if dist[u] + wt < dist[v]:\n                    dist[v] = dist[u] + wt\n\n        # 4. Replace unreachable INF values with -1\n        return [-1 if d == INF else d for d in dist]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Relaxing nodes in topological order guarantees each edge is processed once, beating Dijkstra's O((V+E) log V) for DAGs.",
+    "Always check `if dist[u] == INF: continue` before relaxing `u`'s neighbors (important if negative weights exist!).",
+    "Run DFS from all unvisited nodes `0..V-1` (or at least from node `0` if only reachable nodes matter, though full topo sort is standard)."
+  ],
+  "dryRun": "V = 6, edges = [0->1(2), 0->4(1), 4->2(2), 1->2(3), 4->5(4), 2->3(6), 5->3(1)]\nTopo order: [0, 4, 5, 1, 2, 3]\ndist = [0, inf, inf, inf, inf, inf]\nPop 0: dist[1]=2, dist[4]=1\nPop 4: dist[2]=3, dist[5]=5\nPop 5: dist[3]=6\nPop 1: 2+3=5 > dist[2](3)\nPop 2: 3+6=9 > dist[3](6)\nFinal: [0, 2, 3, 6, 1, 5]",
+  "edgeCases": [
+    "Unreachable vertices (not connected from 0): stay `INF` and convert to `-1`.",
+    "Negative edge weights in DAG: handled accurately because there are no cycles.",
+    "Graph with 0 edges (`V = 3, edges = []`): returns `[0, -1, -1]`."
+  ],
+  "pythonTips": [
+    "Storing tuples `(v, wt)` instead of lists `[v, wt]` in `adj` is slightly lighter and cleaner in Python.",
+    "List comprehension `[-1 if d == INF else d for d in dist]` cleanly formats the final output."
+  ]
+}

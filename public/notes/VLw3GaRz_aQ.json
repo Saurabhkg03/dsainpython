@@ -1,0 +1,36 @@
+{
+  "id": "VLw3GaRz_aQ",
+  "part": 110,
+  "difficulty": "Medium",
+  "pattern": "Stack Simulation",
+  "quickSummary": "Keep surviving asteroids on a stack and resolve collisions only when a negative asteroid meets positive stack tops.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given an integer array asteroids where abs(val) is size and sign is direction (+ right, - left), return the state after all collisions (smaller explodes; equal sizes both explode).\nExample: [10, 2, -5] -> [10]; [8, -8] -> []; [3, 5, -6, 2, -1, 4] -> [-6, 2, 4].\nConstraints: 2 <= len(asteroids) <= 10^4, -1000 <= asteroids[i] <= 1000, asteroids[i] != 0.",
+  "approaches": [
+    {
+      "label": "Optimal — Stack Collision Simulation",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Collisions happen ONLY when a right-moving asteroid on top of the stack (`st[-1] > 0`) is followed by an incoming left-moving asteroid (`a < 0`); all other pairs move apart or in the same direction and never meet.",
+      "code": "class Solution:\n    def asteroidCollision(self, asteroids: list[int]) -> list[int]:\n        st: list[int] = []\n\n        for a in asteroids:\n            if a > 0:\n                # Right-moving asteroids never collide with anything already on the stack\n                st.append(a)\n            else:\n                # Destroy all strictly smaller right-moving asteroids\n                while st and st[-1] > 0 and st[-1] < -a:\n                    st.pop()\n\n                # Equal size: both explode\n                if st and st[-1] == -a:\n                    st.pop()\n                # Survives only if stack is empty or top is also moving left\n                elif not st or st[-1] < 0:\n                    st.append(a)\n\n        return st\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Only `[positive, negative]` (right-mover before left-mover) collides; `[negative, positive]` moves away from each other and never collides.",
+    "A single large negative asteroid can pop multiple positive asteroids in its while loop, yet total pushes and pops remain <= n each -> O(n) amortized time.",
+    "When `st[-1] == -a`, pop the top and do NOT append `a` so both asteroids vanish.",
+    "After the collision loop finishes, the stack itself holds the exact surviving asteroids in left-to-right order."
+  ],
+  "dryRun": "asteroids = [10, 2, -5]\na=10 (>0) -> st=[10]\na=2  (>0) -> st=[10, 2]\na=-5 (<0) -> while: 2 < 5, pop 2 -> st=[10]; 10 < 5 False\n          -> st[-1]==5 False; not st or st[-1]<0 False (-5 explodes!)\nOutput: [10]",
+  "edgeCases": [
+    "Negative followed by positive like `[-5, 10]`: no collision occurs, output is `[-5, 10]`.",
+    "Equal opposite asteroids like `[8, -8]`: both explode, leaving `[]`.",
+    "Chain explosion like `[1, 2, 3, -10]`: `-10` pops `3, 2, 1` and survives as `[-10]`."
+  ],
+  "pythonTips": [
+    "Since `a < 0` in the `else` branch, `-a` gives the asteroid's size directly without calling `abs(a)`.",
+    "Iterate directly with `for a in asteroids:` instead of indexing `for i in range(len(asteroids)):` for cleaner code."
+  ]
+}

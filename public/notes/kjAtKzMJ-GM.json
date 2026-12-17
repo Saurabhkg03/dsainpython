@@ -1,0 +1,44 @@
+{
+  "id": "kjAtKzMJ-GM",
+  "part": 98,
+  "difficulty": "Medium",
+  "pattern": "Backtracking",
+  "quickSummary": "Explore all 4 grid moves in D-L-R-U order with a visited matrix and backtracking so paths emerge in lexicographical order.",
+  "optimalTime": "O(4^(n*n))",
+  "optimalSpace": "O(n*n)",
+  "problemSummary": "Given an `n x n` binary matrix (`1` = open, `0` = blocked), find all paths from `(0, 0)` to `(n - 1, n - 1)` moving `U`, `D`, `L`, `R` without revisiting any cell in the same path. Return paths in lexicographically increasing order.\nExample: `maze = [[1,0,0,0],[1,1,0,1],[1,1,0,0],[0,1,1,1]]` -> `[\"DDRDRR\", \"DRDDRR\"]`\nConstraints: `2 <= n <= 5`, `maze[i][j] in {0, 1}`.",
+  "approaches": [
+    {
+      "label": "Optimal — DFS Backtracking with Direction Arrays (DLRU)",
+      "isOptimal": true,
+      "timeComplexity": "O(4^(n*n))",
+      "spaceComplexity": "O(n*n)",
+      "intuition": "Use direction offset arrays ordered `D, L, R, U` (already alphabetically sorted!) so valid paths are discovered in lexicographical order without needing a final `.sort()`. Mark each cell visited before recursing and unmark on return.",
+      "code": "def solve(\n    i: int,\n    j: int,\n    mat: list[list[int]],\n    n: int,\n    ans: list[str],\n    move: str,\n    vis: list[list[int]],\n    di: list[int],\n    dj: list[int],\n) -> None:\n    # Base case: reached bottom-right destination\n    if i == n - 1 and j == n - 1:\n        ans.append(move)\n        return\n\n    dirs = \"DLRU\"  # Alphabetical order -> lexicographically sorted output\n    for idx in range(4):\n        ni, nj = i + di[idx], j + dj[idx]\n        if 0 <= ni < n and 0 <= nj < n and not vis[ni][nj] and mat[ni][nj] == 1:\n            vis[i][j] = 1\n            solve(ni, nj, mat, n, ans, move + dirs[idx], vis, di, dj)\n            vis[i][j] = 0  # Backtrack so other paths can use (i, j)\n\n\ndef ratMaze(matrix: list[list[int]]) -> list[str]:\n    n = len(matrix)\n    ans: list[str] = []\n    if n == 0 or matrix[0][0] == 0 or matrix[n - 1][n - 1] == 0:\n        return ans\n\n    vis = [[0] * n for _ in range(n)]\n    # Direction vectors matching \"DLRU\": Down, Left, Right, Up\n    di = [1, 0, 0, -1]\n    dj = [0, -1, 1, 0]\n\n    solve(0, 0, matrix, n, ans, \"\", vis, di, dj)\n    return ans\n"
+    },
+    {
+      "label": "Alternative — Explicit 4-Direction If-Checks",
+      "isOptimal": false,
+      "timeComplexity": "O(4^(n*n))",
+      "spaceComplexity": "O(n*n)",
+      "intuition": "Write four separate `if` blocks for Down, Left, Right, and Up in that exact order. Algorithmically identical to direction arrays, useful for building intuition before condensing into a loop.",
+      "code": "def findPathHelper(\n    i: int,\n    j: int,\n    mat: list[list[int]],\n    n: int,\n    ans: list[str],\n    move: str,\n    vis: list[list[int]],\n) -> None:\n    if i == n - 1 and j == n - 1:\n        ans.append(move)\n        return\n\n    # Down\n    if i + 1 < n and not vis[i + 1][j] and mat[i + 1][j] == 1:\n        vis[i][j] = 1\n        findPathHelper(i + 1, j, mat, n, ans, move + \"D\", vis)\n        vis[i][j] = 0\n\n    # Left\n    if j - 1 >= 0 and not vis[i][j - 1] and mat[i][j - 1] == 1:\n        vis[i][j] = 1\n        findPathHelper(i, j - 1, mat, n, ans, move + \"L\", vis)\n        vis[i][j] = 0\n\n    # Right\n    if j + 1 < n and not vis[i][j + 1] and mat[i][j + 1] == 1:\n        vis[i][j] = 1\n        findPathHelper(i, j + 1, mat, n, ans, move + \"R\", vis)\n        vis[i][j] = 0\n\n    # Up\n    if i - 1 >= 0 and not vis[i - 1][j] and mat[i - 1][j] == 1:\n        vis[i][j] = 1\n        findPathHelper(i - 1, j, mat, n, ans, move + \"U\", vis)\n        vis[i][j] = 0\n\n\ndef ratMaze(matrix: list[list[int]]) -> list[str]:\n    n = len(matrix)\n    ans: list[str] = []\n    if n == 0 or matrix[0][0] == 0 or matrix[n - 1][n - 1] == 0:\n        return ans\n\n    vis = [[0] * n for _ in range(n)]\n    findPathHelper(0, 0, matrix, n, ans, \"\", vis)\n    return ans\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Exploring directions in `'D' < 'L' < 'R' < 'U'` order automatically produces lexicographically sorted paths.",
+    "Always mark `(i, j)` visited before recursing and unmark it afterward so different paths can reuse the cell.",
+    "Guard `matrix[0][0] == 1` before starting DFS; if the start cell is `0`, return `[]` immediately.",
+    "Direction arrays (`di`, `dj`) replace 4 duplicated `if` blocks with one clean loop."
+  ],
+  "dryRun": "maze = [[1, 0], [1, 1]] (n = 2)\n-> Start (0,0), move=\"\"\n  -> Try D -> (1,0) open & unvisited -> vis[0][0]=1, move=\"D\"\n    -> At (1,0): D out of bounds, L out of bounds, R -> (1,1) open!\n      -> vis[1][0]=1, move=\"DR\"\n      -> At (1,1) == (n-1, n-1) -> ans.append(\"DR\"), return\n    -> Unmark vis[1][0]=0; U -> (0,0) already visited\n  -> Unmark vis[0][0]=0; L, R, U invalid from (0,0)\nResult: [\"DR\"]",
+  "edgeCases": [
+    "Source cell `matrix[0][0] == 0` -> no start possible, return `[]`.",
+    "Destination cell `matrix[n-1][n-1] == 0` -> unreachable, return `[]`.",
+    "Cycles in open grids (e.g., all `1`s) cause infinite recursion if `vis` is not checked and updated."
+  ],
+  "pythonTips": [
+    "Python chained comparisons `0 <= ni < n and 0 <= nj < n` keep boundary checks concise and readable.",
+    "Passing `move + dirs[idx]` leverages immutable strings so no manual character pop is needed on backtrack."
+  ]
+}

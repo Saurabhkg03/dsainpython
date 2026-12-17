@@ -1,0 +1,41 @@
+{
+  "id": "790o950eDMI",
+  "part": 222,
+  "difficulty": "Hard",
+  "pattern": "2D DP on Strings (Palindrome + LCS)",
+  "quickSummary": "Keep the Longest Palindromic Subsequence intact and insert mirror characters for every remaining character: answer = len(s) - LPS(s).",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a string `s`, return the minimum number of character insertions at any position required to make `s` a palindrome.\nExample: s = \"mbadm\" -> 2 (\"mbdadbm\" or \"mdbabdm\")\nConstraints: 1 <= len(s) <= 500.",
+  "approaches": [
+    {
+      "label": "Optimal — len(s) - LPS(s) with 1D Rolling DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Keep the longest palindromic subsequence (LPS) of `s` untouched. Every character NOT in the LPS needs exactly one matching partner inserted on the opposite side. Therefore minimum insertions = `len(s) - LPS(s)`.",
+      "code": "class Solution:\n    def minInsertions(self, s: str) -> int:\n        rev = s[::-1]\n        n = len(s)\n        prev = [0] * (n + 1)\n\n        # Compute LPS length = LCS(s, rev)\n        for i in range(1, n + 1):\n            curr = [0] * (n + 1)\n            for j in range(1, n + 1):\n                if s[i - 1] == rev[j - 1]:\n                    curr[j] = 1 + prev[j - 1]\n                else:\n                    curr[j] = max(prev[j], curr[j - 1])\n            prev = curr\n\n        lps = prev[n]\n        return n - lps\n"
+    },
+    {
+      "label": "Tabulation — 2D LCS(s, s[::-1])",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Compute `dp[n][n] = LPS(s)` using a 2D table and return `len(s) - dp[n][n]`.",
+      "code": "class Solution:\n    def minInsertions(self, s: str) -> int:\n        rev = s[::-1]\n        n = len(s)\n        dp = [[0] * (n + 1) for _ in range(n + 1)]\n\n        for i in range(1, n + 1):\n            for j in range(1, n + 1):\n                if s[i - 1] == rev[j - 1]:\n                    dp[i][j] = 1 + dp[i - 1][j - 1]\n                else:\n                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n\n        return n - dp[n][n]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Minimum insertions to make `s` palindrome == Minimum deletions to make `s` palindrome == `len(s) - LPS(s)`.",
+    "To minimize changes, always MAXIMIZE the part you keep unchanged (the LPS).",
+    "Zero extra logic needed beyond LCS!"
+  ],
+  "dryRun": "s = \"mbadm\" (len 5)\nLPS(\"mbadm\") = \"mam\" or \"mdm\" -> length 3\nInsertions needed = 5 - 3 = 2 (insert 'b' and 'd' -> \"mbdadbm\")",
+  "edgeCases": [
+    "Already a palindrome (`\"zzazz\"`): `lps == 5` -> `5 - 5 = 0`.",
+    "All unique characters (`\"abcd\"`): `lps == 1` -> `4 - 1 = 3`."
+  ],
+  "pythonTips": [
+    "Notice this Hard LeetCode problem reduces to 12 lines of clean Python once you spot the `n - LCS(s, s[::-1])` identity."
+  ]
+}

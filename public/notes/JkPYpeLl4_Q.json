@@ -1,0 +1,43 @@
+{
+  "id": "JkPYpeLl4_Q",
+  "part": 166,
+  "difficulty": "Hard",
+  "pattern": "BFS + DFS Backtracking",
+  "quickSummary": "Find all shortest word transformation sequences using level-wise BFS to build a shortest-path DAG, then DFS backtracking to reconstruct paths.",
+  "optimalTime": "O(N * L^2 + K * N)",
+  "optimalSpace": "O(N * L)",
+  "problemSummary": "Given beginWord, endWord, and wordList, return all shortest transformation sequences from beginWord to endWord where each step changes exactly 1 letter and every intermediate word exists in wordList.\nExample: beginWord='hit', endWord='cog', wordList=['hot','dot','dog','lot','log','cog'] -> [['hit','hot','dot','dog','cog'], ['hit','hot','lot','log','cog']].\nConstraints: 1 <= len(word) <= 5, 1 <= len(wordList) <= 500, lowercase English letters, total shortest sequences <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — BFS Shortest-Path DAG + DFS Backtracking",
+      "isOptimal": true,
+      "timeComplexity": "O(N * L^2 + K * N)",
+      "spaceComplexity": "O(N * L)",
+      "intuition": "Copying full path lists inside the BFS queue (as in the naive BFS approach) can TLE on LeetCode Python. Instead, run level-wise BFS only to record parent links for the shortest-path DAG, then DFS-backtrack from endWord to beginWord to assemble paths without redundant copying.",
+      "code": "from collections import defaultdict, deque\n\n\nclass Solution:\n    def findLadders(\n        self, beginWord: str, endWord: str, wordList: list[str]\n    ) -> list[list[str]]:\n        word_set = set(wordList)\n        if endWord not in word_set:\n            return []\n\n        # Step 1: BFS from beginWord to build reverse parent DAG of shortest paths\n        word_set.discard(beginWord)\n        parents: dict[str, list[str]] = defaultdict(list)\n        level = {beginWord}\n        found = False\n\n        while level and not found:\n            next_level: set[str] = set()\n            for word in level:\n                for i in range(len(word)):\n                    for ch in \"abcdefghijklmnopqrstuvwxyz\":\n                        if ch == word[i]:\n                            continue\n                        nxt = word[:i] + ch + word[i + 1 :]\n                        if nxt in word_set:\n                            parents[nxt].append(word)\n                            next_level.add(nxt)\n                            if nxt == endWord:\n                                found = True\n            # Remove visited words only after the full BFS layer finishes\n            word_set -= next_level\n            level = next_level\n\n        if not found:\n            return []\n\n        # Step 2: Backtrack from endWord -> beginWord along shortest-path parents\n        result: list[list[str]] = []\n        path = [endWord]\n\n        def backtrack(word: str) -> None:\n            if word == beginWord:\n                result.append(path[::-1])\n                return\n            for p in parents[word]:\n                path.append(p)\n                backtrack(p)\n                path.pop()\n\n        backtrack(endWord)\n        return result"
+    },
+    {
+      "label": "Taught in Video — Level-by-Level BFS (Queue of Paths)",
+      "isOptimal": false,
+      "timeComplexity": "O(P * L^2)",
+      "spaceComplexity": "O(P * L)",
+      "intuition": "Store full partial sequences in the BFS queue and remove words from wordSet only after completing an entire level. This preserves multiple shortest paths reaching the same word in the same layer, though copying lists in Python can TLE on dense graphs.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def findLadders(\n        self, beginWord: str, endWord: str, wordList: list[str]\n    ) -> list[list[str]]:\n        word_set = set(wordList)\n        if endWord not in word_set:\n            return []\n\n        result: list[list[str]] = []\n        queue = deque([[beginWord]])\n\n        while queue:\n            level_size = len(queue)\n            chosen_words: set[str] = set()  # Words to remove after this layer\n\n            for _ in range(level_size):\n                sequence = queue.popleft()\n                last_word = sequence[-1]\n\n                if last_word == endWord:\n                    result.append(sequence)\n                    continue  # Complete shortest path; do not expand further\n\n                for i in range(len(last_word)):\n                    for ch in \"abcdefghijklmnopqrstuvwxyz\":\n                        if ch == last_word[i]:\n                            continue\n                        new_word = last_word[:i] + ch + last_word[i + 1 :]\n                        if new_word in word_set:\n                            queue.append(sequence + [new_word])\n                            chosen_words.add(new_word)\n\n            # Defer removal until level finishes so sibling paths can reuse words\n            for w in chosen_words:\n                word_set.remove(w)\n\n            if result:\n                break\n\n        return result"
+    }
+  ],
+  "keyTakeaways": [
+    "Never remove a word from wordSet immediately when enqueued; defer removal until the entire BFS level ends so multiple shortest paths can converge on the same word.",
+    "Once endWord is reached at level d, stop expanding deeper levels because any deeper path is strictly longer than d.",
+    "Separating BFS (build parent DAG) from DFS (reconstruct paths) avoids copying O(L)-length path lists inside every queue push and passes LeetCode Python time limits."
+  ],
+  "dryRun": "beginWord='hit', endWord='cog', wordList=['hot','dot','dog','lot','log','cog']\nL0: level={'hit'} -> 'hot' in word_set -> parents['hot']=['hit'], remove {'hot'}\nL1: level={'hot'} -> 'dot','lot' -> parents['dot']=['hot'], parents['lot']=['hot'], remove {'dot','lot'}\nL2: level={'dot','lot'} -> 'dog' (parent 'dot'), 'log' (parent 'lot'), remove {'dog','log'}\nL3: level={'dog','log'} -> both reach 'cog' -> parents['cog']=['dog','log'], found=True\nBacktrack from 'cog': ['hit','hot','dot','dog','cog'] and ['hit','hot','lot','log','cog'].",
+  "edgeCases": [
+    "endWord not in wordList -> return [] immediately before starting BFS.",
+    "beginWord already exists in wordList -> discard beginWord from word_set initially so BFS never loops back to it.",
+    "No valid transformation path exists (disconnected graph) -> return [] when level becomes empty and found is False."
+  ],
+  "pythonTips": [
+    "Python strings are immutable, so word[:i] + ch + word[i+1:] allocates a new string in O(L) each try; keep wordSet as a set for O(1) average lookup.",
+    "Using level = next_level (a set) in BFS deduplicates frontier words automatically so each word in a layer is expanded only once."
+  ]
+}

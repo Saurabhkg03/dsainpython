@@ -1,0 +1,45 @@
+{
+  "id": "ZrwQaFY_4rE",
+  "part": 173,
+  "difficulty": "Medium",
+  "pattern": "Topological Sort (Kahn's BFS)",
+  "quickSummary": "Detect cycles in a directed graph with Kahn's BFS: if fewer than V vertices reach indegree 0, a cycle blocks the rest.",
+  "optimalTime": "O(V + E)",
+  "optimalSpace": "O(V + E)",
+  "problemSummary": "Given a directed graph with V vertices (0 to V - 1) and directed edges, return True if the graph contains at least one cycle, else False.\nExample: V = 4, edges = [(0,1), (1,2), (2,0), (2,3)] -> True (cycle 0 -> 1 -> 2 -> 0).\nConstraints: 1 <= V <= 10^5, 0 <= E <= 10^5; disconnected components and self-loops are allowed.",
+  "approaches": [
+    {
+      "label": "Optimal — Kahn's Algorithm (BFS)",
+      "isOptimal": true,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Kahn's algorithm only removes vertices whose indegree reaches 0. Nodes in or reachable from a cycle never lose all incoming dependencies, so if the number of processed vertices is less than V, a cycle exists.",
+      "code": "from collections import deque\n\n\nclass Solution:\n    def isCycle(self, V: int, edges: list[list[int]]) -> bool:\n        adj_list = [[] for _ in range(V)]\n        indegrees = [0] * V\n\n        for u, v in edges:  # directed edge u -> v\n            adj_list[u].append(v)\n            indegrees[v] += 1\n\n        queue = deque(i for i in range(V) if indegrees[i] == 0)\n        processed = 0\n\n        while queue:\n            node = queue.popleft()\n            processed += 1\n            for neighbor in adj_list[node]:\n                indegrees[neighbor] -= 1\n                if indegrees[neighbor] == 0:\n                    queue.append(neighbor)\n\n        # All V vertices processed => DAG (no cycle); fewer than V => cycle exists\n        return processed != V"
+    },
+    {
+      "label": "Alternative — DFS (Visited + Path Visited)",
+      "isOptimal": false,
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "intuition": "Track both global visited nodes and nodes on the active recursion stack (path_visited). Hitting a neighbor with path_visited == 1 proves a back-edge and therefore a cycle; reset path_visited on backtrack.",
+      "code": "class Solution:\n    def dfs(\n        self,\n        node: int,\n        adj_list: list[list[int]],\n        visited: list[int],\n        path_visited: list[int],\n    ) -> bool:\n        visited[node] = 1\n        path_visited[node] = 1\n\n        for neighbor in adj_list[node]:\n            if visited[neighbor] == 0:\n                if self.dfs(neighbor, adj_list, visited, path_visited):\n                    return True\n            elif path_visited[neighbor] == 1:  # back-edge to active DFS path\n                return True\n\n        path_visited[node] = 0  # backtrack before leaving current path\n        return False\n\n    def isCycle(self, V: int, edges: list[list[int]]) -> bool:\n        adj_list = [[] for _ in range(V)]\n        for u, v in edges:\n            adj_list[u].append(v)\n\n        visited = [0] * V\n        path_visited = [0] * V\n        for i in range(V):\n            if visited[i] == 0:\n                if self.dfs(i, adj_list, visited, path_visited):\n                    return True\n        return False"
+    }
+  ],
+  "keyTakeaways": [
+    "Topological sort succeeds for all V vertices if and only if the directed graph is a DAG (no cycles).",
+    "BFS cannot backtrack like DFS (visited + path_visited), so Kahn's indegree peeling is the standard BFS cycle detector.",
+    "Counting processed vertices in a single integer variable avoids storing the full topological result list.",
+    "A single cycle anywhere in a disconnected graph keeps processed < V, so return processed != V."
+  ],
+  "dryRun": "V = 4, edges = [(0,1), (1,2), (2,0), (2,3)]\nindegrees = [1, 1, 1, 1] -> initial queue = []\nBFS loop runs 0 times -> processed = 0\nprocessed != V (0 != 4) -> returns True (cycle exists).",
+  "edgeCases": [
+    "Self-loop (u == v): increments indegrees[u] >= 1 so u can never enter the queue -> returns True.",
+    "Disconnected graph where one component is a DAG and another has a cycle -> processed < V -> returns True.",
+    "Empty graph (E = 0): all V nodes have indegree 0 -> processed == V -> returns False."
+  ],
+  "pythonTips": [
+    "Return processed != V directly (True when cyclic, False when acyclic) instead of building an unused result list.",
+    "Kahn's BFS is immune to Python's recursion depth limit, unlike DFS on graphs with V = 10^5.",
+    "If the problem passes adj directly instead of (V, edges), iterate u in range(V) and v in adj[u] to compute indegrees."
+  ]
+}

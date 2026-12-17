@@ -1,0 +1,60 @@
+{
+  "id": "-CK7HfwqhLs",
+  "part": 200,
+  "difficulty": "Easy",
+  "pattern": "Dynamic Programming (1D)",
+  "quickSummary": "Progress from exponential recursion through memoization and tabulation down to O(n) time, O(1) space using two rolling variables.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Find the n-th Fibonacci number where F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2) for n >= 2.\nExample: n = 5 -> Output: 5 (sequence: 0, 1, 1, 2, 3, 5).\nConstraints: 0 <= n <= 30.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized Tabulation",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Each state F(i) depends only on the previous two values F(i-1) and F(i-2). Replace the entire dp array with two sliding variables prev2 and prev, updating them in a single loop.",
+      "code": "class Solution:\n    def nthFibonacci(self, n: int) -> int:\n        # Base cases: F(0) = 0, F(1) = 1\n        if n <= 1:\n            return n\n\n        prev2 = 0  # F(0)\n        prev = 1   # F(1)\n\n        for _ in range(2, n + 1):\n            curr = prev + prev2\n            prev2 = prev\n            prev = curr\n\n        return prev\n"
+    },
+    {
+      "label": "Tabulation (Bottom-Up DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Build a 1D dp table iteratively from the base cases dp[0] = 0 and dp[1] = 1 up to dp[n] using dp[i] = dp[i - 1] + dp[i - 2], eliminating recursion overhead.",
+      "code": "class Solution:\n    def nthFibonacci(self, n: int) -> int:\n        if n <= 1:\n            return n\n\n        dp = [0] * (n + 1)\n        dp[0] = 0\n        dp[1] = 1\n\n        for i in range(2, n + 1):\n            dp[i] = dp[i - 1] + dp[i - 2]\n\n        return dp[n]\n"
+    },
+    {
+      "label": "Memoization (Top-Down DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Cache computed subproblem results in a dp array initialized to -1 so each F(k) is evaluated once instead of being recomputed exponentially.",
+      "code": "class Solution:\n    def fib(self, num: int, dp: list[int]) -> int:\n        if num <= 1:\n            return num\n        # Return cached result if already computed\n        if dp[num] != -1:\n            return dp[num]\n        dp[num] = self.fib(num - 1, dp) + self.fib(num - 2, dp)\n        return dp[num]\n\n    def nthFibonacci(self, n: int) -> int:\n        dp = [-1] * (n + 1)\n        return self.fib(n, dp)\n"
+    },
+    {
+      "label": "Brute Force — Pure Recursion",
+      "isOptimal": false,
+      "timeComplexity": "O(2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Directly translate F(n) = F(n - 1) + F(n - 2) into recursive calls. Overlapping subproblems like F(2) and F(3) are recomputed repeatedly, causing exponential time.",
+      "code": "class Solution:\n    def fib(self, num: int) -> int:\n        if num <= 1:\n            return num\n        return self.fib(num - 1) + self.fib(num - 2)\n\n    def nthFibonacci(self, n: int) -> int:\n        return self.fib(n)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Master the 4-step DP workflow: Recursion -> Memoization (top-down) -> Tabulation (bottom-up) -> Space Optimization.",
+    "Dynamic Programming applies whenever a problem has overlapping subproblems and optimal substructure.",
+    "Memoization uses O(n) DP space plus O(n) recursion stack space; tabulation drops the call stack; space optimization drops the DP array to O(1).",
+    "Always look at the recurrence dependencies (e.g., i - 1 and i - 2) to decide how many rolling variables you need."
+  ],
+  "dryRun": "n=5 (Space-Optimized) -> init prev2=0 (F0), prev=1 (F1) -> i=2: curr=1+0=1, prev2=1, prev=1 -> i=3: curr=1+1=2, prev2=1, prev=2 -> i=4: curr=2+1=3, prev2=2, prev=3 -> i=5: curr=3+2=5, prev2=3, prev=5 -> return prev=5.",
+  "edgeCases": [
+    "n = 0 -> must return 0 immediately (before indexing dp[1]).",
+    "n = 1 -> must return 1 immediately.",
+    "Large n without recursion limit awareness -> iterative tabulation/space-optimized avoids stack overflow."
+  ],
+  "pythonTips": [
+    "In Python, `prev2, prev = prev, prev + prev2` updates both rolling variables cleanly in one line without a temporary `curr` variable.",
+    "`from functools import lru_cache` can turn recursive Fibonacci into memoized DP in one decorator, though an explicit `dp` list is preferred in interviews."
+  ]
+}

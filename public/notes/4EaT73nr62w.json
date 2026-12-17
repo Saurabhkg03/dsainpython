@@ -1,0 +1,34 @@
+{
+  "id": "4EaT73nr62w",
+  "part": 216,
+  "difficulty": "Medium",
+  "pattern": "Subset Sum Counting DP (Algebraic Reduction)",
+  "quickSummary": "S1 - S2 = diff and S1 + S2 = total simplify to finding subsets with sum (total - diff) // 2 using Count Subsets with Sum K.",
+  "optimalTime": "O(n * target)",
+  "optimalSpace": "O(target)",
+  "problemSummary": "Given an array `arr` of non-negative integers and an integer `diff`, count ways to partition `arr` into two subsets S1 and S2 such that `sum(S1) - sum(S2) == diff`.\nExample: arr = [5, 2, 6, 4], diff = 3 -> 1 ({6, 4} and {5, 2})\nConstraints: 0 <= arr[i], 0 <= diff.",
+  "approaches": [
+    {
+      "label": "Optimal — Algebraic Reduction + 1D Counting DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * target)",
+      "spaceComplexity": "O(target)",
+      "intuition": "Since `S1 + S2 = total` and `S1 - S2 = diff`, subtracting gives `2 * S2 = total - diff`, so `S2 = (total - diff) // 2`. If `total - diff` is negative or odd, no partition exists (return 0); otherwise count subsets summing to `(total - diff) // 2`.",
+      "code": "class Solution:\n    def countPartitions(self, arr, diff):\n        total = sum(arr)\n\n        # S2 = (total - diff) / 2 must be a non-negative integer\n        if total - diff < 0 or (total - diff) % 2 == 1:\n            return 0\n\n        target = (total - diff) // 2\n        dp = [0] * (target + 1)\n        dp[0] = 1\n\n        for num in arr:\n            for t in range(target, num - 1, -1):\n                dp[t] += dp[t - num]\n\n        return dp[target]\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always check BOTH impossibility conditions: `(total - diff) < 0` AND `(total - diff) % 2 == 1`.",
+    "Using `S2 = (total - diff) // 2` instead of `S1 = (total + diff) // 2` makes the DP target smaller (less time & space)!",
+    "This exact same formula also solves LeetCode 494 (Target Sum) by treating `+` elements as `S1` and `-` elements as `S2`."
+  ],
+  "dryRun": "arr = [5, 2, 6, 4], diff = 3\ntotal = 17 -> total - diff = 14 (even, >= 0) -> target = 7\nSubsets summing to 7: only {5, 2} -> count = 1\n(Complement {6, 4} has sum 10; 10 - 7 = 3).",
+  "edgeCases": [
+    "`diff > total`: `total - diff < 0` -> returns `0`.",
+    "`total - diff` is odd: returns `0` immediately.",
+    "Array contains `0`s: backward loop `dp[t] += dp[t - num]` counts every `0` choice properly."
+  ],
+  "pythonTips": [
+    "Remember to check `total - diff < 0` BEFORE running DP so you never pass a negative size to `[0] * (target + 1)`."
+  ]
+}

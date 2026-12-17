@@ -1,0 +1,43 @@
+{
+  "id": "oVcBXszcpYs",
+  "part": 54,
+  "difficulty": "Medium",
+  "pattern": "Modified Binary Search (Duplicates)",
+  "quickSummary": "Extend rotated binary search for duplicates by shrinking both ends when nums[low] == nums[mid] == nums[high] blocks half identification.",
+  "optimalTime": "O(log n) avg / O(n) worst",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a rotated non-decreasing array `nums` that may contain duplicates and an integer `target`, return `True` if `target` exists in `nums`, else `False`.\nExample: `nums = [2, 5, 6, 0, 0, 1, 2], target = 0` -> `True`; `target = 3` -> `False`.\nConstraints: `1 <= len(nums) <= 5000`, `-10^4 <= nums[i], target <= 10^4`.",
+  "approaches": [
+    {
+      "label": "Optimal — Modified Binary Search with Duplicate Shrinking",
+      "isOptimal": true,
+      "timeComplexity": "O(log n) avg, O(n) worst",
+      "spaceComplexity": "O(1)",
+      "intuition": "Same sorted-half logic as Rotated Sorted Array I, except when `nums[low] == nums[mid] == nums[high]` (and `nums[mid] != target`) we cannot tell which half is sorted. Since `nums[low]` and `nums[high]` equal `nums[mid]` (not `target`), safely trim both (`low += 1`, `high -= 1`) and retry.",
+      "code": "class Solution:\n    def search(self, nums: list[int], target: int) -> bool:\n        low, high = 0, len(nums) - 1\n        while low <= high:\n            mid = (low + high) // 2\n            if nums[mid] == target:\n                return True\n\n            # Ambiguous case: cannot tell which half is sorted\n            if nums[low] == nums[mid] == nums[high]:\n                low += 1\n                high -= 1\n                continue\n\n            if nums[low] <= nums[mid]:       # Left half is sorted\n                if nums[low] <= target < nums[mid]:\n                    high = mid - 1\n                else:\n                    low = mid + 1\n            else:                           # Right half is sorted\n                if nums[mid] < target <= nums[high]:\n                    low = mid + 1\n                else:\n                    high = mid - 1\n        return False\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Scan every element in `nums` and return `True` on the first match, or `False` if none match.",
+      "code": "class Solution:\n    def search(self, nums: list[int], target: int) -> bool:\n        for val in nums:\n            if val == target:\n                return True\n        return False\n"
+    }
+  ],
+  "keyTakeaways": [
+    "The exact failure case of LeetCode 33's code on duplicates is `nums[low] == nums[mid] == nums[high] != target` (e.g. `[3, 1, 2, 3, 3, 3, 3]`): `nums[low] <= nums[mid]` falsely claims `[3, 1, 2, 3]` is sorted.",
+    "We check `if nums[mid] == target: return True` *before* shrinking `low` and `high`, guaranteeing neither trimmed endpoint is `target`.",
+    "Worst-case time degrades to `O(n)` (~`n/2` steps) when almost all elements are identical, such as `[7, 7, 7, 7, 1, 7, 7, 7]` with `target = 1`."
+  ],
+  "dryRun": "nums = [3, 1, 2, 3, 3, 3, 3], target = 1\nStep 1: low=0, high=6, mid=3 -> nums[mid]=3 != 1. nums[0]==nums[3]==nums[6]==3 -> shrink low=1, high=5.\nStep 2: low=1, high=5, mid=3 -> nums[mid]=3 != 1. nums[1]=1 <= nums[3]=3 (left [1,2,3] sorted); 1 <= 1 < 3 is True -> high=2.\nStep 3: low=1, high=2, mid=1 -> nums[mid]=1 == 1 -> return True.",
+  "edgeCases": [
+    "All elements identical except one (e.g. `[7, 7, 7, 1, 7, 7]`, `target = 1`): repeatedly shrinks both ends in `O(n)` steps until the sorted half resolves.",
+    "All elements equal `target` (`[2, 2, 2], target = 2`): hits `nums[mid] == target` on the first iteration.",
+    "Target not present in all-duplicate array (`[2, 2, 2], target = 5`): shrinks until `low > high` and returns `False`."
+  ],
+  "pythonTips": [
+    "Python lets you write `if nums[low] == nums[mid] == nums[high]:` directly without `and`, cleanly highlighting the ambiguity condition.",
+    "Do not forget `continue` after `low += 1; high -= 1`—otherwise the loop falls through to the sorted-half check with stale `low`/`mid`/`high` values."
+  ]
+}

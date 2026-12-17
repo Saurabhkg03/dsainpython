@@ -1,14 +1,46 @@
 export type PlatformType = "LeetCode" | "GFG" | "Other" | "Concept";
+export type NoteDifficulty = "Concept" | "Easy" | "Medium" | "Hard";
 export type SyncSource = "bundled" | "sheet" | "youtube" | "paste";
 export type ViewMode = "grid" | "list";
 export type StatusFilter = "all" | "unwatched" | "watched" | "solved" | "revision";
 export type PlatformFilter = "all" | PlatformType;
+export type DifficultyFilter = "all" | NoteDifficulty;
 export type SortOption =
   | "part-asc"
   | "part-desc"
   | "duration-asc"
   | "duration-desc"
   | "unwatched-first";
+
+export interface CodeApproach {
+  label: string;
+  isOptimal?: boolean;
+  timeComplexity: string;
+  spaceComplexity: string;
+  intuition: string;
+  code: string;
+}
+
+export interface VideoStudyNoteMeta {
+  id: string;
+  part: number;
+  difficulty: NoteDifficulty;
+  pattern: string;
+  quickSummary: string;
+  optimalTime: string;
+  optimalSpace: string;
+  approachCount: number;
+  hasDryRun: boolean;
+}
+
+export interface VideoStudyNote extends VideoStudyNoteMeta {
+  problemSummary: string;
+  approaches: CodeApproach[];
+  keyTakeaways: string[];
+  dryRun: string;
+  edgeCases: string[];
+  pythonTips: string[];
+}
 
 export interface VideoItem {
   part: number;

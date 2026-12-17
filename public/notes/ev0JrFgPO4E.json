@@ -1,0 +1,52 @@
+{
+  "id": "ev0JrFgPO4E",
+  "part": 125,
+  "difficulty": "Easy",
+  "pattern": "Tree DFS Traversals",
+  "quickSummary": "Master recursive DFS tree traversals—Preorder (Root-L-R), Inorder (L-Root-R), and Postorder (L-R-Root)—running in O(n) time.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a Binary Tree of N nodes, return its Inorder (Left, Root, Right), Preorder (Root, Left, Right), and Postorder (Left, Right, Root) traversals.\nExample: Tree [1, 2, 3, 4, 5, None, 6] -> Preorder [1, 2, 4, 5, 3, 6], Inorder [4, 2, 5, 1, 3, 6], Postorder [4, 5, 2, 6, 3, 1].",
+  "approaches": [
+    {
+      "label": "Optimal — Recursive DFS (Separate Helpers)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Every DFS traversal visits left and right subtrees recursively; only the placement of appending node.val (before, between, or after the recursive calls) distinguishes Preorder, Inorder, and Postorder.",
+      "code": "class BinaryTreeNode:\n    def __init__(self, data: int):\n        self.data = data\n        self.left: BinaryTreeNode | None = None\n        self.right: BinaryTreeNode | None = None\n\n\ndef getTreeTraversal(root: BinaryTreeNode | None) -> list[list[int]]:\n    ino, pre, post = [], [], []\n\n    def inorder(node: BinaryTreeNode | None) -> None:\n        if not node:\n            return\n        inorder(node.left)\n        ino.append(node.data)\n        inorder(node.right)\n\n    def preorder(node: BinaryTreeNode | None) -> None:\n        if not node:\n            return\n        pre.append(node.data)\n        preorder(node.left)\n        preorder(node.right)\n\n    def postorder(node: BinaryTreeNode | None) -> None:\n        if not node:\n            return\n        postorder(node.left)\n        postorder(node.right)\n        post.append(node.data)\n\n    inorder(root)\n    preorder(root)\n    postorder(root)\n    return [ino, pre, post]"
+    },
+    {
+      "label": "Alternative — Single-Pass Recursive DFS (All 3 Together)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Visit each node only once in a single DFS call, recording its value into pre on entry, into ino between subtrees, and into post on exit.",
+      "code": "def getTreeTraversalSinglePass(root) -> list[list[int]]:\n    ino, pre, post = [], [], []\n\n    def dfs(node) -> None:\n        if not node:\n            return\n        pre.append(node.data)   # Before children -> Preorder\n        dfs(node.left)\n        ino.append(node.data)   # Between children -> Inorder\n        dfs(node.right)\n        post.append(node.data)  # After children -> Postorder\n\n    dfs(root)\n    return [ino, pre, post]"
+    },
+    {
+      "label": "Iterative — Explicit Stack (All 3 in One Pass)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Simulate the recursion call stack explicitly using (node, state) pairs where state 1 records Preorder, state 2 records Inorder, and state 3 records Postorder.",
+      "code": "def getTreeTraversalIterative(root) -> list[list[int]]:\n    if not root:\n        return [[], [], []]\n\n    ino, pre, post = [], [], []\n    stack = [(root, 1)]\n\n    while stack:\n        node, state = stack.pop()\n        if state == 1:\n            pre.append(node.data)\n            stack.append((node, 2))\n            if node.left:\n                stack.append((node.left, 1))\n        elif state == 2:\n            ino.append(node.data)\n            stack.append((node, 3))\n            if node.right:\n                stack.append((node.right, 1))\n        else:\n            post.append(node.data)\n\n    return [ino, pre, post]"
+    }
+  ],
+  "keyTakeaways": [
+    "Preorder = Root -> Left -> Right (useful for cloning/serializing a tree).",
+    "Inorder = Left -> Root -> Right (yields sorted order on a Binary Search Tree).",
+    "Postorder = Left -> Right -> Root (useful for deleting nodes or bottom-up subtree aggregation).",
+    "Recursion space complexity is O(h) for the call stack, ranging from O(log n) in balanced trees to O(n) in skewed trees."
+  ],
+  "dryRun": "Tree: 1 -> left: 2 (left: 4, right: 5), right: 3 (right: 6)\nPreorder (Root, L, R): 1 -> left subtree (2, 4, 5) -> right subtree (3, 6) = [1, 2, 4, 5, 3, 6]\nInorder (L, Root, R): left subtree (4, 2, 5) -> 1 -> right subtree (3, 6) = [4, 2, 5, 1, 3, 6]\nPostorder (L, R, Root): left subtree (4, 5, 2) -> right subtree (6, 3) -> 1 = [4, 5, 2, 6, 3, 1]",
+  "edgeCases": [
+    "Empty tree (root is None): returns [[], [], []] cleanly via the base case.",
+    "Single node tree: all three traversals return [[root.data], [root.data], [root.data]].",
+    "Deep skewed tree (N > 1000): recursive DFS may hit RecursionError unless sys.setrecursionlimit is raised or iterative stack is used."
+  ],
+  "pythonTips": [
+    "Passing a mutable result list (or closing over `ino, pre, post` in an inner helper) avoids creating and concatenating intermediate lists at every recursive call, keeping time strictly O(n) instead of O(n^2).",
+    "In Code360 (`BinaryTreeNode`), node values are stored in `.data`, whereas LeetCode uses `.val`."
+  ]
+}

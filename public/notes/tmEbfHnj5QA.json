@@ -1,0 +1,59 @@
+{
+  "id": "tmEbfHnj5QA",
+  "part": 209,
+  "difficulty": "Medium",
+  "pattern": "Grid DP (Variable End)",
+  "quickSummary": "Find minimum path sum from triangle top (0, 0) to any bottom cell by tabulating bottom-up from the last row using two 1D arrays in O(n) space.",
+  "optimalTime": "O(n^2)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Given a triangle array of n rows, return the minimum path sum from top to bottom. From (i, j) you may step to (i + 1, j) or (i + 1, j + 1) on the row below.\nExample: triangle = [[2],[3,4],[6,5,7],[4,1,8,3]] -> 11 (2 + 3 + 5 + 1).\nConstraints: 1 <= n <= 200; -10^4 <= triangle[i][j] <= 10^4; follow-up asks for O(n) extra space.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized Bottom-Up Tabulation",
+      "isOptimal": true,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Because the start (0, 0) is fixed and any bottom cell can be the end, seed prev with the last row and roll upward so prev[0] holds the minimum total.",
+      "code": "class Solution:\n    def minimumTotal(self, triangle: list[list[int]]) -> int:\n        n = len(triangle)\n        prev = triangle[n - 1][:]  # Base case: bottom row values\n\n        # Roll upward from second-last row to row 0\n        for i in range(n - 2, -1, -1):\n            curr = [0] * (i + 1)\n            for j in range(i + 1):\n                down = triangle[i][j] + prev[j]\n                diagonal = triangle[i][j] + prev[j + 1]\n                curr[j] = min(down, diagonal)\n            prev = curr\n        return prev[0]"
+    },
+    {
+      "label": "Tabulation (Bottom-Up DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Initialize dp[n - 1] with the bottom row, then fill dp[i][j] = triangle[i][j] + min(dp[i + 1][j], dp[i + 1][j + 1]) upward until dp[0][0].",
+      "code": "class Solution:\n    def minimumTotal(self, triangle: list[list[int]]) -> int:\n        n = len(triangle)\n        dp = [[0] * n for _ in range(n)]\n        for j in range(n):\n            dp[n - 1][j] = triangle[n - 1][j]\n\n        for i in range(n - 2, -1, -1):\n            for j in range(i + 1):\n                down = triangle[i][j] + dp[i + 1][j]\n                diagonal = triangle[i][j] + dp[i + 1][j + 1]\n                dp[i][j] = min(down, diagonal)\n\n        return dp[0][0]"
+    },
+    {
+      "label": "Memoization (Top-Down DP)",
+      "isOptimal": false,
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n^2)",
+      "intuition": "Recurse top-down from (0, 0) to any cell in row n - 1, caching results in dp initialized with None (since triangle values can be negative).",
+      "code": "class Solution:\n    def solve(self, row: int, col: int, triangle: list[list[int]], dp: list[list[int | None]]) -> int:\n        if row == len(triangle) - 1:\n            return triangle[row][col]\n        if dp[row][col] is not None:\n            return dp[row][col]\n\n        down = triangle[row][col] + self.solve(row + 1, col, triangle, dp)\n        diagonal = triangle[row][col] + self.solve(row + 1, col + 1, triangle, dp)\n        dp[row][col] = min(down, diagonal)\n        return dp[row][col]\n\n    def minimumTotal(self, triangle: list[list[int]]) -> int:\n        n = len(triangle)\n        dp: list[list[int | None]] = [[None] * n for _ in range(n)]\n        return self.solve(0, 0, triangle, dp)"
+    },
+    {
+      "label": "Brute Force — Recursion",
+      "isOptimal": false,
+      "timeComplexity": "O(2^n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Branch from (0, 0) into down (row + 1, col) and diagonal (row + 1, col + 1) until reaching the bottom row.",
+      "code": "class Solution:\n    def solve(self, row: int, col: int, triangle: list[list[int]]) -> int:\n        if row == len(triangle) - 1:\n            return triangle[row][col]\n        down = triangle[row][col] + self.solve(row + 1, col, triangle)\n        diagonal = triangle[row][col] + self.solve(row + 1, col + 1, triangle)\n        return min(down, diagonal)\n\n    def minimumTotal(self, triangle: list[list[int]]) -> int:\n        return self.solve(0, 0, triangle)"
+    }
+  ],
+  "keyTakeaways": [
+    "Triangle introduces a fixed start (0, 0) with a variable end (any cell in row n - 1), so top-down starts at (0, 0) while bottom-up starts at row n - 1.",
+    "Going bottom-up avoids boundary checks altogether because every (i, j) for i < n - 1 is guaranteed to have both (i + 1, j) and (i + 1, j + 1).",
+    "Use `None` (not `-1`) for the memoization sentinel because `triangle[i][j]` can be negative (`-10^4 <= val <= 10^4`)."
+  ],
+  "dryRun": "triangle = [[2],[3,4],[6,5,7],[4,1,8,3]]:\n- Start: prev = [4, 1, 8, 3]\n- i = 2: [6+min(4,1), 5+min(1,8), 7+min(8,3)] -> prev = [7, 6, 10]\n- i = 1: [3+min(7,6), 4+min(6,10)] -> prev = [9, 10]\n- i = 0: [2+min(9,10)] -> prev = [11]\n-> Return prev[0] = 11",
+  "edgeCases": [
+    "Single-row triangle (`[[-10]]`): loop `range(n - 2, -1, -1)` does not execute; returns `prev[0] = -10`.",
+    "Negative numbers in triangle: initializing memo `dp` with `-1` causes false cache hits; use `None`.",
+    "Column bounds: at row `i`, `j` runs from `0` to `i` inclusive (`range(i + 1)`), never `range(n)`."
+  ],
+  "pythonTips": [
+    "`prev = triangle[n - 1][:]` makes a shallow copy of the bottom row so you do not mutate the input `triangle`.",
+    "Checking `if dp[row][col] is not None:` is safer and faster than truthiness (`if dp[row][col]:`), which breaks when a valid path sum is `0`."
+  ]
+}

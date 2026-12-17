@@ -1,0 +1,36 @@
+{
+  "id": "YjRRRTI3Bmo",
+  "part": 178,
+  "difficulty": "Hard",
+  "pattern": "Topological Sort (Kahn's Algorithm on Character DAG)",
+  "quickSummary": "Compare adjacent words to find the first differing character edge u -> v, then run Kahn's BFS over all present characters while guarding against prefix invalidation.",
+  "optimalTime": "O(N * L + K)",
+  "optimalSpace": "O(K + E)",
+  "problemSummary": "Given a sorted list of words from an alien language using lowercase English letters, deduce and return a string of all unique letters in valid alien lexicographical order, or `\"\"` if no valid order exists.\nExample: words = [\"baa\", \"abcd\", \"abca\", \"cab\", \"cad\"] -> \"bdac\"\nConstraints: 1 <= N <= 500; invalid prefix or cyclic dependencies must return `\"\"`.",
+  "approaches": [
+    {
+      "label": "Optimal — Adjacent Pair Comparison + Kahn's Topological Sort",
+      "isOptimal": true,
+      "timeComplexity": "O(N * L + K)",
+      "spaceComplexity": "O(K + E)",
+      "intuition": "In any sorted dictionary, only adjacent words need to be compared. At the first index where `w1[j] != w2[j]`, we learn `w1[j]` must come before `w2[j]` (`w1[j] -> w2[j]`). If `w1` is longer than `w2` and starts with `w2`, the dictionary is invalid. Finally, run Kahn's BFS across all unique characters; if a cycle prevents placing all unique letters, return `\"\"`.",
+      "code": "from collections import defaultdict, deque\nfrom typing import List\n\nclass Solution:\n    def findOrder(self, words: List[str]) -> str:\n        # Collect every unique character that appears in the dictionary\n        unique_chars = {ch for word in words for ch in word}\n        adj = defaultdict(set)\n        indegree = {ch: 0 for ch in unique_chars}\n\n        # Compare each adjacent pair of words to extract ordering edges\n        for i in range(len(words) - 1):\n            w1, w2 = words[i], words[i + 1]\n            min_len = min(len(w1), len(w2))\n\n            # Invalid case: longer word comes before its own prefix (e.g. \"abc\", \"ab\")\n            if len(w1) > len(w2) and w1[:min_len] == w2[:min_len]:\n                return \"\"\n\n            for j in range(min_len):\n                if w1[j] != w2[j]:\n                    # Only add each directed edge once so indegree stays accurate\n                    if w2[j] not in adj[w1[j]]:\n                        adj[w1[j]].add(w2[j])\n                        indegree[w2[j]] += 1\n                    break  # Only the FIRST mismatch determines order\n\n        # Kahn's Algorithm (BFS Topological Sort)\n        queue = deque(ch for ch in unique_chars if indegree[ch] == 0)\n        order = []\n\n        while queue:\n            ch = queue.popleft()\n            order.append(ch)\n            for nxt in adj[ch]:\n                indegree[nxt] -= 1\n                if indegree[nxt] == 0:\n                    queue.append(nxt)\n\n        # If not all characters were placed, a cycle exists -> invalid order\n        if len(order) != len(unique_chars):\n            return \"\"\n\n        return \"\".join(order)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Break immediately after the FIRST differing character between `w1` and `w2` — later characters don't affect order.",
+    "Always check the prefix trap: `[\"abc\", \"ab\"]` has no character mismatch, yet is impossible in any alphabet.",
+    "Use a `set` for `adj[u]` so duplicate edges from different word pairs don't inflate `indegree[v]`.",
+    "If `len(order) < len(unique_chars)`, a cycle exists (e.g., `a -> b -> a`) -> return `\"\"`."
+  ],
+  "dryRun": "words = [\"baa\", \"abcd\", \"abca\", \"cab\", \"cad\"]\nPairs:\n- baa vs abcd -> b -> a\n- abcd vs abca -> d -> a\n- abca vs cab -> a -> c\n- cab vs cad -> b -> d\nIndegrees: b:0, d:1, a:2, c:1\nQueue: [b] -> pop b -> d:0, a:1 -> push d -> pop d -> a:0 -> push a -> pop a -> c:0 -> push c -> pop c\nResult: \"bdac\"",
+  "edgeCases": [
+    "Prefix violation (`[\"abc\", \"ab\"]`): must return `\"\"`.",
+    "Cycle in rules (`[\"a\", \"b\", \"a\"]`): `a -> b` and `b -> a` -> `len(order) == 0 != 2` -> returns `\"\"`.",
+    "Single word or isolated letters with no constraints (`[\"z\", \"z\"]`): all unique chars still appear in result."
+  ],
+  "pythonTips": [
+    "Using a dictionary `{ch: 0 for ch in unique_chars}` handles arbitrary character sets cleanly without `ord(ch) - ord('a')` index math.",
+    "GFG's older signature passed `(dict, N, K)` while newer GFG uses `(words)` — using `unique_chars` works for both."
+  ]
+}

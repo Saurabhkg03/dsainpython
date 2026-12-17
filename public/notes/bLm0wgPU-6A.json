@@ -1,0 +1,52 @@
+{
+  "id": "bLm0wgPU-6A",
+  "part": 2,
+  "difficulty": "Concept",
+  "pattern": "Asymptotic Analysis (Big-O)",
+  "quickSummary": "Measure algorithm growth using worst-case Big-O steps and auxiliary memory, dropping constants and lower-order terms.",
+  "optimalTime": "O(1) to O(n^2)",
+  "optimalSpace": "O(1) to O(n)",
+  "problemSummary": "Explains how to evaluate Time Complexity (growth rate of steps with input size `n`, independent of hardware) and Space Complexity (auxiliary memory + call stack).\nCovers the 3 Big-O rules: always analyze worst case, drop constant multipliers, and drop lower-order terms; also compares Big-O, Omega, and Theta.\nExample: Sum 1..n via loop takes O(n) time vs Gauss formula `n * (n + 1) // 2` taking O(1) time.\nConstraints: Never mutate the input structure unnecessarily just to save space; count auxiliary space separately.",
+  "approaches": [
+    {
+      "label": "Time Complexity Growth Patterns — O(1), O(log n), O(n), O(n^2)",
+      "isOptimal": true,
+      "timeComplexity": "O(1) / O(log n) / O(n) / O(n^2)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Count how operations scale with `n`: constant formulas take O(1), halving `n` takes O(log n), sequential loops add (O(n) + O(n) = O(n)), and nested loops multiply (O(n * n) = O(n^2)).",
+      "code": "def sum_formula(n: int) -> int:\n    # O(1) time, O(1) space: single arithmetic evaluation\n    return n * (n + 1) // 2\n\n\ndef halving_steps(n: int) -> int:\n    # O(log n) time, O(1) space: problem size halves every iteration\n    steps = 0\n    while n > 1:\n        n //= 2\n        steps += 1\n    return steps\n\n\ndef sequential_vs_nested(n: int) -> tuple[int, int]:\n    # Sequential loops: n + n = 2n -> O(n) (drop constant 2)\n    seq_ops = 0\n    for _ in range(n):\n        seq_ops += 1\n    for _ in range(n):\n        seq_ops += 1\n\n    # Nested loops: n * n -> O(n^2)\n    nested_ops = 0\n    for _ in range(n):\n        for _ in range(n):\n            nested_ops += 1\n\n    return seq_ops, nested_ops\n\n\nif __name__ == \"__main__\":\n    print(\"Sum(100000):\", sum_formula(100000))\n    print(\"Halving 1000:\", halving_steps(1000), \"steps\")\n    print(\"Seq vs Nested (n=100):\", sequential_vs_nested(100))\n"
+    },
+    {
+      "label": "Space Complexity — Auxiliary Space & Recursion Call Stack",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1) / O(n)",
+      "intuition": "Auxiliary space is extra memory allocated beyond the input. A scalar accumulator uses O(1), a new result list uses O(n), and recursion of depth `n` uses O(n) call-stack frames.",
+      "code": "def total_sum(nums: list[int]) -> int:\n    # O(1) auxiliary space: only one extra integer variable\n    total = 0\n    for x in nums:\n        total += x\n    return total\n\n\ndef build_squares(nums: list[int]) -> list[int]:\n    # O(n) auxiliary space: creates a new output list of size n\n    result = []\n    for x in nums:\n        result.append(x * x)\n    return result\n\n\ndef factorial(n: int) -> int:\n    # O(n) time and O(n) auxiliary space due to n active stack frames\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\n\nif __name__ == \"__main__\":\n    arr = [1, 2, 3, 4, 5]\n    print(\"Sum:\", total_sum(arr))\n    print(\"Squares:\", build_squares(arr))\n    print(\"5!:\", factorial(5))\n"
+    },
+    {
+      "label": "Time-Space Trade-off — Duplicate Check",
+      "isOptimal": false,
+      "timeComplexity": "O(n) vs O(n^2)",
+      "spaceComplexity": "O(n) vs O(1)",
+      "intuition": "You can often trade O(n) extra space (a hash set) to drop worst-case time from O(n^2) nested comparisons down to O(n).",
+      "code": "def has_duplicate_slow(nums: list[int]) -> bool:\n    # O(n^2) time, O(1) auxiliary space\n    n = len(nums)\n    for i in range(n):\n        for j in range(i + 1, n):\n            if nums[i] == nums[j]:\n                return True\n    return False\n\n\ndef has_duplicate_fast(nums: list[int]) -> bool:\n    # O(n) average time, O(n) auxiliary space\n    seen: set[int] = set()\n    for x in nums:\n        if x in seen:\n            return True\n        seen.add(x)\n    return False\n\n\nif __name__ == \"__main__\":\n    sample = [4, 1, 7, 3, 1]\n    print(\"Slow:\", has_duplicate_slow(sample))\n    print(\"Fast:\", has_duplicate_fast(sample))\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Time complexity measures how steps grow with `n`, never wall-clock seconds.",
+    "Apply the 3 Big-O rules: (1) take worst case, (2) drop constants (`3n + 2 -> O(n)`), (3) drop lower-order terms (`n^2 + n -> O(n^2)`).",
+    "Big-O is upper bound (worst case), Omega is lower bound (best case), and Theta is tight bound.",
+    "Auxiliary space = extra variables/containers + recursion call stack; avoid mutating the input array in-place unless the problem asks for it."
+  ],
+  "dryRun": "Step counting for loop `i = 1; while i <= n: print(); i += 1` with n = 5:\n1 assignment (i = 1) -> 6 condition checks (i = 1..5 True, i = 6 False) -> 5 prints -> 5 increments\nTotal = 1 + 6 + 5 + 5 = 17 steps -> general formula 3n + 2 -> drop constants & +2 -> O(n).",
+  "edgeCases": [
+    "Best-case early return (e.g., target at index 0 in linear search is Omega(1), but worst-case missing target is O(n)).",
+    "Recursive functions with no extra arrays still use O(depth) space on the call stack.",
+    "Two separate variables `n` and `m` (e.g., two different arrays) yield O(n + m) or O(n * m), not O(n) or O(n^2)."
+  ],
+  "pythonTips": [
+    "Always use integer division `//` (not `/`) for discrete step formulas like `n * (n + 1) // 2` to avoid float precision loss on large integers.",
+    "Python's default recursion limit is ~1000 frames; deep O(n) recursion can raise `RecursionError` unless converted to iteration or adjusted with `sys.setrecursionlimit`."
+  ]
+}

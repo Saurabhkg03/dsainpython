@@ -1,0 +1,44 @@
+{
+  "id": "fgurDxhawRw",
+  "part": 11,
+  "difficulty": "Concept",
+  "pattern": "Parameterized Recursion",
+  "quickSummary": "Pass state and bounds through function parameters instead of globals to write clean head and tail recursion.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Learn how to control recursion without global variables by passing state and stopping bounds as function parameters.\nCovers printing x exactly n times, printing 1 to N (head recursion), and printing N to 1 via both head recursion and tail recursion (backtracking).\nExample: n = 4 -> print_1_to_n outputs 1 2 3 4; print_n_to_1 outputs 4 3 2 1.",
+  "approaches": [
+    {
+      "label": "Head vs Tail Recursion (1 to N & N to 1)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "In head recursion, work (like print) runs before the recursive call so output appears while descending the call stack; in tail recursion (backtracking), work runs after the recursive call returns so output appears while unwinding.",
+      "code": "def print_1_to_n_head(i: int, n: int) -> None:\n    \"\"\"Head recursion: print before recursing -> outputs 1..n.\"\"\"\n    if i > n:\n        return\n    print(i, end=\" \")          # work before recursive call\n    print_1_to_n_head(i + 1, n)\n\n\ndef print_n_to_1_tail(i: int, n: int) -> None:\n    \"\"\"Backtracking (work after call): recurses 1..n, prints n..1 on unwind.\"\"\"\n    if i > n:\n        return\n    print_n_to_1_tail(i + 1, n)\n    print(i, end=\" \")          # executes as frames pop from stack\n\n\ndef print_n_to_1_head(n: int) -> None:\n    \"\"\"Head recursion without extra index i -> outputs n..1.\"\"\"\n    if n == 0:\n        return\n    print(n, end=\" \")\n    print_n_to_1_head(n - 1)\n\n\ndef print_1_to_n_tail(n: int) -> None:\n    \"\"\"Backtracking without extra index i -> outputs 1..n on unwind.\"\"\"\n    if n == 0:\n        return\n    print_1_to_n_tail(n - 1)\n    print(n, end=\" \")\n\n\nif __name__ == \"__main__\":\n    print_1_to_n_head(1, 4)    # 1 2 3 4\n    print()\n    print_n_to_1_tail(1, 4)    # 4 3 2 1\n    print()\n    print_n_to_1_head(4)       # 4 3 2 1\n    print()\n    print_1_to_n_tail(4)       # 1 2 3 4\n"
+    },
+    {
+      "label": "Print X Exactly N Times (Parameterized Counter)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Carry both the value x and remaining count n as parameters, printing x and decrementing n until hitting the base case n == 0.",
+      "code": "def print_x_n_times(x: int, n: int) -> None:\n    \"\"\"Print value x exactly n times using parameter decrement.\"\"\"\n    if n <= 0:\n        return\n    print(x)\n    print_x_n_times(x, n - 1)  # reduce remaining count toward base case\n\n\nif __name__ == \"__main__\":\n    print_x_n_times(15, 4)     # prints 15 four times\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Avoid global counters in recursion; pass changing state (index i, remaining count n) as parameters.",
+    "Every recursive function needs a clear base case (e.g., i > n or n == 0) that terminates before infinite calls.",
+    "Placing print() before the recursive call executes top-down; placing it after executes bottom-up during stack unwinding (backtracking).",
+    "Drawing the recursion tree (e.g., f(1, 4) -> f(2, 4) -> ... -> f(5, 4)) clarifies call order and return flow."
+  ],
+  "dryRun": "print_n_to_1_tail(1, 4):\n  f(1, 4) -> calls f(2, 4) [paused before print(1)]\n  f(2, 4) -> calls f(3, 4) [paused before print(2)]\n  f(3, 4) -> calls f(4, 4) [paused before print(3)]\n  f(4, 4) -> calls f(5, 4) [paused before print(4)]\n  f(5, 4) -> 5 > 4 -> return\n  Unwind: print(4) -> print(3) -> print(2) -> print(1) => Output: 4 3 2 1",
+  "edgeCases": [
+    "n = 0 or n < 0: guard with n <= 0 or i > n so the base case triggers immediately without negative infinite recursion.",
+    "n = 1: executes one print and immediately hits the base case on the next call.",
+    "Large n (> ~1000 in Python): exceeds default recursion limit and raises RecursionError."
+  ],
+  "pythonTips": [
+    "Python's default recursion limit is 1000 (check/adjust with sys.getrecursionlimit() / sys.setrecursionlimit()).",
+    "Python does not perform tail-call optimization (TCO), so even tail-recursive calls consume O(n) stack frames."
+  ]
+}

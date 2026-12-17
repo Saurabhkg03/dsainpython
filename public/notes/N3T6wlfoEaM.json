@@ -1,0 +1,43 @@
+{
+  "id": "N3T6wlfoEaM",
+  "part": 104,
+  "difficulty": "Easy",
+  "pattern": "Linked List / Design",
+  "quickSummary": "Point a `top` reference at the head of a linked list and track `_size` so push, pop, peek, isEmpty, and size all execute in strict O(1) time.",
+  "optimalTime": "O(1) per op",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Implement a dynamic-size Stack using a Linked List supporting `push(x)`, `pop()`, `peek()` (return top or -1 if empty), `isEmpty()`, and `size()`.\nExample: `push(5), push(3), push(4), peek() -> 4, pop() -> 4, size() -> 2, isEmpty() -> False`.\nConstraints: `1 <= queries <= 10^3`, `0 <= x <= 10^5`; no built-in arrays or list-backed stacks allowed.",
+  "approaches": [
+    {
+      "label": "Optimal — Singly Linked List (Head as Top)",
+      "isOptimal": true,
+      "timeComplexity": "O(1) for push / pop / peek / isEmpty / size",
+      "spaceComplexity": "O(n)",
+      "intuition": "Insert and delete at the head (`self.top`) of a singly linked list so no traversal is ever needed, and maintain an integer `_size` counter for O(1) `size()`.",
+      "code": "class Node:\n    def __init__(self, data: int):\n        self.data = data\n        self.next = None\n\n\nclass myStack:\n    def __init__(self):\n        self.top = None\n        self._size = 0\n\n    def push(self, x: int) -> None:\n        new_node = Node(x)\n        new_node.next = self.top  # Link new node ahead of old top\n        self.top = new_node       # Update top pointer\n        self._size += 1\n\n    def pop(self) -> int:\n        if self.top is None:\n            return -1\n        val = self.top.data\n        self.top = self.top.next  # Advance top to next node\n        self._size -= 1\n        return val\n\n    def peek(self) -> int:\n        if self.top is None:\n            return -1\n        return self.top.data\n\n    def isEmpty(self) -> bool:\n        return self.top is None\n\n    def size(self) -> int:\n        return self._size\n"
+    },
+    {
+      "label": "Alternative — Doubly Linked List (Tail as Top)",
+      "isOptimal": false,
+      "timeComplexity": "O(1) for push / pop / peek / isEmpty / size",
+      "spaceComplexity": "O(n)",
+      "intuition": "Use doubly linked nodes (`prev`, `next`) with `head` and `tail` pointers as taught in the DLL lecture: push appends after `tail` and pop removes `tail` via `tail.prev`.",
+      "code": "class DLLNode:\n    def __init__(self, data: int):\n        self.data = data\n        self.prev = None\n        self.next = None\n\n\nclass MyStackDLL:\n    def __init__(self):\n        self.head = None\n        self.tail = None\n        self._size = 0\n\n    def push(self, x: int) -> None:\n        node = DLLNode(x)\n        if self.head is None:\n            self.head = self.tail = node\n        else:\n            node.prev = self.tail\n            self.tail.next = node\n            self.tail = node\n        self._size += 1\n\n    def pop(self) -> int:\n        if self.tail is None:\n            return -1\n        val = self.tail.data\n        if self.head is self.tail:  # Single-node stack becomes empty\n            self.head = self.tail = None\n        else:\n            self.tail = self.tail.prev\n            self.tail.next = None\n        self._size -= 1\n        return val\n\n    def peek(self) -> int:\n        return -1 if self.tail is None else self.tail.data\n\n    def isEmpty(self) -> bool:\n        return self._size == 0\n\n    def size(self) -> int:\n        return self._size\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Always treat the linked list head as the stack top for singly linked lists so both push and pop run in O(1) without tail traversal.",
+    "Tracking `_size` as a counter keeps `size()` O(1) instead of O(n) traversal.",
+    "With a doubly linked list (`head` and `tail`), both ends support O(1) updates, easily extending to queues and deques."
+  ],
+  "dryRun": "top=None, _size=0 -> push(5): top=5->None, _size=1 -> push(3): top=3->5->None, _size=2 -> push(4): top=4->3->5->None, _size=3 -> peek(): 4 -> pop(): returns 4, top=3->5->None, _size=2 -> size(): 2.",
+  "edgeCases": [
+    "Calling `pop()` or `peek()` on an empty stack (`top is None`) must return `-1` without raising AttributeError or decrementing `_size` below 0.",
+    "Popping the last remaining node in DLL must reset both `head` and `tail` to `None` to avoid dangling pointers.",
+    "Pushing after completely emptying the stack must re-initialize `top` (or `head`/`tail`) cleanly."
+  ],
+  "pythonTips": [
+    "Use `is None` / `is not None` for pointer checks in Python rather than `== None`.",
+    "Name the internal counter `_size` (with leading underscore) so it never collides with the `size()` method name."
+  ]
+}

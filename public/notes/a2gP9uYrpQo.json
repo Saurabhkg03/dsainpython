@@ -1,0 +1,45 @@
+{
+  "id": "a2gP9uYrpQo",
+  "part": 27,
+  "difficulty": "Easy",
+  "pattern": "Two Pointers",
+  "quickSummary": "Deduplicate a sorted array in-place using two pointers: scan with j and place each new unique value at i + 1.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given a sorted integer array `nums`, modify it in-place so the first `k` elements hold each unique value once in sorted order, and return `k`. Elements beyond index `k - 1` do not matter.\nExample: `nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]` -> returns `5`, `nums[:5] = [0, 1, 2, 3, 4]`.\nConstraints: `1 <= len(nums) <= 3 * 10^4`, `-100 <= nums[i] <= 100`, `nums` is sorted in non-decreasing order.",
+  "approaches": [
+    {
+      "label": "Optimal — Two Pointers (Slow & Fast)",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Because `nums` is sorted, duplicates are always contiguous. Keep slow pointer `i` at the end of the unique prefix and advance fast pointer `j`; whenever `nums[j] != nums[i]`, advance `i` and swap `nums[j]` into `nums[i]`.",
+      "code": "class Solution:\n    def removeDuplicates(self, nums: list[int]) -> int:\n        if not nums:\n            return 0\n\n        i = 0  # Index of the last confirmed unique element\n        j = i + 1\n        while j < len(nums):\n            if nums[j] != nums[i]:\n                i += 1\n                # Move newly discovered unique value into the next unique slot\n                nums[j], nums[i] = nums[i], nums[j]\n            j += 1\n\n        return i + 1\n"
+    },
+    {
+      "label": "Brute Force — Dictionary Keys",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Insert every element as a key in a Python `dict` (which preserves insertion order and keeps keys unique), then overwrite the prefix of `nums` with those keys.",
+      "code": "class Solution:\n    def removeDuplicates(self, nums: list[int]) -> int:\n        unique_map = {}\n        for val in nums:\n            unique_map[val] = 0  # Keys stay sorted since input is sorted\n\n        idx = 0\n        for key in unique_map:\n            nums[idx] = key\n            idx += 1\n        return idx\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Sorted order guarantees identical elements sit next to each other, eliminating the need for a hash set or dictionary.",
+    "Pointer `i` marks the boundary of the deduplicated prefix; `i + 1` is the exact count of unique elements.",
+    "LeetCode only validates `nums[:k]`, so values remaining at indices `>= k` can be anything.",
+    "In the Brute Force approach, `dict` takes `O(n)` extra space in the worst case (when all elements are already unique)."
+  ],
+  "dryRun": "nums = [1, 1, 2, 2, 3]\ninit: i = 0, j = 1\nj=1: nums[1]==nums[0] (1==1) -> skip, j=2\nj=2: nums[2]!=nums[0] (2!=1) -> i=1, swap nums[1]&nums[2] -> [1, 2, 1, 2, 3], j=3\nj=3: nums[3]==nums[1] (2==2) -> skip, j=4\nj=4: nums[4]!=nums[1] (3!=2) -> i=2, swap nums[2]&nums[4] -> [1, 2, 3, 2, 1], j=5\nend: return i + 1 = 3 (prefix [1, 2, 3])",
+  "edgeCases": [
+    "Single element (`[7]`): `while j < 1` never runs, returns `1`.",
+    "All elements identical (`[2, 2, 2, 2]`): `i` stays at `0`, returns `1`.",
+    "All elements already unique (`[1, 2, 3, 4]`): swaps each element with itself, returns `len(nums)`."
+  ],
+  "pythonTips": [
+    "Use `list[int]` (Python 3.9+) instead of `List[int]` to avoid needing `from typing import List`.",
+    "Python's tuple-unpacking swap `nums[i], nums[j] = nums[j], nums[i]` evaluates the right side first and swaps in one statement without a `temp` variable.",
+    "Dictionaries in Python 3.7+ preserve insertion order, which is why the Brute Force dict trick works on sorted inputs without re-sorting keys."
+  ]
+}

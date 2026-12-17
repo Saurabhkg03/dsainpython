@@ -1,0 +1,36 @@
+{
+  "id": "cWdtik-TGd0",
+  "part": 107,
+  "difficulty": "Medium",
+  "pattern": "Stack (Expression Parsing)",
+  "quickSummary": "Use a stack to reorder operators by precedence and associativity in one pass while sending operands straight to output.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Convert an infix expression string s containing operands, +, -, *, /, ^, and parentheses into postfix notation.\nPrecedence: ^ (highest, right-to-left) > *, / (left-to-right) > +, - (lowest, left-to-right).\nExample: s = \"a*(b+c)/d\" -> \"abc+*d/\"; s = \"a^b^c\" -> \"abc^^\".",
+  "approaches": [
+    {
+      "label": "Optimal — Shunting-Yard Precedence Stack",
+      "isOptimal": true,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Operands keep their relative order and go straight to output, while operators wait on a stack until all higher-precedence (or equal-precedence left-associative) operators ahead of them are emitted.",
+      "code": "class Solution:\n    def InfixtoPostfix(self, s: str) -> str:\n        prec = {\"+\": 1, \"-\": 1, \"*\": 2, \"/\": 2, \"^\": 3}\n        stack: list[str] = []\n        result: list[str] = []\n\n        for ch in s:\n            if ch.isalnum():\n                result.append(ch)\n            elif ch == \"(\":\n                stack.append(ch)\n            elif ch == \")\":\n                # Emit everything inside the current (...) group\n                while stack and stack[-1] != \"(\":\n                    result.append(stack.pop())\n                if stack:\n                    stack.pop()  # Discard '('\n            else:\n                # Pop strictly higher precedence, or equal precedence when left-associative\n                # '^' is right-associative, so equal '^' stays on the stack\n                while stack and stack[-1] != \"(\" and (\n                    prec.get(stack[-1], 0) > prec.get(ch, 0)\n                    or (prec.get(stack[-1], 0) == prec.get(ch, 0) and ch != \"^\")\n                ):\n                    result.append(stack.pop())\n                stack.append(ch)\n\n        # Flush remaining operators\n        while stack:\n            result.append(stack.pop())\n\n        return \"\".join(result)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Operands (letters/digits) never need the stack; append them immediately to the output list.",
+    "An opening '(' acts as a barrier on the stack with effective precedence 0 until its matching ')' pops everything up to '('.",
+    "Use `>=` precedence popping for left-associative operators (+, -, *, /), but strict `>` for right-associative `^` so `a^b^c` becomes `abc^^` instead of `ab^c^`.",
+    "Collect output characters in a list and join once at the end to avoid O(n^2) repeated string concatenation."
+  ],
+  "dryRun": "s = \"a*(b+c)/d\"\n'a' -> res=['a'], st=[]\n'*' -> res=['a'], st=['*']\n'(' -> res=['a'], st=['*', '(']\n'b' -> res=['a', 'b'], st=['*', '(']\n'+' -> res=['a', 'b'], st=['*', '(', '+']\n'c' -> res=['a', 'b', 'c'], st=['*', '(', '+']\n')' -> pop '+' to res, pop '(' -> res=['a','b','c','+'], st=['*']\n'/' -> prec('*')==prec('/') and '/'!='^' -> pop '*', push '/' -> res=['a','b','c','+','*'], st=['/']\n'd' -> res=['a','b','c','+','*','d'], st=['/']\nend -> pop '/' -> \"abc+*d/\"",
+  "edgeCases": [
+    "Right-associative chained powers like `a^b^c`: must produce `abc^^`, not `ab^c^`.",
+    "Nested parentheses such as `((a+b)*c)`: inner groups resolve before outer operators.",
+    "Single operand like `a` or no operators: stack stays empty and output is `a`."
+  ],
+  "pythonTips": [
+    "Use `ch.isalnum()` instead of chained range checks `('a' <= ch <= 'z') or ...` for clean, readable operand detection.",
+    "Build the output in a `list` and return `\"\".join(result)` rather than `ans += ch` inside the loop."
+  ]
+}

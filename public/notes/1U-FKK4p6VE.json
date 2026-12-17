@@ -1,0 +1,43 @@
+{
+  "id": "1U-FKK4p6VE",
+  "part": 103,
+  "difficulty": "Easy",
+  "pattern": "Stack / Queue Simulation",
+  "quickSummary": "Use two stacks (in_stack and out_stack) with lazy transfer: push to in_stack in O(1) and pour into out_stack only when empty for amortized O(1) pop/peek.",
+  "optimalTime": "O(1) amortized per op",
+  "optimalSpace": "O(n)",
+  "problemSummary": "Design `MyQueue` supporting FIFO operations `push(x)`, `pop()`, `peek()`, and `empty()` using only two stacks (`append`, `pop`, `[-1]`, `len`).\nExample: `push(1), push(2), peek() -> 1, pop() -> 1, empty() -> False`.\nConstraints: `1 <= x <= 9`, at most 100 calls, all `pop`/`peek` calls are valid. Follow-up: achieve amortized O(1) per operation.",
+  "approaches": [
+    {
+      "label": "Optimal — Two Stacks with Lazy Transfer (Amortized O(1))",
+      "isOptimal": true,
+      "timeComplexity": "O(1) push/empty, Amortized O(1) pop/peek",
+      "spaceComplexity": "O(n)",
+      "intuition": "New items always go onto `in_stack`. Only when `out_stack` is empty do we dump all items from `in_stack` into `out_stack`, reversing their order once per element.",
+      "code": "class MyQueue:\n    def __init__(self):\n        self.in_stack = []   # Receives new pushes (back of queue)\n        self.out_stack = []  # Serves pop/peek (front of queue)\n\n    def push(self, x: int) -> None:\n        self.in_stack.append(x)\n\n    def pop(self) -> int:\n        self.peek()  # Ensure out_stack holds the oldest element on top\n        return self.out_stack.pop()\n\n    def peek(self) -> int:\n        if not self.out_stack:\n            # Move all elements from in_stack to out_stack to reverse LIFO -> FIFO\n            while self.in_stack:\n                self.out_stack.append(self.in_stack.pop())\n        return self.out_stack[-1]\n\n    def empty(self) -> bool:\n        return not self.in_stack and not self.out_stack\n"
+    },
+    {
+      "label": "Brute Force — Two Stacks with Costly Push (O(n) Push)",
+      "isOptimal": false,
+      "timeComplexity": "O(n) push, O(1) pop / peek / empty",
+      "spaceComplexity": "O(n)",
+      "intuition": "On every `push(x)`, move all items from `s1` to `s2`, push `x` onto `s1`, and move everything back to `s1` so the oldest item always stays on top of `s1`.",
+      "code": "class MyQueue:\n    def __init__(self):\n        self.s1 = []  # Front of queue is always at s1[-1]\n        self.s2 = []  # Temporary stack used during push\n\n    def push(self, x: int) -> None:\n        while self.s1:\n            self.s2.append(self.s1.pop())\n        self.s1.append(x)\n        while self.s2:\n            self.s1.append(self.s2.pop())\n\n    def pop(self) -> int:\n        return self.s1.pop()\n\n    def peek(self) -> int:\n        return self.s1[-1]\n\n    def empty(self) -> bool:\n        return len(self.s1) == 0\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Reversing a stack twice restores original order, while reversing once turns LIFO into FIFO.",
+    "With lazy transfer, each element is pushed to `in_stack`, moved once to `out_stack`, and popped once — 3 operations total, hence amortized O(1).",
+    "`pop()` delegates to `peek()` so the transfer logic lives in a single place without code duplication."
+  ],
+  "dryRun": "push(1) -> in=[1], out=[] -> push(2) -> in=[1,2], out=[] -> peek(): out empty -> transfer: out=[2,1], in=[] -> returns 1 -> push(3) -> in=[3], out=[2,1] -> pop(): out non-empty -> pops 1 -> out=[2].",
+  "edgeCases": [
+    "Interleaved `push` and `pop`: never transfer `in_stack` into `out_stack` while `out_stack` is non-empty, or newer items will jump ahead of older ones.",
+    "`empty()` must check BOTH `not self.in_stack and not self.out_stack` — one stack can be empty while items sit in the other.",
+    "Repeated `peek()` calls should not re-trigger transfers once `out_stack` is populated."
+  ],
+  "pythonTips": [
+    "Python `list` is an O(1) amortized stack using `.append()` and `.pop()` (never `.pop(0)`).",
+    "`not self.in_stack and not self.out_stack` is cleaner and more Pythonic than checking `len(...) == 0`."
+  ]
+}

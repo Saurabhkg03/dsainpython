@@ -1,0 +1,41 @@
+{
+  "id": "dsARpzWOtxs",
+  "part": 220,
+  "difficulty": "Medium",
+  "pattern": "2D DP on Strings (Contiguous Substring)",
+  "quickSummary": "Reset curr[j] = 0 whenever characters differ; on match, curr[j] = 1 + prev[j - 1] and track the global maximum across all cells.",
+  "optimalTime": "O(n * m)",
+  "optimalSpace": "O(m)",
+  "problemSummary": "Given two strings `s1` and `s2`, find the length of the longest contiguous substring common to both.\nExample: s1 = \"ABCDGH\", s2 = \"ACDGHR\" -> 4 (\"CDGH\")\nConstraints: 1 <= len(s1), len(s2) <= 1000; case-sensitive.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized 1D Rolling DP",
+      "isOptimal": true,
+      "timeComplexity": "O(n * m)",
+      "spaceComplexity": "O(m)",
+      "intuition": "Unlike subsequence (LCS), a substring must be contiguous. Define `curr[j]` as the longest common substring ENDING at `s1[i-1]` and `s2[j-1]`. If they match, extend `1 + prev[j-1]`; if they don't match, reset `curr[j] = 0`. The answer is the maximum value seen in any cell.",
+      "code": "class Solution:\n    def longestCommonSubstr(self, s1: str, s2: str) -> int:\n        n, m = len(s1), len(s2)\n        prev = [0] * (m + 1)\n        max_len = 0\n\n        for i in range(1, n + 1):\n            curr = [0] * (m + 1)\n            for j in range(1, m + 1):\n                if s1[i - 1] == s2[j - 1]:\n                    curr[j] = 1 + prev[j - 1]\n                    if curr[j] > max_len:\n                        max_len = curr[j]\n                else:\n                    # Contiguity broken -> reset streak to 0\n                    curr[j] = 0\n            prev = curr\n\n        return max_len\n"
+    },
+    {
+      "label": "Tabulation — Bottom-Up 2D DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n * m)",
+      "spaceComplexity": "O(n * m)",
+      "intuition": "Store `dp[i][j]` for all pairs and track the global maximum `max_len` (note: the answer is NOT `dp[n][m]`, because the longest substring can end anywhere).",
+      "code": "class Solution:\n    def longestCommonSubstr(self, s1: str, s2: str) -> int:\n        n, m = len(s1), len(s2)\n        dp = [[0] * (m + 1) for _ in range(n + 1)]\n        max_len = 0\n\n        for i in range(1, n + 1):\n            for j in range(1, m + 1):\n                if s1[i - 1] == s2[j - 1]:\n                    dp[i][j] = 1 + dp[i - 1][j - 1]\n                    max_len = max(max_len, dp[i][j])\n                else:\n                    dp[i][j] = 0\n\n        return max_len\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Key difference from LCS: on mismatch `s1[i-1] != s2[j-1]`, set `dp[i][j] = 0` (NOT `max(dp[i-1][j], dp[i][j-1])`).",
+    "The final answer is the MAXIMUM across the entire DP table (`max_len`), NOT `dp[n][m]`!",
+    "You can even omit `else: curr[j] = 0` since `curr` starts initialized with all `0`s."
+  ],
+  "dryRun": "s1 = \"abcjklp\", s2 = \"acjkp\"\nMatches:\n'a'=='a' -> 1\n'c'=='c' -> 1\n'j'=='j' -> 1 + prev['c']? No, prev was 'b'!= 'c' -> 1\n'k'=='k' -> 1 + 1 = 2\n'p'!='l' -> 0; 'p'=='p' -> 1\nWait: 'c' at i=3, j=2 -> 1; then 'j' at i=4, j=3 -> 1+1=2; 'k' at i=5, j=4 -> 1+2=3 ('cjk')!\nmax_len = 3",
+  "edgeCases": [
+    "Case sensitivity (`\"YZ\"`, `\"yz\"`): `'Y' != 'y'` -> returns `0`.",
+    "Single character match (`\"abc\"`, `\"acb\"`): returns `1`."
+  ],
+  "pythonTips": [
+    "You can even iterate `j` backwards in a single 1D `dp` array: `dp[j] = 1 + dp[j - 1] if s1[i-1] == s2[j-1] else 0`."
+  ]
+}

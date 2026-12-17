@@ -1,0 +1,51 @@
+{
+  "id": "FfTbMO4o9OI",
+  "part": 47,
+  "difficulty": "Easy",
+  "pattern": "Binary Search (Lower Bound)",
+  "quickSummary": "Track the best candidate index while halving the sorted array to find Lower Bound (arr[i] >= x) or GFG Floor (arr[i] <= x) in O(log n).",
+  "optimalTime": "O(log n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Lecture defines **Lower Bound**: smallest index `i` with `arr[i] >= x` (default `n`). The linked GFG problem (**Floor in Sorted Array**) asks for the largest index `i` where `arr[i] <= x` (last occurrence on ties, `-1` if none).\nExample (Floor): `arr = [1, 2, 8, 10, 10, 12, 19], x = 11` -> `4` (value `10`).\nConstraints: `1 <= len(arr) <= 10^6`, `1 <= arr[i] <= 10^6`.",
+  "approaches": [
+    {
+      "label": "Optimal — Binary Search (GFG Floor: last arr[i] <= x)",
+      "isOptimal": true,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Keep `ans = -1` for the best valid floor index seen so far. Whenever `arr[mid] <= x`, record `mid` and push `low = mid + 1` to find a larger or later occurrence; otherwise move `high = mid - 1`.",
+      "code": "class Solution:\n    def findFloor(self, arr: list[int], x: int) -> int:\n        low, high = 0, len(arr) - 1\n        ans = -1  # -1 means no element <= x exists\n\n        while low <= high:\n            mid = (low + high) // 2\n            if arr[mid] <= x:\n                ans = mid      # Valid floor; try right half for a larger/later index\n                low = mid + 1\n            else:\n                high = mid - 1\n\n        return ans\n"
+    },
+    {
+      "label": "Lecture Template — Standard Lower Bound (first arr[i] >= target)",
+      "isOptimal": false,
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Initialize `lb = len(nums)` as the sentinel. Whenever `nums[mid] >= target`, store `lb = mid` as a candidate and search left (`high = mid - 1`) for an earlier qualifying index.",
+      "code": "def lower_bound(nums: list[int], target: int) -> int:\n    n = len(nums)\n    lb = n  # Default when all elements are < target\n    low, high = 0, n - 1\n\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] >= target:\n            lb = mid        # Candidate lower bound; look left for smallest index\n            high = mid - 1\n        else:\n            low = mid + 1\n\n    return lb\n"
+    },
+    {
+      "label": "Brute Force — Linear Scan (GFG Floor)",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "intuition": "Scan from left to right updating `ans` whenever `arr[i] <= x`; stop early once `arr[i] > x` since the array is sorted.",
+      "code": "class Solution:\n    def findFloor(self, arr: list[int], x: int) -> int:\n        ans = -1\n        for i, val in enumerate(arr):\n            if val <= x:\n                ans = i\n            else:\n                break\n        return ans\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Standard Lower Bound finds the smallest index `i` such that `nums[i] >= target` (defaults to `n`, equivalent to `bisect.bisect_left`).",
+    "GFG's linked problem ('Floor in Sorted Array') flips the inequality to largest index with `arr[i] <= x` (defaults to `-1`, returning the last duplicate).",
+    "Core pattern for boundary binary search: save `mid` when the condition holds, then shrink toward the direction that can improve the answer."
+  ],
+  "dryRun": "GFG Floor on arr = [1, 2, 8, 10, 11], x = 9:\nInit: low=0, high=4, ans=-1\nStep 1: mid=2 -> arr[2]=8 <= 9 -> ans=2, low=3\nStep 2: mid=3 -> arr[3]=10 > 9 -> high=2\nNow low(3) > high(2) -> return ans = 2 (value 8)\n\nStandard Lower Bound on nums = [1, 2, 4, 4, 6], target = 4:\nInit: low=0, high=4, lb=5\nStep 1: mid=2 -> nums[2]=4 >= 4 -> lb=2, high=1\nStep 2: mid=0 -> nums[0]=1 < 4 -> low=1\nStep 3: mid=1 -> nums[1]=2 < 4 -> low=2 -> stop -> return lb = 2",
+  "edgeCases": [
+    "All elements are greater than `x` -> Floor returns `-1`; Lower Bound returns `0`.",
+    "All elements are smaller than `x` -> Floor returns `n - 1`; Lower Bound returns `n`.",
+    "Duplicate elements equal to `x` -> Floor returns the *last* index `<= x`; Lower Bound returns the *first* index `>= target`."
+  ],
+  "pythonTips": [
+    "Python's standard library `bisect.bisect_left(nums, target)` implements the exact standard Lower Bound in C.",
+    "Be careful with GFG vs CodeStudio/LeetCode conventions: GFG's `findFloor` takes `(arr, x)` and returns `-1` if no floor exists, whereas standard Lower Bound defaults to `len(arr)`."
+  ]
+}

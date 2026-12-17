@@ -1,0 +1,49 @@
+{
+  "id": "pbIWcpuzvYs",
+  "part": 205,
+  "difficulty": "Medium",
+  "pattern": "2D Dynamic Programming (Grid / State Choice)",
+  "quickSummary": "Track dp[day][last_task] (where last_task in {0, 1, 2, 3=none}) so no two consecutive days repeat the same task, optimized to a 4-element row.",
+  "optimalTime": "O(n)",
+  "optimalSpace": "O(1)",
+  "problemSummary": "Given an `n x 3` matrix `arr` where `arr[day][task]` is merit points for task 0, 1, or 2 on that day, find maximum total points over n days without doing the same task on two consecutive days.\nExample: arr = [[8, 7, 1], [9, 2, 1]] -> 16 (7 + 9)\nConstraints: 1 <= n <= 10^5.",
+  "approaches": [
+    {
+      "label": "Optimal — Space-Optimized 4-State Rolling Array",
+      "isOptimal": true,
+      "timeComplexity": "O(n * 4 * 3) = O(n)",
+      "spaceComplexity": "O(4) = O(1)",
+      "intuition": "Only the previous day's 4 best totals (`prev[0..3]`, where `prev[last]` is best points up to `day-1` given `last` was chosen on `day`) are needed to compute today's 4 states.",
+      "code": "class Solution:\n    def maximumPoints(self, arr):\n        n = len(arr)\n        # prev[last] = max points up to previous day if 'last' was done on the next day\n        # last=3 means 'no restriction' (used for final day)\n        prev = [0] * 4\n        prev[0] = max(arr[0][1], arr[0][2])\n        prev[1] = max(arr[0][0], arr[0][2])\n        prev[2] = max(arr[0][0], arr[0][1])\n        prev[3] = max(arr[0][0], arr[0][1], arr[0][2])\n\n        for day in range(1, n):\n            curr = [0] * 4\n            for last in range(4):\n                best = 0\n                for task in range(3):\n                    if task != last:\n                        best = max(best, arr[day][task] + prev[task])\n                curr[last] = best\n            prev = curr\n\n        return prev[3]\n"
+    },
+    {
+      "label": "Tabulation — Bottom-Up 2D DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Maintain `dp[day][last]` explicitly for all `n` days and `4` possible `last` task values.",
+      "code": "class Solution:\n    def maximumPoints(self, arr):\n        n = len(arr)\n        dp = [[0] * 4 for _ in range(n)]\n\n        dp[0][0] = max(arr[0][1], arr[0][2])\n        dp[0][1] = max(arr[0][0], arr[0][2])\n        dp[0][2] = max(arr[0][0], arr[0][1])\n        dp[0][3] = max(arr[0][0], arr[0][1], arr[0][2])\n\n        for day in range(1, n):\n            for last in range(4):\n                best = 0\n                for task in range(3):\n                    if task != last:\n                        best = max(best, arr[day][task] + dp[day - 1][task])\n                dp[day][last] = best\n\n        return dp[n - 1][3]\n"
+    },
+    {
+      "label": "Memoization — Top-Down Recursion + DP",
+      "isOptimal": false,
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "intuition": "Recurse from `n - 1` down to `day 0` passing `last = 3` initially so day `n - 1` can pick any of the 3 tasks.",
+      "code": "class Solution:\n    def maximumPoints(self, arr):\n        n = len(arr)\n        dp = [[-1] * 4 for _ in range(n)]\n\n        def solve(day: int, last: int) -> int:\n            if day == 0:\n                return max(arr[0][t] for t in range(3) if t != last)\n            if dp[day][last] != -1:\n                return dp[day][last]\n\n            best = 0\n            for task in range(3):\n                if task != last:\n                    best = max(best, arr[day][task] + solve(day - 1, task))\n            dp[day][last] = best\n            return best\n\n        return solve(n - 1, 3)\n"
+    }
+  ],
+  "keyTakeaways": [
+    "Because today's valid choices depend on yesterday's task, add `last` (0, 1, 2, or 3 for none) as the second DP dimension.",
+    "Using `last = 3` at the top level avoids running 3 separate DP starts for day `n - 1`.",
+    "Even simpler in bottom-up: you only actually need 3 states (`best[0..2]` = max points ending with task `t` on `day`), returning `max(prev)`!"
+  ],
+  "dryRun": "arr = [[8, 7, 1], [9, 2, 1]]\nDay 0: prev = [max(7,1)=7, max(8,1)=8, max(8,7)=8, max(8,7,1)=8]\nDay 1, last=3:\n  task=0 -> 9 + prev[0](7) = 16\n  task=1 -> 2 + prev[1](8) = 10\n  task=2 -> 1 + prev[2](8) = 9\nprev[3] = 16 -> Return 16",
+  "edgeCases": [
+    "Single day (`n = 1`): loop doesn't run, returns `prev[3] = max(arr[0])`.",
+    "Large `n = 10^5`: iterative O(1)-space solution avoids RecursionError."
+  ],
+  "pythonTips": [
+    "Notice `prev = curr` works cleanly without `.copy()` because a fresh `curr = [0] * 4` list is created on each iteration."
+  ]
+}
