@@ -79,26 +79,26 @@ export function BackupModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
     >
-      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#26262c]">
-          <h3 className="text-base font-semibold flex items-center gap-2">
-            <Database className="w-4 h-4 text-indigo-500" />
-            Cloud Sync (Neon SQL) &amp; JSON Backup
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#111116] border border-slate-200 dark:border-white/[0.09] shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/80 dark:border-white/[0.07]">
+          <h3 className="text-sm sm:text-base font-semibold flex items-center gap-2">
+            <Database className="w-4 h-4 text-violet-500" />
+            Cloud Sync &amp; Backup
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#26262c] text-slate-500 cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/[0.07] text-slate-500 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-5">
           {/* Neon Serverless Postgres Sync */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0d0d0f] border border-slate-200 dark:border-[#26262c] space-y-3">
+          <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.025] border border-slate-200/70 dark:border-white/[0.07] space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                 <Cloud className="w-3.5 h-3.5" />

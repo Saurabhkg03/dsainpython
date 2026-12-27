@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment } from "react";
-import { ChevronDown, ChevronUp, Code2, Maximize2, NotebookPen, Star } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronUp, Circle, Code2, Maximize2, NotebookPen, Star } from "lucide-react";
+import { getTopicDotClass } from "@/components/FilterControls";
 import { ArticlePill, PlatformPill } from "@/components/ResourceBadges";
 import { StudyNotesPanel, getDifficultyBadgeClasses } from "@/components/StudyNotesPanel";
-import { getYoutubeId } from "@/lib/tracker-utils";
 import type {
   TrackerState,
   VideoItem,
@@ -44,20 +44,21 @@ export function VideoTable({
   onShowToast,
 }: VideoTableProps) {
   return (
-    <section className="rounded-2xl overflow-hidden bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] overflow-x-auto">
-      <table className="w-full text-left border-collapse min-w-[860px]">
+    <section className="rounded-2xl overflow-hidden bg-white dark:bg-[#131318] border border-slate-200/80 dark:border-white/[0.07] overflow-x-auto shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <table className="w-full text-left border-collapse min-w-[780px]">
         <thead>
-          <tr className="border-b border-slate-200 dark:border-[#26262c] text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-[#121216]">
+          <tr className="border-b border-slate-200/80 dark:border-white/[0.07] text-[10.5px] font-mono uppercase tracking-wider text-slate-400 dark:text-zinc-500 bg-slate-50/70 dark:bg-white/[0.02]">
             <th className="py-3 px-4 w-12 text-center">Done</th>
-            <th className="py-3 px-3 w-16">Part</th>
-            <th className="py-3 px-3">Video, Pattern &amp; Quick Summary</th>
+            <th className="py-3 px-3 w-14">#</th>
+            <th className="py-3 px-3">Lesson</th>
+            <th className="py-3 px-3 w-24">Level</th>
             <th className="py-3 px-3 w-20">Time</th>
-            <th className="py-3 px-3">Resources &amp; Code</th>
+            <th className="py-3 px-3">Quick Links</th>
             <th className="py-3 px-3 w-20 text-center">Solved</th>
-            <th className="py-3 px-4 w-24 text-right">Actions</th>
+            <th className="py-3 px-4 w-20 text-right"></th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-[#26262c] text-sm">
+        <tbody className="divide-y divide-slate-100 dark:divide-white/[0.05] text-sm">
           {videos.map((v) => {
             const isWatched = !!state.watched[v.id];
             const isSolved = !!state.solved[v.id];
@@ -67,73 +68,88 @@ export function VideoTable({
             const isExpanded = !!expandedIds[v.id];
             const fullNote = notesCache[v.id] || null;
             const isNoteLoading = !!loadingNotes[v.id];
-            const ytId = getYoutubeId(v);
 
             return (
               <Fragment key={v.id}>
                 <tr
-                  className={`hover:bg-slate-50 dark:hover:bg-[#1d1d23] transition-colors ${
-                    isExpanded ? "bg-emerald-500/[0.04] dark:bg-emerald-500/[0.05]" : ""
-                  } ${isWatched && !isExpanded ? "opacity-75" : ""}`}
+                  className={`transition-colors ${
+                    isExpanded
+                      ? "bg-violet-500/[0.05]"
+                      : "hover:bg-slate-50/80 dark:hover:bg-white/[0.025]"
+                  } ${isWatched && !isExpanded ? "opacity-70" : ""}`}
                 >
-                  <td className="py-3 px-4 text-center">
-                    <input
-                      type="checkbox"
+                  <td className="py-3.5 px-4 text-center">
+                    <button
+                      type="button"
+                      onClick={() => onToggleWatched(v.id)}
                       aria-label={`Mark ${v.title} as watched`}
-                      checked={isWatched}
-                      onChange={() => onToggleWatched(v.id)}
-                      className="w-5 h-5 accent-emerald-500 cursor-pointer"
-                    />
+                      className={`inline-flex items-center justify-center rounded-full cursor-pointer transition-colors ${
+                        isWatched
+                          ? "text-emerald-500 hover:text-emerald-400"
+                          : "text-slate-300 dark:text-zinc-600 hover:text-emerald-500"
+                      }`}
+                    >
+                      {isWatched ? (
+                        <CheckCircle2 className="w-5 h-5" />
+                      ) : (
+                        <Circle className="w-5 h-5" />
+                      )}
+                    </button>
                   </td>
-                  <td className="py-3 px-3 font-mono text-xs text-slate-500 dark:text-zinc-400">
-                    #{v.part}
+                  <td className="py-3.5 px-3 font-mono text-xs tabular-nums text-slate-400 dark:text-zinc-500">
+                    {v.part}
                   </td>
-                  <td className="py-3 px-3 max-w-md">
+                  <td className="py-3.5 px-3 max-w-md">
                     <div
                       onClick={() => onOpenPlayer(v.id)}
-                      className="font-medium cursor-pointer hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                      className="text-[13.5px] font-medium cursor-pointer hover:text-violet-600 dark:hover:text-violet-300 transition-colors leading-snug"
                     >
                       {v.title}
                     </div>
-                    <div className="flex items-center flex-wrap gap-1.5 mt-1">
-                      <span className="text-[11px] text-indigo-600 dark:text-indigo-400">
+                    <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`w-1.5 h-1.5 rounded-full ${getTopicDotClass(v.topic)}`} />
                         {v.topic}
-                        {v.subtopic && v.subtopic !== v.topic ? ` · ${v.subtopic}` : ""}
                       </span>
-                      {meta && (
+                      {meta?.pattern && (
                         <>
-                          <span
-                            className={`px-1.5 py-0.2 rounded text-[10px] font-semibold border ${getDifficultyBadgeClasses(
-                              meta.difficulty
-                            )}`}
-                          >
-                            {meta.difficulty}
-                          </span>
-                          <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#22222a] text-slate-600 dark:text-zinc-300">
-                            {meta.pattern}
-                          </span>
+                          <span className="text-slate-300 dark:text-zinc-700">·</span>
+                          <span className="truncate">{meta.pattern}</span>
                         </>
                       )}
                     </div>
                   </td>
-                  <td className="py-3 px-3 font-mono text-xs text-slate-500 dark:text-zinc-400">
+                  <td className="py-3.5 px-3">
+                    {meta ? (
+                      <span
+                        className={`inline-flex px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getDifficultyBadgeClasses(
+                          meta.difficulty
+                        )}`}
+                      >
+                        {meta.difficulty}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-300 dark:text-zinc-600">—</span>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-3 font-mono text-xs tabular-nums text-slate-500 dark:text-zinc-400">
                     {v.duration || "—"}
                   </td>
-                  <td className="py-3 px-3">
+                  <td className="py-3.5 px-3">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {meta && (
                         <button
                           type="button"
                           onClick={() => onToggleExpandNote(v.id)}
                           aria-expanded={isExpanded}
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
                             isExpanded
-                              ? "bg-emerald-600 text-white border-emerald-500"
-                              : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20"
+                              ? "bg-violet-600 text-white"
+                              : "bg-violet-500/10 text-violet-700 dark:text-violet-300 ring-1 ring-inset ring-violet-500/20 hover:bg-violet-500/20"
                           }`}
                         >
                           <Code2 className="w-3 h-3" />
-                          <span>Code &amp; Notes</span>
+                          <span>Code</span>
                           {isExpanded ? (
                             <ChevronUp className="w-3 h-3" />
                           ) : (
@@ -142,53 +158,56 @@ export function VideoTable({
                         </button>
                       )}
                       <PlatformPill video={v} />
-                      <ArticlePill video={v} />
-                      <a
-                        href={`https://www.youtube.com/watch?v=${ytId}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-[#26262c] text-slate-600 dark:text-zinc-300 hover:text-red-500"
-                      >
-                        YT
-                      </a>
+                      {isExpanded && <ArticlePill video={v} />}
                     </div>
                   </td>
-                  <td className="py-3 px-3 text-center">
+                  <td className="py-3.5 px-3 text-center">
                     {v.problemUrl ? (
-                      <input
-                        type="checkbox"
-                        checked={isSolved}
-                        onChange={() => onToggleSolved(v.id)}
-                        className="w-4 h-4 accent-indigo-500 cursor-pointer"
-                      />
+                      <button
+                        type="button"
+                        onClick={() => onToggleSolved(v.id)}
+                        aria-label={`Mark ${v.title} problem as solved`}
+                        className={`inline-flex items-center justify-center rounded-full cursor-pointer transition-colors ${
+                          isSolved
+                            ? "text-violet-500 hover:text-violet-400"
+                            : "text-slate-300 dark:text-zinc-600 hover:text-violet-500"
+                        }`}
+                      >
+                        {isSolved ? (
+                          <CheckCircle2 className="w-4 h-4" />
+                        ) : (
+                          <Circle className="w-4 h-4" />
+                        )}
+                      </button>
                     ) : (
-                      <span className="text-xs text-slate-400 dark:text-zinc-600">—</span>
+                      <span className="text-xs text-slate-300 dark:text-zinc-700">—</span>
                     )}
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="inline-flex items-center gap-1">
+                  <td className="py-3.5 px-4 text-right">
+                    <div className="inline-flex items-center gap-0.5">
                       <button
                         type="button"
                         onClick={() => onOpenPlayer(v.id, true)}
-                        title="My Personal Notes"
-                        className="relative p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#26262c] text-slate-500 dark:text-zinc-400 cursor-pointer"
+                        title="Personal notes"
+                        className={`relative p-1.5 rounded-full transition-colors cursor-pointer ${
+                          hasPersonalNotes
+                            ? "text-fuchsia-500 bg-fuchsia-500/10"
+                            : "text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
+                        }`}
                       >
-                        <NotebookPen className="w-4 h-4" />
-                        {hasPersonalNotes && (
-                          <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        )}
+                        <NotebookPen className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onToggleStar(v.id)}
-                        title="Revision Star"
-                        className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-[#26262c] cursor-pointer"
+                        title="Save for revision"
+                        className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer"
                       >
                         <Star
-                          className={`w-4 h-4 ${
+                          className={`w-3.5 h-3.5 ${
                             isStarred
                               ? "text-amber-400 fill-amber-400"
-                              : "text-slate-400 dark:text-zinc-500"
+                              : "text-slate-300 dark:text-zinc-600"
                           }`}
                         />
                       </button>
@@ -197,28 +216,28 @@ export function VideoTable({
                 </tr>
 
                 {isExpanded && (
-                  <tr className="bg-slate-50/70 dark:bg-[#101014]">
-                    <td colSpan={7} className="p-4 sm:p-5 border-t border-emerald-500/20">
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <tr className="bg-slate-50/70 dark:bg-[#0f0f14]">
+                    <td colSpan={8} className="p-5 sm:p-6 border-t border-violet-500/20">
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <span className="text-xs font-semibold text-violet-600 dark:text-violet-300 flex items-center gap-1.5">
                           <Code2 className="w-4 h-4" />
-                          Part {v.part} — Python Solutions &amp; Notes
+                          Part {v.part} · Python Solutions &amp; Notes
                         </span>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => onOpenNotesModal(v.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-[#1a1a20] border border-slate-200 dark:border-[#26262c] hover:border-emerald-500/50 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white dark:bg-[#1a1a22] ring-1 ring-inset ring-slate-200 dark:ring-white/[0.1] hover:ring-violet-500/40 cursor-pointer"
                           >
                             <Maximize2 className="w-3 h-3" />
-                            Full Modal
+                            Full view
                           </button>
                           <button
                             type="button"
                             onClick={() => onToggleExpandNote(v.id)}
-                            className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-200/70 dark:bg-[#26262c] cursor-pointer"
+                            className="px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-white/[0.08] cursor-pointer"
                           >
-                            Collapse
+                            Close
                           </button>
                         </div>
                       </div>

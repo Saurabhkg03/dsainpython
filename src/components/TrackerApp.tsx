@@ -707,6 +707,9 @@ export function TrackerApp({
   const activePlayerVideo = playerState
     ? allVideos.find((v) => v.id === playerState.id) || null
     : null;
+  const activePlayerIdx = activePlayerVideo
+    ? filteredVideos.findIndex((v) => v.id === activePlayerVideo.id)
+    : -1;
 
   const activeNotesVideo = notesModalId
     ? allVideos.find((v) => v.id === notesModalId) || null
@@ -802,27 +805,36 @@ export function TrackerApp({
         />
 
         {!hydrated ? (
-          <section className="rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] p-8 flex items-center justify-center min-h-[260px]">
-            <div className="flex items-center gap-2.5 text-xs font-mono text-slate-500 dark:text-zinc-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Loading your tracker...</span>
-            </div>
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-2xl overflow-hidden bg-white dark:bg-[#131318] border border-slate-200/80 dark:border-white/[0.07] animate-pulse"
+              >
+                <div className="aspect-video bg-slate-200/80 dark:bg-white/[0.05]" />
+                <div className="p-4 space-y-3">
+                  <div className="h-3 w-24 rounded-full bg-slate-200/80 dark:bg-white/[0.06]" />
+                  <div className="h-4 w-5/6 rounded-full bg-slate-200/80 dark:bg-white/[0.07]" />
+                  <div className="h-3 w-1/2 rounded-full bg-slate-200/60 dark:bg-white/[0.04]" />
+                </div>
+              </div>
+            ))}
           </section>
         ) : filteredVideos.length === 0 ? (
-          <section className="py-16 text-center rounded-2xl bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-[#26262c] flex items-center justify-center text-slate-400 dark:text-zinc-500 mb-3">
+          <section className="py-20 text-center rounded-2xl bg-white dark:bg-[#131318] border border-slate-200/80 dark:border-white/[0.07]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-violet-500/10 flex items-center justify-center text-violet-500 mb-3">
               <SearchX className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-semibold">No videos match your filters</h3>
+            <h3 className="text-sm font-semibold">No lessons match your filters</h3>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-              Try adjusting your search query, topic pill, or status filter.
+              Try a different search term, topic, or status filter.
             </p>
             <button
               type="button"
               onClick={resetAllFilters}
-              className="mt-4 px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+              className="mt-5 px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white shadow-sm transition-all cursor-pointer"
             >
-              Reset All Filters
+              Reset Filters
             </button>
           </section>
         ) : state.viewMode === "grid" ? (
@@ -860,20 +872,20 @@ export function TrackerApp({
         )}
 
         {hydrated && remainingCount > 0 && (
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex items-center justify-center gap-3 pt-4">
             <button
               type="button"
               onClick={() => setDisplayLimit((l) => l + 48)}
-              className="px-4 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] hover:border-emerald-500 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full text-xs font-medium bg-white dark:bg-[#131318] ring-1 ring-inset ring-slate-200 dark:ring-white/[0.1] hover:ring-violet-500/40 transition-colors cursor-pointer"
             >
-              Load 48 More
+              Load 48 more
             </button>
             <button
               type="button"
               onClick={() => setDisplayLimit(filteredVideos.length)}
-              className="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white shadow-sm transition-all cursor-pointer"
             >
-              Show All ({remainingCount} left)
+              Show all ({remainingCount} left)
             </button>
           </div>
         )}
@@ -888,6 +900,16 @@ export function TrackerApp({
         isSolved={activePlayerVideo ? !!state.solved[activePlayerVideo.id] : false}
         isStarred={activePlayerVideo ? !!state.starred[activePlayerVideo.id] : false}
         noteValue={activePlayerVideo ? state.notes[activePlayerVideo.id] || "" : ""}
+        hasPrev={activePlayerIdx > 0}
+        hasNext={activePlayerIdx >= 0 && activePlayerIdx < filteredVideos.length - 1}
+        onPrev={() => {
+          if (activePlayerIdx > 0) openPlayerModal(filteredVideos[activePlayerIdx - 1].id, false);
+        }}
+        onNext={() => {
+          if (activePlayerIdx >= 0 && activePlayerIdx < filteredVideos.length - 1) {
+            openPlayerModal(filteredVideos[activePlayerIdx + 1].id, false);
+          }
+        }}
         onClose={() => setPlayerState(null)}
         onToggleWatched={toggleWatched}
         onToggleSolved={toggleSolved}

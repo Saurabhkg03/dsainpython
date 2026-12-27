@@ -28,7 +28,7 @@ export default function RootLayout({
       <head>
         <meta name="referrer" content="strict-origin-when-cross-origin" />
       </head>
-      <body className="bg-slate-50 text-slate-900 dark:bg-[#0d0d0f] dark:text-zinc-100 font-sans antialiased min-h-screen transition-colors duration-200">
+      <body className="bg-[#f8f8fb] text-slate-900 dark:bg-[#0b0b0f] dark:text-zinc-100 font-sans antialiased min-h-screen transition-colors duration-200">
         {children}
       </body>
     </html>

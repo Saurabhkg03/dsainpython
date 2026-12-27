@@ -34,7 +34,7 @@ export function PythonCodeBlock({
   timeComplexity,
   spaceComplexity,
   isOptimal,
-  maxHeightClass = "max-h-[560px]",
+  maxHeightClass = "max-h-[520px]",
   onExpandFull,
   onCopied,
 }: PythonCodeBlockProps) {
@@ -50,7 +50,6 @@ export function PythonCodeBlock({
       onCopied?.();
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      // Fallback copy via hidden textarea
       const ta = document.createElement("textarea");
       ta.value = code;
       document.body.appendChild(ta);
@@ -64,31 +63,31 @@ export function PythonCodeBlock({
   };
 
   return (
-    <div className="rounded-xl overflow-hidden border border-slate-800/80 dark:border-[#2a2a35] bg-[#0b0e14] text-zinc-100 shadow-sm">
+    <div className="rounded-2xl overflow-hidden border border-slate-800/80 dark:border-white/[0.08] bg-[#0c0e14] text-zinc-100 shadow-sm">
       {/* Code Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#131722] border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#12151f] border-b border-white/[0.07]">
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/25">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-sky-500/15 text-sky-300 ring-1 ring-inset ring-sky-500/25">
             Python 3
           </span>
           {label && (
-            <span className="text-[13px] font-medium text-zinc-200 truncate">{label}</span>
+            <span className="text-xs font-medium text-zinc-200 truncate">{label}</span>
           )}
           {isOptimal && (
-            <span className="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/25">
               Optimal
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
           {timeComplexity && (
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-violet-500/15 text-violet-300 ring-1 ring-inset ring-violet-500/25">
               T: {timeComplexity}
             </span>
           )}
           {spaceComplexity && (
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-mono bg-teal-500/15 text-teal-300 border border-teal-500/25">
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-teal-500/15 text-teal-300 ring-1 ring-inset ring-teal-500/25">
               S: {spaceComplexity}
             </span>
           )}
@@ -97,7 +96,7 @@ export function PythonCodeBlock({
             type="button"
             onClick={() => setWrap((w) => !w)}
             title={wrap ? "Disable line wrap" : "Wrap long lines"}
-            className={`p-1.5 rounded-lg text-[11px] transition-colors cursor-pointer ${
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               wrap
                 ? "bg-white/15 text-white"
                 : "text-zinc-400 hover:text-zinc-100 hover:bg-white/10"
@@ -120,7 +119,7 @@ export function PythonCodeBlock({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-zinc-100 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/10 hover:bg-white/15 text-zinc-100 transition-colors cursor-pointer"
           >
             {copied ? (
               <>
@@ -138,12 +137,16 @@ export function PythonCodeBlock({
       </div>
 
       {/* Code Lines */}
-      <div className={`overflow-auto ${maxHeightClass} py-3 text-[13.5px] sm:text-[14px] font-mono leading-[1.7]`}>
+      <div
+        className={`overflow-auto ${maxHeightClass} py-3 text-[13px] sm:text-[13.5px] font-mono leading-[1.7]`}
+        style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "calt" 0' }}
+      >
+        <pre className="m-0 font-mono" style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "calt" 0' }}>
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((tokens, idx) => (
-              <tr key={idx} className="hover:bg-white/[0.04]">
-                <td className="select-none text-right pr-3.5 pl-3.5 text-xs text-zinc-600 w-10 align-top tabular-nums">
+              <tr key={idx} className="hover:bg-white/[0.035]">
+                <td className="select-none text-right pr-3.5 pl-4 text-[11px] text-zinc-600 w-10 align-top tabular-nums">
                   {idx + 1}
                 </td>
                 <td
@@ -165,6 +168,7 @@ export function PythonCodeBlock({
             ))}
           </tbody>
         </table>
+        </pre>
       </div>
     </div>
   );

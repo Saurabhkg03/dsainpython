@@ -10,92 +10,38 @@ import type {
   ViewMode,
 } from "@/types/tracker";
 
-const TOPIC_COLORS: Record<string, { active: string; inactive: string }> = {
-  All: {
-    active: "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 border-transparent shadow-sm",
-    inactive: "bg-white dark:bg-[#16161a] text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-[#26262c] hover:border-slate-400",
-  },
-  "Basics & Complexity": {
-    active: "bg-emerald-600 text-white border-emerald-500 shadow-sm shadow-emerald-500/25",
-    inactive: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20",
-  },
-  Sorting: {
-    active: "bg-sky-600 text-white border-sky-500 shadow-sm shadow-sky-500/25",
-    inactive: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/25 hover:bg-sky-500/20",
-  },
-  "Arrays & Two Pointers": {
-    active: "bg-indigo-600 text-white border-indigo-500 shadow-sm shadow-indigo-500/25",
-    inactive: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/25 hover:bg-indigo-500/20",
-  },
-  "Binary Search": {
-    active: "bg-violet-600 text-white border-violet-500 shadow-sm shadow-violet-500/25",
-    inactive: "bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/25 hover:bg-violet-500/20",
-  },
-  Strings: {
-    active: "bg-amber-600 text-white border-amber-500 shadow-sm shadow-amber-500/25",
-    inactive: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25 hover:bg-amber-500/20",
-  },
-  "Linked Lists": {
-    active: "bg-rose-600 text-white border-rose-500 shadow-sm shadow-rose-500/25",
-    inactive: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/25 hover:bg-rose-500/20",
-  },
-  "Bit Manipulation": {
-    active: "bg-teal-600 text-white border-teal-500 shadow-sm shadow-teal-500/25",
-    inactive: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/25 hover:bg-teal-500/20",
-  },
-  "Recursion & Backtracking": {
-    active: "bg-fuchsia-600 text-white border-fuchsia-500 shadow-sm shadow-fuchsia-500/25",
-    inactive: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 border-fuchsia-500/25 hover:bg-fuchsia-500/20",
-  },
-  "Stacks & Queues": {
-    active: "bg-cyan-600 text-white border-cyan-500 shadow-sm shadow-cyan-500/25",
-    inactive: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/25 hover:bg-cyan-500/20",
-  },
-  "Sliding Window": {
-    active: "bg-orange-600 text-white border-orange-500 shadow-sm shadow-orange-500/25",
-    inactive: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/25 hover:bg-orange-500/20",
-  },
-  Greedy: {
-    active: "bg-lime-600 text-white border-lime-500 shadow-sm shadow-lime-500/25",
-    inactive: "bg-lime-500/10 text-lime-700 dark:text-lime-400 border-lime-500/25 hover:bg-lime-500/20",
-  },
-  "Binary Trees": {
-    active: "bg-pink-600 text-white border-pink-500 shadow-sm shadow-pink-500/25",
-    inactive: "bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-500/25 hover:bg-pink-500/20",
-  },
-  BST: {
-    active: "bg-purple-600 text-white border-purple-500 shadow-sm shadow-purple-500/25",
-    inactive: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/25 hover:bg-purple-500/20",
-  },
-  Heaps: {
-    active: "bg-yellow-600 text-white border-yellow-500 shadow-sm shadow-yellow-500/25",
-    inactive: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/25 hover:bg-yellow-500/20",
-  },
-  Graphs: {
-    active: "bg-blue-600 text-white border-blue-500 shadow-sm shadow-blue-500/25",
-    inactive: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/25 hover:bg-blue-500/20",
-  },
-  "Dynamic Programming": {
-    active: "bg-red-600 text-white border-red-500 shadow-sm shadow-red-500/25",
-    inactive: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/25 hover:bg-red-500/20",
-  },
-  Tries: {
-    active: "bg-emerald-600 text-white border-emerald-500 shadow-sm shadow-emerald-500/25",
-    inactive: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20",
-  },
+// Subtle semantic dot colors for calm, scannable categorization (Linear/Notion pattern)
+export const TOPIC_DOT_COLORS: Record<string, string> = {
+  All: "bg-gradient-to-tr from-violet-500 via-pink-500 to-orange-400",
+  "Basics & Complexity": "bg-emerald-500",
+  Sorting: "bg-sky-500",
+  "Arrays & Two Pointers": "bg-indigo-500",
+  "Binary Search": "bg-violet-500",
+  Strings: "bg-amber-500",
+  "Linked Lists": "bg-rose-500",
+  "Bit Manipulation": "bg-teal-500",
+  "Recursion & Backtracking": "bg-fuchsia-500",
+  "Stacks & Queues": "bg-cyan-500",
+  "Sliding Window": "bg-orange-500",
+  Greedy: "bg-lime-500",
+  "Binary Trees": "bg-pink-500",
+  BST: "bg-purple-500",
+  Heaps: "bg-yellow-500",
+  Graphs: "bg-blue-500",
+  "Dynamic Programming": "bg-red-500",
+  Tries: "bg-emerald-400",
 };
 
-const FALLBACK_PALETTE = [
-  TOPIC_COLORS["Arrays & Two Pointers"],
-  TOPIC_COLORS["Sorting"],
-  TOPIC_COLORS["Linked Lists"],
-  TOPIC_COLORS["Strings"],
-  TOPIC_COLORS["Bit Manipulation"],
+const FALLBACK_DOTS = [
+  "bg-violet-500",
+  "bg-pink-500",
+  "bg-orange-500",
+  "bg-sky-500",
+  "bg-emerald-500",
 ];
 
-function getTopicPillClasses(topic: string, isActive: boolean): string {
-  const entry = TOPIC_COLORS[topic] ?? FALLBACK_PALETTE[topic.length % FALLBACK_PALETTE.length];
-  return isActive ? entry.active : entry.inactive;
+export function getTopicDotClass(topic: string): string {
+  return TOPIC_DOT_COLORS[topic] ?? FALLBACK_DOTS[topic.length % FALLBACK_DOTS.length];
 }
 
 interface FilterControlsProps {
@@ -122,6 +68,9 @@ interface FilterControlsProps {
   onResetFilters: () => void;
 }
 
+const SELECT_CLASSES =
+  "px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#131318] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-violet-500/35 focus:border-violet-500/60 transition-colors cursor-pointer";
+
 export function FilterControls({
   searchQuery,
   statusFilter,
@@ -146,22 +95,24 @@ export function FilterControls({
   onResetFilters,
 }: FilterControlsProps) {
   return (
-    <>
+    <div className="space-y-4">
       <section className="space-y-3">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+        {/* Top Row: Search + Clean Filter Controls + View Switcher */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search title, part #, topic, pattern, or notes..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              placeholder="Search lessons, patterns, part #, or notes..."
+              className="w-full pl-10 pr-9 py-2 rounded-xl text-sm bg-white dark:bg-[#131318] border border-slate-200/80 dark:border-white/[0.08] focus:outline-none focus:ring-2 focus:ring-violet-500/35 focus:border-violet-500/60 transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
+                aria-label="Clear search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -173,33 +124,23 @@ export function FilterControls({
             <select
               value={statusFilter}
               onChange={(e) => onStatusChange(e.target.value as StatusFilter)}
-              className="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+              aria-label="Filter by status"
+              className={SELECT_CLASSES}
             >
-              <option value="all">Status: All</option>
+              <option value="all">All Status</option>
               <option value="unwatched">Unwatched</option>
               <option value="watched">Watched</option>
               <option value="solved">Solved</option>
-              <option value="revision">Revision (Starred)</option>
-            </select>
-
-            <select
-              value={platformFilter}
-              onChange={(e) => onPlatformChange(e.target.value as PlatformFilter)}
-              className="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
-            >
-              <option value="all">Platform: All</option>
-              <option value="LeetCode">LeetCode</option>
-              <option value="GFG">GeeksforGeeks</option>
-              <option value="Other">Other Platforms</option>
-              <option value="Concept">Concept Only</option>
+              <option value="revision">Starred</option>
             </select>
 
             <select
               value={difficultyFilter}
               onChange={(e) => onDifficultyChange(e.target.value as DifficultyFilter)}
-              className="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+              aria-label="Filter by difficulty"
+              className={SELECT_CLASSES}
             >
-              <option value="all">Level: All</option>
+              <option value="all">All Levels</option>
               <option value="Concept">Concept</option>
               <option value="Easy">Easy</option>
               <option value="Medium">Medium</option>
@@ -207,25 +148,40 @@ export function FilterControls({
             </select>
 
             <select
-              value={sortBy}
-              onChange={(e) => onSortChange(e.target.value as SortOption)}
-              className="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+              value={platformFilter}
+              onChange={(e) => onPlatformChange(e.target.value as PlatformFilter)}
+              aria-label="Filter by platform"
+              className={SELECT_CLASSES}
             >
-              <option value="part-asc">Sort: Part # (Asc)</option>
-              <option value="part-desc">Sort: Part # (Desc)</option>
-              <option value="duration-asc">Sort: Shortest First</option>
-              <option value="duration-desc">Sort: Longest First</option>
-              <option value="unwatched-first">Sort: Unwatched First</option>
+              <option value="all">All Platforms</option>
+              <option value="LeetCode">LeetCode</option>
+              <option value="GFG">GeeksforGeeks</option>
+              <option value="Other">Other</option>
+              <option value="Concept">Concept Only</option>
             </select>
 
-            <div className="flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#16161a] border border-slate-200 dark:border-[#26262c]">
+            <select
+              value={sortBy}
+              onChange={(e) => onSortChange(e.target.value as SortOption)}
+              aria-label="Sort lessons"
+              className={SELECT_CLASSES}
+            >
+              <option value="part-asc">Part: 1 → End</option>
+              <option value="part-desc">Part: End → 1</option>
+              <option value="unwatched-first">Unwatched First</option>
+              <option value="duration-asc">Shortest First</option>
+              <option value="duration-desc">Longest First</option>
+            </select>
+
+            <div className="flex items-center p-0.5 rounded-xl bg-slate-200/60 dark:bg-white/[0.06] ring-1 ring-inset ring-slate-200/80 dark:ring-white/[0.06] shrink-0">
               <button
                 type="button"
                 onClick={() => onViewModeChange("grid")}
-                title="Thumbnail Grid View"
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                title="Grid View"
+                aria-pressed={viewMode === "grid"}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-white dark:bg-[#26262c] text-emerald-600 dark:text-emerald-400 shadow-sm"
+                    ? "bg-white dark:bg-[#23232c] text-violet-600 dark:text-violet-300 shadow-sm"
                     : "text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
                 }`}
               >
@@ -234,10 +190,11 @@ export function FilterControls({
               <button
                 type="button"
                 onClick={() => onViewModeChange("list")}
-                title="Compact Table View"
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                title="List View"
+                aria-pressed={viewMode === "list"}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "list"
-                    ? "bg-white dark:bg-[#26262c] text-emerald-600 dark:text-emerald-400 shadow-sm"
+                    ? "bg-white dark:bg-[#23232c] text-violet-600 dark:text-violet-300 shadow-sm"
                     : "text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
                 }`}
               >
@@ -247,7 +204,8 @@ export function FilterControls({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        {/* Calm Neutral Topic Strip with Subtle Colored Dots */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           {topics.map((topic) => {
             const count =
               topic === "All"
@@ -259,32 +217,47 @@ export function FilterControls({
                 key={topic}
                 type="button"
                 onClick={() => onSelectTopic(topic)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${getTopicPillClasses(
-                  topic,
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   isActive
-                )}`}
+                    ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm shadow-violet-500/25"
+                    : "bg-white/90 dark:bg-[#131318] text-slate-600 dark:text-zinc-300 ring-1 ring-inset ring-slate-200/80 dark:ring-white/[0.08] hover:bg-slate-50 dark:hover:bg-[#1a1a22] hover:text-slate-900 dark:hover:text-white"
+                }`}
               >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isActive ? "bg-white/90" : getTopicDotClass(topic)
+                  }`}
+                />
                 <span>{topic}</span>
-                <span className="text-[10px] font-mono opacity-70">{count}</span>
+                <span
+                  className={`text-[10px] font-mono tabular-nums ${
+                    isActive ? "text-white/75" : "text-slate-400 dark:text-zinc-500"
+                  }`}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">
-        <div className="flex items-center gap-3">
-          <span>
-            Showing {visibleCount} of {matchingCount} matching ({allVideos.length} total)
+      {/* Subtle Context Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400 px-0.5">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="tabular-nums">
+            Showing <strong className="font-medium text-slate-700 dark:text-zinc-200">{visibleCount}</strong> of{" "}
+            <strong className="font-medium text-slate-700 dark:text-zinc-200">{matchingCount}</strong> lessons
+            {matchingCount !== allVideos.length ? ` (${allVideos.length} total)` : ""}
           </span>
           {activeTopic !== "All" && (
             <button
               type="button"
               onClick={onMarkTopicWatched}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-500/20 hover:bg-emerald-500/20 font-medium transition-colors cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" />
-              <span>Mark Topic Watched</span>
+              <span>Mark topic watched</span>
             </button>
           )}
         </div>
@@ -292,12 +265,12 @@ export function FilterControls({
           <button
             type="button"
             onClick={onResetFilters}
-            className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium cursor-pointer"
+            className="text-violet-600 dark:text-violet-400 hover:underline font-medium cursor-pointer"
           >
-            Reset filters
+            Clear filters
           </button>
         )}
       </div>
-    </>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Code, FileText } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 import type { VideoItem } from "@/types/tracker";
 
 export function YoutubeIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -21,8 +21,12 @@ export function YoutubeIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export function PlatformPill({ video }: { video: VideoItem }) {
+export function PlatformPill({ video, size = "sm" }: { video: VideoItem; size?: "sm" | "md" }) {
   if (!video.problemUrl) return null;
+
+  const sizeClasses = size === "md" ? "px-3.5 py-2 text-xs gap-1.5" : "px-2.5 py-1 text-[11px] gap-1";
+  const dotClasses = size === "md" ? "w-2 h-2" : "w-1.5 h-1.5";
+  const arrowClasses = size === "md" ? "w-3.5 h-3.5" : "w-3 h-3";
 
   if (video.platform === "LeetCode") {
     return (
@@ -30,10 +34,11 @@ export function PlatformPill({ video }: { video: VideoItem }) {
         href={video.problemUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors"
+        className={`inline-flex items-center ${sizeClasses} rounded-full font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-500/20 hover:bg-amber-500/20 transition-colors`}
       >
-        <Code className="w-3 h-3" />
+        <span className={`${dotClasses} rounded-full bg-amber-500`} />
         LeetCode
+        <ArrowUpRight className={`${arrowClasses} opacity-60`} />
       </a>
     );
   }
@@ -44,10 +49,11 @@ export function PlatformPill({ video }: { video: VideoItem }) {
         href={video.problemUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors"
+        className={`inline-flex items-center ${sizeClasses} rounded-full font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-500/20 hover:bg-emerald-500/20 transition-colors`}
       >
-        <Code className="w-3 h-3" />
+        <span className={`${dotClasses} rounded-full bg-emerald-500`} />
         GFG
+        <ArrowUpRight className={`${arrowClasses} opacity-60`} />
       </a>
     );
   }
@@ -57,24 +63,27 @@ export function PlatformPill({ video }: { video: VideoItem }) {
       href={video.problemUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 hover:bg-sky-500/20 transition-colors"
+      className={`inline-flex items-center ${sizeClasses} rounded-full font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 ring-1 ring-inset ring-sky-500/20 hover:bg-sky-500/20 transition-colors`}
     >
-      <Code className="w-3 h-3" />
+      <span className={`${dotClasses} rounded-full bg-sky-500`} />
       Problem
+      <ArrowUpRight className={`${arrowClasses} opacity-60`} />
     </a>
   );
 }
 
-export function ArticlePill({ video }: { video: VideoItem }) {
+export function ArticlePill({ video, size = "sm" }: { video: VideoItem; size?: "sm" | "md" }) {
   if (!video.articleUrl) return null;
+  const sizeClasses = size === "md" ? "px-3.5 py-2 text-xs gap-1.5" : "px-2.5 py-1 text-[11px] gap-1";
+  const iconClasses = size === "md" ? "w-3.5 h-3.5" : "w-3 h-3";
   return (
     <a
       href={video.articleUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors"
+      className={`inline-flex items-center ${sizeClasses} rounded-full font-medium bg-violet-500/10 text-violet-700 dark:text-violet-300 ring-1 ring-inset ring-violet-500/20 hover:bg-violet-500/20 transition-colors`}
     >
-      <FileText className="w-3 h-3" />
+      <FileText className={iconClasses} />
       Article
     </a>
   );
